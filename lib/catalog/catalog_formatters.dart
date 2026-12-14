@@ -76,10 +76,32 @@ abstract final class CatalogFormatters {
   static String currentIsoTimestamp() =>
       DateTime.now().toUtc().toIso8601String();
 
-  /// Localized message for a catalog/inventory failure [code]. Defaults to
-  /// Arabic when no [l10n] is supplied (non-widget callers and legacy tests).
-  static String errorMessage(String? code, [AppLocalizations? l10n]) {
-    final t = l10n ?? AppLocalizationsAr();
+  /// Canonical stored default unit. Persisted data is language-independent:
+  /// the Arabic value is always stored and only localized for display.
+  static const String canonicalUnit = 'قطعة';
+
+  /// Canonical stored note for opening-stock movements (see [canonicalUnit]).
+  static const String canonicalOpeningNote = 'كمية افتتاحية';
+
+  /// Display text for a stored product [unit]; only the canonical default
+  /// unit is translated, user-entered units are shown unchanged.
+  static String displayUnit(String unit, AppLocalizations l10n) =>
+      unit == canonicalUnit ? l10n.commonPiece : unit;
+
+  /// Maps a unit typed in a form back to its stored form: exactly the
+  /// localized default ([AppLocalizations.commonPiece]) persists
+  /// [canonicalUnit]; anything else is returned unchanged (callers trim on
+  /// save, so keystroke-level input is never rewritten mid-typing).
+  static String storedUnit(String input, AppLocalizations l10n) =>
+      input == l10n.commonPiece ? canonicalUnit : input;
+
+  /// Display text for a stored stock-movement [note]; only the canonical
+  /// opening-stock note is translated.
+  static String displayStockNote(String note, AppLocalizations l10n) =>
+      note == canonicalOpeningNote ? l10n.productOpeningNoteDefault : note;
+
+  /// Localized message for a catalog/inventory failure [code].
+  static String errorMessage(String? code, AppLocalizations t) {
     return switch (code) {
       'missing_product' => t.catalogErrMissingProduct,
       'duplicate_product' => t.catalogErrDuplicateProduct,

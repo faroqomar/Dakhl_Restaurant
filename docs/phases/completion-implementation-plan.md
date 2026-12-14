@@ -2,7 +2,7 @@
 
 Date: 2026-11-07. Status: **Restarted Step2 plan for independent review and owner approval.** This turn is planning only. It preserves the prior Step3 candidate and draft PRs; it does not resume implementation. The owner will send the next step after this plan is complete. The execution rules below replace broad serial sequencing in earlier drafts: a missing approval blocks its dependent work, not all implementation.
 
-Design evidence remains a dated input: current design review (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)) records exported references with unfinished qualifications, repairs/patterns and no new owner design approvals. No live design re-audit runs in this planning step. UI approval and plan approval remain distinct. Non-UI engineering can proceed after plan approval without waiting for unrelated UI or delivery gates.
+Design evidence remains a dated input: current design review (removed; recover with `git show 314769c:docs/phases/completion-penpot-design-review.md`; see [decision 0023](../decisions/0023-retire-penpot.md)) records exported references with unfinished qualifications, repairs/patterns and no new owner design approvals. No live design re-audit runs in this planning step. UI approval and plan approval remain distinct. Non-UI engineering can proceed after plan approval without waiting for unrelated UI or delivery gates.
 
 ## Authority, baseline and isolation
 

@@ -141,7 +141,7 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
       context,
     ).saleReturnErrNoJournal,
     'cutover_gated' ||
-    'return_unavailable' => l10nOf(context).saleReturnUnavailable,
+    'return_unavailable' => l10nOf(context).saleReturnErrUnavailable,
     'commit_unknown' => l10nOf(context).saleReturnErrCommitUnknown,
     'stale_authority_fence' ||
     'account_lineage_mismatch' => l10nOf(context).saleReturnErrStale,
@@ -179,7 +179,7 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
           Text(
             l10nOf(context).saleReturnAvailable(
               CatalogFormatters.formatQuantity(line.remainingUnits),
-              line.unit,
+              CatalogFormatters.displayUnit(line.unit, l10nOf(context)),
             ),
           ),
           DakhlField(

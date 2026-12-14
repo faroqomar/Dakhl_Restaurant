@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/settings/account_settings_controller.dart';
 import 'package:dakhl_restaurant/settings/settings_surface.dart';
@@ -81,6 +83,62 @@ void main() {
       expect(store.snapshot!.payload, '{broken');
       expect(store.writes, isEmpty);
     });
+
+    test('concurrent initialize calls wait for the same first read', () async {
+      final store = _GatedPreferencesStore(
+        PreferenceSnapshot(
+          payload: LocalePreferences(languageCode: 'ar').encode(),
+          revision: 2,
+        ),
+      );
+      final model = LocaleViewModel(store: store);
+      addTearDown(model.dispose);
+
+      var firstDone = false, secondDone = false;
+      final first = model.initialize().then((_) => firstDone = true);
+      final second = model.initialize().then((_) => secondDone = true);
+      await pumpEventQueue();
+
+      expect(store.reads, 1);
+      expect(firstDone, isFalse);
+      expect(secondDone, isFalse, reason: 'must not resolve before the read');
+
+      store.gate.complete();
+      await Future.wait([first, second]);
+      expect(model.locale, const Locale('ar'));
+      expect(model.bootstrapState, LocaleBootstrapState.ready);
+      await model.initialize();
+      expect(store.reads, 1);
+    });
+
+    test(
+      'returning to the saved language before the read leaves nothing unsaved',
+      () async {
+        final store = _GatedPreferencesStore(
+          PreferenceSnapshot(
+            payload: LocalePreferences(languageCode: 'ar').encode(),
+            revision: 2,
+          ),
+        );
+        final model = LocaleViewModel(
+          store: store,
+          initialLocale: const Locale('ar'),
+        );
+        addTearDown(model.dispose);
+
+        final read = model.initialize();
+        await model.setLocale(const Locale('en'));
+        await model.setLocale(const Locale('ar'));
+        expect(model.hasUnsavedLocale, isTrue);
+
+        store.gate.complete();
+        await read;
+
+        expect(model.locale, const Locale('ar'));
+        expect(model.hasUnsavedLocale, isFalse);
+        expect(store.writes, isEmpty);
+      },
+    );
   });
 
   testWidgets('settings exposes localized language control and applies it', (
@@ -130,4 +188,70 @@ void main() {
     expect(find.text('لغة التطبيق'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('removing the locale model while its section is open is safe', (
+    tester,
+  ) async {
+    final locale = LocaleViewModel(store: MemoryPreferencesStore());
+    addTearDown(locale.dispose);
+    await locale.initialize();
+    final repository = AccountsRepository(store: FixtureStore());
+    await repository.open();
+    await repository.save(const LegacyAccountCodec().empty());
+    final settings = AccountSettingsController(repository);
+
+    Widget app(LocaleViewModel? model) => MaterialApp(
+      locale: const Locale('en'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: Scaffold(
+        body: SettingsSurface(
+          controller: settings,
+          dataSurface: const SizedBox.shrink(),
+          localeViewModel: model,
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(app(locale));
+    await tester.tap(find.text('Language & Direction'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings-language-selector')), findsOneWidget);
+
+    await tester.pumpWidget(app(null));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('settings-language-selector')), findsNothing);
+    expect(find.text('Language & Direction'), findsNothing);
+  });
+}
+
+/// Holds the first read open until [gate] completes.
+final class _GatedPreferencesStore implements LocalPreferencesStore {
+  _GatedPreferencesStore(this.snapshot);
+  PreferenceSnapshot? snapshot;
+  final gate = Completer<void>();
+  final List<String> writes = [];
+  var reads = 0;
+  @override
+  Future<CapabilityResult<PreferenceSnapshot?>> read(String namespace) async {
+    reads++;
+    await gate.future;
+    return CapabilitySuccess(snapshot);
+  }
+
+  @override
+  Future<CapabilityResult<PreferenceSnapshot>> replace(
+    String namespace,
+    String payload, {
+    int? expectedRevision,
+  }) async {
+    writes.add(payload);
+    snapshot = PreferenceSnapshot(
+      payload: payload,
+      revision: (snapshot?.revision ?? 0) + 1,
+    );
+    return CapabilitySuccess(snapshot!);
+  }
 }

@@ -285,6 +285,52 @@ void main() {
       expect(heldOrderDisplayLabel(AppLocalizationsAr(), 'طلب 3'), 'طلب 3');
       expect(heldOrderDisplayLabel(en, 'طاولة 4'), 'طاولة 4');
       expect(heldOrderDisplayLabel(en, 'طلب 3 خاص'), 'طلب 3 خاص');
+      expect(heldOrderDisplayLabel(en, heldOrderSwapLabel), 'Held order');
+      expect(
+        heldOrderDisplayLabel(AppLocalizationsAr(), heldOrderSwapLabel),
+        'طلب معلق',
+      );
+    },
+  );
+
+  testWidgets(
+    'English resume swaps the active ticket under the canonical Arabic label',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final repo = await repository(FixtureStore());
+      final model = SalesViewModel(repo);
+      addTearDown(model.dispose);
+      await model.load(fresh('held-draft'));
+      await model.addProduct('p0');
+      await model.hold(
+        label: 'Saved order',
+        heldId: 'held',
+        fresh: fresh('new'),
+        savedAt: '2026-11-07T12:00:00Z',
+      );
+      await model.addProduct('p0');
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: DakhlTheme.light,
+          home: Scaffold(body: SalesSurface(model: model)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(DakhlButton, 'Held Orders · 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Saved order'));
+      await tester.pumpAndSettle();
+      expect(model.active!.id, 'held-draft');
+      // Persisted label is language-independent.
+      expect(model.held.single.label, 'طلب معلق');
+      expect(model.held.single.label, heldOrderSwapLabel);
+      expect(tester.takeException(), isNull);
     },
   );
 }

@@ -25,18 +25,6 @@ final class ProductPhotoReference {
     'cola',
   ];
 
-  /// Arabic localized labels from preserved reference `app/ui/commerce.js`.
-  static const Map<String, String> labels = {
-    'beef-kebab': 'كباب لحم',
-    'chicken-kebab': 'كباب دجاج',
-    'grilled-chicken': 'دجاج مشوي',
-    'dulaimiya': 'دليمية',
-    'red-rice': 'تمن أحمر',
-    'appetizers': 'مقبلات',
-    'water': 'ماء',
-    'cola': 'مشروب غازي',
-  };
-
   /// Preserved asset paths in `assets/ui/` (480px WebP images).
   static const Map<String, String> assetPaths = {
     'beef-kebab': 'assets/ui/beef-kebab-480.webp',
@@ -55,10 +43,10 @@ final class ProductPhotoReference {
     return canonicalKeys.contains(key);
   }
 
-  /// Returns the display label for [key], or the "no photo" label if
-  /// null/empty/unknown. Arabic when [l10n] is omitted.
-  static String labelFor(String? key, [AppLocalizations? l10n]) {
-    final t = l10n ?? AppLocalizationsAr();
+  /// Returns the display label for [key] in the language of [t], or the
+  /// "no photo" label if null/empty/unknown. The Arabic ARB values are the
+  /// labels preserved from reference `app/ui/commerce.js`.
+  static String labelFor(String? key, AppLocalizations t) {
     return switch (key) {
       'beef-kebab' => t.photoBeefKebab,
       'chicken-kebab' => t.photoChickenKebab,
@@ -82,18 +70,14 @@ final class ProductPhotoReference {
 /// A bundled photo preview; persisted data contains only a frozen reference key.
 @immutable
 final class ProductPhotoPreview {
-  const ProductPhotoPreview._(this.key, this.label, this.assetPath);
-  const ProductPhotoPreview.none() : this._(null, 'بدون صورة', null);
+  const ProductPhotoPreview._(this.key, this.assetPath);
+  const ProductPhotoPreview.none() : this._(null, null);
 
   factory ProductPhotoPreview.fromReference(String key) {
     if (!ProductPhotoReference.canonicalKeys.contains(key)) {
       throw const DomainValidationException('invalid_photo');
     }
-    return ProductPhotoPreview._(
-      key,
-      ProductPhotoReference.labelFor(key),
-      ProductPhotoReference.assetPathFor(key),
-    );
+    return ProductPhotoPreview._(key, ProductPhotoReference.assetPathFor(key));
   }
 
   static ProductPhotoPreview _forKey(String? key) => key == null || key.isEmpty
@@ -101,7 +85,6 @@ final class ProductPhotoPreview {
       : ProductPhotoPreview.fromReference(key);
 
   final String? key, assetPath;
-  final String label;
   bool get hasPhoto => key != null;
 }
 

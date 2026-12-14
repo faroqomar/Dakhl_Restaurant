@@ -6,6 +6,7 @@ import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart' show ExactMath;
 
 import '../accounting/daily_cash_queries.dart';
+import '../accounting/payment_note_labels_l10n.dart';
 import '../catalog/catalog_formatters.dart';
 import '../l10n/l10n.dart';
 import '../ui/components.dart';
@@ -135,7 +136,8 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
     listenable: widget.model,
     builder: (context, _) {
       final l = l10nOf(context);
-      final model = widget.model, statement = model.statement;
+      final model = widget.model..noteLabels = paymentNoteLabels(l);
+      final statement = model.statement;
       final categories = model.account.categories;
       return SingleChildScrollView(
         padding: const EdgeInsets.all(24),

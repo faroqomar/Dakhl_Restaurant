@@ -87,6 +87,22 @@ void main() {
           }
         }
       }
+      Iterable<String> cells(RestaurantReport report) => report.sections
+          .where((s) => s.title.isNotEmpty)
+          .expand((s) => s.rows)
+          .expand((r) => r);
+      // Built-in category and order type in table rows are display-translated.
+      expect(cells(reports[0]), contains('Samoon'));
+      expect(cells(reports[3]), contains('Dine-in'));
+      // Derived supplier-payment notes use English labels around stored data.
+      const paymentNote =
+          'Payment to مورد تجريبي · Invoice ٠٠١٢ · Debt 10000 IQD'
+          ' · القائمة كاملة وجزء من الديون';
+      expect(cells(reports[0]), contains(paymentNote));
+      expect(cells(reports[4]), contains(paymentNote));
+      for (final report in reports) {
+        expect(cells(report), isNot(contains(startsWith('تسديد'))));
+      }
       final statementFacts = reports[4].sections.first.rows;
       expect(statementFacts.singleWhere((r) => r[0] == 'Daily Share')[1], '0');
       expect(statementFacts.singleWhere((r) => r[0] == 'Source')[1], 'Cashbox');
@@ -243,4 +259,54 @@ void main() {
       expect(find.textContaining('IQD'), findsWidgets);
     },
   );
+
+  testWidgets('statement rows show English supplier-payment notes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1300, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repository = AccountsRepository(store: FixtureStore());
+    await tester.runAsync(() async {
+      await repository.open();
+      await repository.save(const LegacyAccountCodec().empty());
+    });
+    final document = _fixture();
+    final before = jsonEncode(document.toJson());
+    final model = ReportsViewModel(
+      repository,
+      compareText: (a, b) => a.compareTo(b),
+      readAccount: () => document,
+    );
+    addTearDown(model.dispose);
+    expect(
+      model.setFilter(from: '1999-01-01', to: '1999-01-31'),
+      isA<CapabilitySuccess<void>>(),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: DakhlTheme.light,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ReportsSurface(model: model, selectedDate: '2026-10-04'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The surface hands the active language's labels to the model. Rows are
+    // read after unmounting: rendering ListTile rows here is covered by the
+    // reports widget suites.
+    await tester.pumpWidget(const SizedBox());
+    expect(
+      model.setFilter(from: '2026-10-04', to: '2026-10-04'),
+      isA<CapabilitySuccess<void>>(),
+    );
+    final notes = model.pageRows.map((r) => '${r['note']}').toList();
+    expect(notes, contains(startsWith('Payment to مورد تجريبي · Invoice ')));
+    expect(notes, isNot(contains(startsWith('تسديد'))));
+    expect(jsonEncode(document.toJson()), before);
+  });
 }

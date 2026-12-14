@@ -30,6 +30,7 @@ final class LocaleViewModel extends ChangeNotifier {
   int? _revision;
   String? _failureCode;
   Future<void> _saveTail = Future<void>.value();
+  Future<void>? _initialRead;
   var _saveCount = 0;
   var _readGeneration = 0;
   var _intentGeneration = 0;
@@ -50,8 +51,9 @@ final class LocaleViewModel extends ChangeNotifier {
       (_acknowledged != null &&
           _acknowledged!.languageCode != _locale.languageCode);
 
-  Future<void> initialize() =>
-      _firstReadComplete ? Future<void>.value() : _readLocale();
+  /// Starts the single bootstrap read. Concurrent and later callers share the
+  /// same future, so none resolves before the first read has settled.
+  Future<void> initialize() => _initialRead ??= _readLocale();
 
   Future<void> _readLocale() async {
     if (_disposed) return;
@@ -76,6 +78,8 @@ final class LocaleViewModel extends ChangeNotifier {
       if (!keepSessionChoice) {
         _locale = decoded.locale;
       }
+      // A session choice that matches the stored language needs no write.
+      if (decoded.languageCode == _locale.languageCode) _pending = null;
       _bootstrapState = LocaleBootstrapState.ready;
       _writeBlocked = false;
       _failureCode = null;

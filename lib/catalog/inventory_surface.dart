@@ -584,7 +584,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                                   DataCell(
                                     Text(
                                       product.tracked
-                                          ? '${CatalogFormatters.formatQuantity(product.availableUnits)} ${product.unit}'
+                                          ? '${CatalogFormatters.formatQuantity(product.availableUnits)} ${CatalogFormatters.displayUnit(product.unit, l10nOf(context))}'
                                           : l10nOf(context).inventoryUntracked,
                                       textDirection: TextDirection.ltr,
                                       style: DakhlTokens.numberStyle.copyWith(
@@ -772,7 +772,10 @@ class _ProductCardNarrow extends StatelessWidget {
                         CatalogFormatters.formatQuantity(
                           product.availableUnits,
                         ),
-                        product.unit,
+                        CatalogFormatters.displayUnit(
+                          product.unit,
+                          l10nOf(context),
+                        ),
                       )
                     : l10nOf(context).inventoryUntracked,
                 style: DakhlTokens.numberStyle.copyWith(

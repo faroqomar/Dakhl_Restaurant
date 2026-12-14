@@ -6,6 +6,7 @@ import 'package:dakhl_restaurant/capabilities/capability_contracts.dart';
 import 'package:dakhl_restaurant/platform/offline_arabic_pdf.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 void main() {
   test('generates a real PDF with embedded offline Arabic font and no source mutation', () async {
@@ -97,5 +98,36 @@ void main() {
       isA<CapabilityFailure<void>>(),
     );
     expect(calls, 0);
+  });
+
+  test('probe message is RTL only for Arabic pages or Arabic script', () {
+    expect(
+      OfflineArabicPdf.messageDirection('en', 'Synthetic probe 123'),
+      pw.TextDirection.ltr,
+    );
+    expect(
+      OfflineArabicPdf.messageDirection('en', SyntheticProbe.specimen.message),
+      pw.TextDirection.rtl,
+    );
+    expect(
+      OfflineArabicPdf.messageDirection('ar', 'Synthetic probe 123'),
+      pw.TextDirection.rtl,
+    );
+  });
+
+  test('English PDF with a Latin message still generates', () async {
+    final adapter = OfflineArabicPdf(
+      languageCode: 'en',
+      loadFont: () async => ByteData.sublistView(
+        await File('assets/fonts/Amiri-Regular.ttf').readAsBytes(),
+      ),
+      loadLatinFont: () async => ByteData.sublistView(
+        await File('assets/fonts/Inter.ttf').readAsBytes(),
+      ),
+    );
+    final result = await adapter.generate(
+      const SyntheticProbe(message: 'Synthetic probe', sequence: 2),
+    );
+    expect(result, isA<CapabilitySuccess<Uint8List>>());
   });
 }

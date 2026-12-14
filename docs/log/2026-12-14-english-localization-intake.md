@@ -1,6 +1,6 @@
 # English and Arabic localization
 
-Date: 2026-12-14. Status: **implemented locally, verification recorded below; not committed, reviewed by the owner, or merged.**
+Date: 2026-12-14. Status: **committed in [PR #17](https://github.com/faroqomar/Dakhl_Restaurant/pull/17); owner tried the macOS build and approved; automated review findings addressed; merge pending checks.**
 
 ## Request
 
@@ -17,8 +17,8 @@ App work only: localization resources, settings UI, direction, typography and re
 - **App root:** `DakhlRestaurantApp` and `PortableRestaurantHost` take locale, delegates, direction and theme (`DakhlTheme.forLocale`) from the view model and rebuild on change. The first frame waits at most 400 ms for the saved language to avoid flashing the wrong one. Optional `initialLocale` sets the default when nothing is saved; it is never written.
 - **Typography:** English uses the bundled Inter font with its own text scale (with Amiri as fallback for Arabic record values). Arabic keeps Amiri, unchanged. The existing Arabic golden baselines still match.
 - **Surfaces localized:** shell/navigation, sales, held orders, returns, sales history, inventory/catalog, stock history and movements, daily cash, categories and editors, suppliers/debts/payments, accounts and portable backups, reports, PDF viewer and settings. Layout uses directional alignment so English mirrors correctly.
-- **Reports/PDFs** follow the current language: English PDFs are left-to-right with Inter, Arabic PDFs are unchanged. Receipt/report caches include the language so a switch regenerates them. Already-saved reports are fixed bytes and are not rewritten. One visible change in Arabic PDFs: some filter values that used to print raw codes (`cash`, `completed`) now print readable labels, and an empty filter prints "الكل".
-- **Not translated (stored data):** built-in category names, order types, the "قطعة" unit default for stored invoice lines, the held-order "طلب N" label (shown as "Order N" in English), journal undo reasons, the `'تالف: '` loss-note prefix, and user-entered names/notes. These are displayed through mapping helpers where a built-in value exists. A new product created in English gets the unit "Piece".
+- **Reports/PDFs** follow the current language: English PDFs are left-to-right with Inter; Arabic PDF layout and typography are unchanged. Receipt/report caches include the language so a switch regenerates them. Already-saved reports are fixed bytes and are not rewritten. One visible change in Arabic PDFs: some filter values that used to print raw codes (`cash`, `completed`) now print readable labels, and an empty filter prints "الكل".
+- **Not translated (stored data):** built-in category names, order types, the "قطعة" unit default for stored invoice lines, the held-order "طلب N" label (shown as "Order N" in English), journal undo reasons, the `'تالف: '` loss-note prefix, and user-entered names/notes. These are displayed through mapping helpers where a built-in value exists. Units, the opening-stock note and the held-order swap label are stored in canonical Arabic in both languages and translated only on screen.
 - **Dev-only harnesses** (`lib/platform/*`, `integration_test/*`) stay Arabic; they pass `initialLocale: const Locale('ar')` so their existing Arabic assertions hold.
 
 ## Verification
@@ -31,3 +31,7 @@ App work only: localization resources, settings UI, direction, typography and re
 ## Handoff
 
 Work was done by seven parallel Claude workers with separate file ownership plus the lead. New keys went through a locked merge script. Next: owner review of the English UI on a device, independent review, then commit/PR on a dedicated branch (the current branch `codex/public-repo-cleanup` also holds unrelated earlier changes).
+
+## Review round (PR #17, cubic)
+
+The automated reviewer reported 45 findings. Fixed: remaining Arabic error/label fallbacks (localization argument now required), supplier-payment notes in English reports, canonical storage of unit/opening note/swap label, a settings crash when the language model is removed, two `LocaleViewModel` startup races, English probe-PDF direction, a native test that could inherit a saved English preference, one shared constant for built-in category names, duplicate label maps, and doc recovery pointers (now `git show 314769c:<path>` with relative links). Not changed: Arabic plural agreement and the mixed Iraqi/standard Arabic register; both are existing Arabic copy outside this PR's scope.

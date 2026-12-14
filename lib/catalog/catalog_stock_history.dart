@@ -1,6 +1,7 @@
 import 'package:madar_domain/madar_domain.dart';
 
 import '../accounts/account_document.dart';
+import 'catalog_formatters.dart';
 import '../l10n/l10n.dart';
 
 final class CatalogStockHistoryItem {
@@ -39,9 +40,8 @@ final class CatalogStockHistoryItem {
   final String? saleId;
   final String? returnId;
 
-  /// Display label for [kind]; Arabic when [l10n] is omitted.
-  String kindLabel([AppLocalizations? l10n]) {
-    final t = l10n ?? AppLocalizationsAr();
+  /// Display label for [kind] in the language of [t].
+  String kindLabel(AppLocalizations t) {
     return switch (kind) {
       'opening' => t.stockKindOpening,
       'restock' => t.stockKindRestock,
@@ -54,17 +54,19 @@ final class CatalogStockHistoryItem {
     };
   }
 
-  /// Display detail (source reference and stored note); Arabic by default.
-  String detail([AppLocalizations? l10n]) {
-    final t = l10n ?? AppLocalizationsAr();
+  /// Display detail (source reference and stored note) in the language of
+  /// [t]. User notes are shown unchanged; only the canonical opening-stock
+  /// note is translated.
+  String detail(AppLocalizations t) {
+    final shown = CatalogFormatters.displayStockNote(note, t);
     return switch (kind) {
       'reversal' => t.stockHistoryReversalDetail(
         reversesId ?? '',
-        note.isNotEmpty ? ' · $note' : '',
+        shown.isNotEmpty ? ' · $shown' : '',
       ),
       'sale' => t.stockHistorySaleDetail(saleId ?? id),
       'return' => t.stockHistoryReturnDetail(returnId ?? id),
-      _ => note,
+      _ => shown,
     };
   }
 }

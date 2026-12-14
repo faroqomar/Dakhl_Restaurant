@@ -326,7 +326,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                                 _l.partiesErrInvalidOpeningHistory,
                               'cross_cutover_source_has_no_post_cutover_journal' =>
                                 _l.partiesErrCrossCutover,
-                              _ => CatalogFormatters.errorMessage(code),
+                              _ => CatalogFormatters.errorMessage(code, _l),
                             };
                             update();
                           }
@@ -574,7 +574,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         ? owner.newMaterial(id: CatalogFormatters.generateId('material'))
         : owner.editMaterial(id);
     if (draft == null) return;
-    if (draft.unit.isEmpty) draft.unit = 'قطعة';
+    if (draft.unit.isEmpty) draft.unit = CatalogFormatters.canonicalUnit;
     var carton = '${draft.priceCarton}', piece = '${draft.pricePiece}';
     await _editor(
       title: id == null
@@ -596,10 +596,10 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           ),
           DakhlField(
             label: _l.partiesMaterialUnitLabel,
-            initialValue: draft.unit,
+            initialValue: CatalogFormatters.displayUnit(draft.unit, _l),
             enabled: !blocked,
             onChanged: (v) {
-              draft.unit = v;
+              draft.unit = CatalogFormatters.storedUnit(v, _l);
               touch();
             },
           ),
@@ -856,10 +856,10 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                   ),
                   DakhlField(
                     label: _l.partiesMaterialUnitLabel,
-                    value: entry.$2.unit,
+                    value: CatalogFormatters.displayUnit(entry.$2.unit, _l),
                     enabled: !blocked,
                     onChanged: (v) {
-                      entry.$2.unit = v;
+                      entry.$2.unit = CatalogFormatters.storedUnit(v, _l);
                       touch();
                     },
                   ),
@@ -1413,7 +1413,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     if (!mounted) return;
     setState(
       () => _error = result is DurableCommandFailure
-          ? CatalogFormatters.errorMessage(result.code)
+          ? CatalogFormatters.errorMessage(result.code, _l)
           : null,
     );
   }
@@ -1656,7 +1656,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           title: Text(m.name),
           subtitle: Text(
             _l.partiesMaterialRateLine(
-              m.unit,
+              CatalogFormatters.displayUnit(m.unit, _l),
               CatalogFormatters.formatPrice(m.priceCarton),
               CatalogFormatters.formatPrice(m.pricePiece),
               m.archived ? _l.partiesArchivedSuffix : '',
@@ -2243,7 +2243,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           Text(
             _l.partiesAnalysisUnitLine(
               unit.name,
-              unit.unit,
+              CatalogFormatters.displayUnit(unit.unit, _l),
               CatalogFormatters.formatQuantity(unit.cartons),
               CatalogFormatters.formatQuantity(unit.pieces),
             ),

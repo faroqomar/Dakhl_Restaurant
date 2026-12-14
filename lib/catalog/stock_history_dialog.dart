@@ -28,7 +28,7 @@ Future<void> showStockHistoryDialog(
     product.name,
     '${today ?? CatalogFormatters.today()}',
     CatalogFormatters.formatQuantity(product.availableUnits),
-    product.unit,
+    CatalogFormatters.displayUnit(product.unit, l10nOf(context)),
   ),
   wide: true,
   body: StockHistoryDialog(
@@ -309,7 +309,10 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                       CatalogFormatters.formatQuantity(
                                         item.runningBalanceUnits,
                                       ),
-                                      widget.product.unit,
+                                      CatalogFormatters.displayUnit(
+                                        widget.product.unit,
+                                        l10nOf(context),
+                                      ),
                                     ),
                                     style: DakhlTokens.numberStyle.copyWith(
                                       fontSize: 13,

@@ -33,7 +33,7 @@ Read required rules once per task, then refresh changed sections/current facts. 
 
 ## Penpot/design lessons
 
-The detailed existing 41-error Penpot record (`/Users/eros/.codex/skills/penpot/references/mistakes-2026-10-28.md`) and Penpot skill (`/Users/eros/.codex/skills/penpot/SKILL.md`) are the primary transfer guide, with project skill provenance (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)). Do not duplicate its low-level font/SVG/import fixes into another writable guide. These absolute skill paths refer to this owner's machine; use the installed skill location in another environment.
+The detailed existing 41-error Penpot record (`/Users/eros/.codex/skills/penpot/references/mistakes-2026-10-28.md`) and Penpot skill (`/Users/eros/.codex/skills/penpot/SKILL.md`) are the primary transfer guide, with project skill provenance (removed; recover with `git show 314769c:docs/log/2026-10-28-penpot-skill.md`; see [decision 0023](../decisions/0023-retire-penpot.md)). Do not duplicate its low-level font/SVG/import fixes into another writable guide. These absolute skill paths refer to this owner's machine; use the installed skill location in another environment.
 
 | ID | Observed problem / cause | Prevention and verification |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ The detailed existing 41-error Penpot record (`/Users/eros/.codex/skills/penpot/
 
 ## Evidence and maintenance
 
-[Step4](../phases/00-step4-review.md), [Step5](../phases/00-pr-approval.md), [Step6](../phases/00-step6-merge.md), [native evidence](../phases/00-build-evidence.md) and Penpot reproduction (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)) preserve detailed outcomes. The engine counterpart is Madar_Engine, `docs/how-to/repeated-problems.md`; shared capabilities remain there, never copied here.
+[Step4](../phases/00-step4-review.md), [Step5](../phases/00-pr-approval.md), [Step6](../phases/00-step6-merge.md), [native evidence](../phases/00-build-evidence.md) and Penpot reproduction (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)) preserve detailed outcomes. The engine counterpart is Madar_Engine, `docs/how-to/repeated-problems.md`; shared capabilities remain there, never copied here.
 
 This documentation maintenance changes no runtime code, CI, dependency pin, design, financial policy or phase status. Tests/builds/benchmarks: N/A for behavior changes because none are introduced; verify documentation links, owned diff and memory delivery instead. Known native/design/security findings remain pending, not repaired by writing this guide.
 
@@ -95,7 +95,7 @@ The existing A07/A08 procedures were applied: stale dirty canonical source was p
 | A31 | Native photo fills were absent; the inventory photo used a240px asset family while cached native photos were480px. Transparent image backgrounds had no vector path to receive a fill; reusing an open disclosure marker also changed a closed marker's direction. | Create explicit bounded native photo placeholders in transfer-only artwork; reuse the known corresponding frozen photo family. Select cached open/closed marker fills from recorded marker state. Inspect native crop/shape/direction and disclose sampling differences; preserve original source SVGs and prior fills. No whole-screen image replaces layered artwork. |
 | A32 | A wide-board import reported a30-second MCP timeout after its mutations had actually completed. | Inspect board ID, final source/status metadata and full photo/marker counts before retrying. The completed board was recovered into the saved ledger and exported without a duplicate import. Persist import IDs and resume only missing/changed boards; a timeout is an unknown outcome, not proof that nothing happened. |
 
-These are consumer design/tooling lessons; Madar implementation is N/A. Final verification and remaining approval/runtime limits are in the Phase 01 design record (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)). No total time/token saving is claimed.
+These are consumer design/tooling lessons; Madar implementation is N/A. Final verification and remaining approval/runtime limits are in the Phase 01 design record (removed; recover with `git show 314769c:docs/phases/01-penpot-design-review.md`; see [decision 0023](../decisions/0023-retire-penpot.md)). No total time/token saving is claimed.
 
 Final A29 clarification: shadow text/indicators/markers inherit the actual owning control clip, and wholly clipped owners are omitted without a geometric fallback. Transfer-only footer fills retain the parent dialog's inner bottom-corner radius. The documented native API property is Board.clipContent; an exploratory showContent query was rejected and caused no mutation. Final corrected native evidence was independently reviewed across all 22 exports; earlier failed/superseded capture classifications are retained in the evidence JSONs, not treated as current approval artifacts.
 
@@ -916,7 +916,7 @@ The first link check also exposed five pre-existing retired-Electron/removed-wor
 
 | ID | Observed problem / cause | Prevention and verification |
 | --- | --- | --- |
-| A33 | A guessed `localhost:9001` Penpot URL returned `ERR_CONNECTION_REFUSED`; the documented self-host compose path was absent and `docker ps` could not reach the Docker daemon. The browser attempt was restored and no deployment was changed. | Do not guess ports or recreate the private deployment. Locate the owner's current Penpot runtime/configuration, verify its actual endpoint and active writer, then use the existing local browser workflow. Record missing setup as blocked and preserve the design-approval gate. Evidence: [English localization intake](../log/2026-12-14-english-localization-intake.md). |
+| A34 | A guessed `localhost:9001` Penpot URL returned `ERR_CONNECTION_REFUSED`; the documented self-host compose path was absent and `docker ps` could not reach the Docker daemon. The browser attempt was restored and no deployment was changed. | Historical: Penpot was retired the same day ([decision 0023](../decisions/0023-retire-penpot.md)); do not restart or guess its endpoints. Earlier lesson: verify a documented runtime and its owner before opening guessed ports. |
 
 
 ## 2026-12-14 — Bilingual switch: interrupted runs, shared ARB writes, first-frame gate

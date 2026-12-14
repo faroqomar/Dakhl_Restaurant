@@ -43,7 +43,7 @@ Future<bool?> showStockMovementDialog(
     subtitle: l10nOf(context).stockMovementSubtitle(
       product.name,
       CatalogFormatters.formatQuantity(product.availableUnits),
-      product.unit,
+      CatalogFormatters.displayUnit(product.unit, l10nOf(context)),
     ),
     wide: false,
     canDismiss: () async =>
@@ -310,8 +310,12 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
                 DakhlField(
                   label: _kind == MovementFormKind.adjustment
                       ? l10nOf(context).stockMovementQtyAdjustmentLabel
-                      : l10nOf(context)
-                            .stockMovementQtyUnitLabel(widget.product.unit),
+                      : l10nOf(context).stockMovementQtyUnitLabel(
+                          CatalogFormatters.displayUnit(
+                            widget.product.unit,
+                            l10nOf(context),
+                          ),
+                        ),
                   controller: _quantityController,
                   kind: DakhlFieldKind.quantity,
                   onChanged: (_) => _markDirty(),
@@ -337,9 +341,12 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
                       child: DakhlField(
                         label: _kind == MovementFormKind.adjustment
                             ? l10nOf(context).stockMovementQtyAdjustmentShort
-                            : l10nOf(
-                                context,
-                              ).stockMovementQtyUnitLabel(widget.product.unit),
+                            : l10nOf(context).stockMovementQtyUnitLabel(
+                                CatalogFormatters.displayUnit(
+                                  widget.product.unit,
+                                  l10nOf(context),
+                                ),
+                              ),
                         controller: _quantityController,
                         kind: DakhlFieldKind.quantity,
                         onChanged: (_) => _markDirty(),

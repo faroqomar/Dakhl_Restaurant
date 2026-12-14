@@ -35,9 +35,8 @@ final class CatalogProduct {
   final BigInt availableUnits, minimumUnits;
   bool get low => tracked && availableUnits <= minimumUnits;
 
-  /// Display status; Arabic when [l10n] is omitted.
-  String statusLabel([AppLocalizations? l10n]) {
-    final t = l10n ?? AppLocalizationsAr();
+  /// Display status in the language of [t].
+  String statusLabel(AppLocalizations t) {
     return archived
         ? t.productStatusDisabled
         : !tracked

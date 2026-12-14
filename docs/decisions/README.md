@@ -2,7 +2,7 @@
 
 - [0017 — Isolated Flutter development baseline](0017-phase00-development-baseline.md) — technical implementation and capability probing; no restaurant data or production acceptance.
 - [0016 — Current project name Dakhl_Restaurant](0016-dakhl-restaurant-project-name.md) — naming correction preserving compatibility identifiers and the frozen reference.
-- 0015 — Penpot design and approval workspace (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)) — tool/scope decision approved; design approval pending.
+- 0015 — Penpot design and approval workspace (removed; recover with `git show 314769c:docs/decisions/0015-penpot-design-workspace.md`; see [decision 0023](0023-retire-penpot.md)) — tool/scope decision approved; design approval pending.
 - [0014 — Adopt universal rules, agents and phase tracking](0014-adopt-universal-workflow.md) — all Flutter phases remained TODO at adoption.
 - [0013 — Preserve Electron in a reference folder; rebuild at root](0013-electron-reference-folder.md) — plan/screenshots remain outside the reference.
 
@@ -28,7 +28,7 @@ Use the [decision template](../templates/decision.md) and a sequential number. A
 - [0018 — Parallel Madar engine/app development boundary](0018-madar-engine-boundary.md).
 - [0019 — Engine packages, documentation and safe diagnostics](0019-engine-package-documentation-diagnostics.md).
 
-- 0020 — Self-hosted Penpot (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)): owner-selected local design destination/browser path, original cloud work preserved; setup/native design evidence separate.
+- 0020 — Self-hosted Penpot (removed; recover with `git show 314769c:docs/decisions/0020-self-hosted-penpot.md`; see [decision 0023](0023-retire-penpot.md)): owner-selected local design destination/browser path, original cloud work preserved; setup/native design evidence separate.
 - [0021 — Completion financial policy](0021-completion-financial-policy.md): owner accepted the reviewed conceptual posting/history/correction/portability package; implementation, actual cutover and delivery gates remain separate.
 
 - [0022 — Retire Electron reference](0022-retire-electron-reference.md): owner-authorized source/tooling retirement; frozen screenshots, synthetic regression expectations and Git history retained.

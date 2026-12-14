@@ -51,7 +51,12 @@ final class ReportsViewModel extends ChangeNotifier {
   SpendingSource get source => _source;
   int get page => _page;
   Set<String> get reviewedSteps => Set.unmodifiable(_reviewed);
-  DailyCashQueries get _queries => DailyCashQueries(account);
+
+  /// Display labels for derived supplier-payment notes in [pageRows]; the
+  /// surface sets them from the active language. Stored values are unchanged.
+  PaymentNoteLabels noteLabels = PaymentNoteLabels.arabic;
+  DailyCashQueries get _queries =>
+      DailyCashQueries(account, labels: noteLabels);
   PaidSpendingStatement get statement => _queries.statement(
     from: _from,
     to: _to,

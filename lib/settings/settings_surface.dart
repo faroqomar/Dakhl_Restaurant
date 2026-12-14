@@ -86,6 +86,12 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
         oldWidget.portableController != widget.portableController) {
       _syncFields();
     }
+    // The language section is hidden without a locale model; never keep it
+    // selected after the model is removed.
+    if (widget.localeViewModel == null &&
+        _section == _SettingsSection.language) {
+      _section = _SettingsSection.restaurant;
+    }
     // Legacy repository readback can clear uncertainty without replacing the
     // settings editor; refresh the shell's pending navigation signal as well.
     WidgetsBinding.instance.addPostFrameCallback((_) {

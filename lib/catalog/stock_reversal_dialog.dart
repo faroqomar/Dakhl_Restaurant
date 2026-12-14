@@ -103,7 +103,10 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
     if (_busy || widget.viewModel.busy) return;
     if (_session == null) {
       setState(
-        () => _formError = CatalogFormatters.errorMessage('stale_revision'),
+        () => _formError = CatalogFormatters.errorMessage(
+          'stale_revision',
+          l10nOf(context),
+        ),
       );
       return;
     }
@@ -137,7 +140,10 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
       case CapabilitySuccess<AccountDocument>(:final value):
         if (!identical(widget.viewModel.repository.document, value)) {
           setState(
-            () => _formError = CatalogFormatters.errorMessage('stale_revision'),
+            () => _formError = CatalogFormatters.errorMessage(
+              'stale_revision',
+              l10nOf(context),
+            ),
           );
           return;
         }
@@ -145,7 +151,12 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
         if (mounted) Navigator.of(context).pop(true);
       case CapabilityFailure(:final code):
         if (mounted) {
-          setState(() => _formError = CatalogFormatters.errorMessage(code));
+          setState(
+            () => _formError = CatalogFormatters.errorMessage(
+              code,
+              l10nOf(context),
+            ),
+          );
         }
       case CapabilityCancelled():
         if (mounted) {

@@ -160,12 +160,14 @@ class _SalesSurfaceState extends State<SalesSurface> {
   Future<CapabilityResult<void>> _quantity(String id, String value) =>
       widget.session?.setQuantity(id, value) ??
       widget.model!.setQuantity(id, value);
-  Future<bool> _flush() async {
+
+  /// [l10n] is captured by the caller before any async gap.
+  Future<bool> _flush(AppLocalizations l10n) async {
     _debounce?.cancel();
     if (_detailsDirty) {
       final result = await _updateDetails();
       if (result is! CapabilitySuccess<void>) {
-        _error = _message(result);
+        _error = _message(l10n, result);
         return false;
       }
       _detailsDirty = false;
@@ -173,7 +175,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
     for (final entry in _quantities.entries.toList()) {
       final result = await _quantity(entry.key, entry.value);
       if (result is! CapabilitySuccess<void>) {
-        _error = _message(result);
+        _error = _message(l10n, result);
         return false;
       }
       _quantities.remove(entry.key);
@@ -190,9 +192,9 @@ class _SalesSurfaceState extends State<SalesSurface> {
       _error = null;
     });
     try {
-      if (!await _flush() || !mounted) return;
+      if (!await _flush(l10n) || !mounted) return;
       final result = await action();
-      if (result is! CapabilitySuccess<void>) _error = _message(result);
+      if (result is! CapabilitySuccess<void>) _error = _message(l10n, result);
     } on Object {
       _error = l10n.salesSaveFailedKeepInput;
     } finally {
@@ -200,16 +202,21 @@ class _SalesSurfaceState extends State<SalesSurface> {
     }
   }
 
-  String _message(CapabilityResult<dynamic> result) =>
-      _salesError(result is CapabilityFailure ? result.code : 'unavailable');
-  String _salesError(String? code) => switch (code) {
-    'archived_product' => l10nOf(context).salesErrArchivedProduct,
-    'insufficient_stock' => l10nOf(context).salesErrInsufficientStock,
-    'held_limit' => l10nOf(context).salesErrHeldLimit,
-    'invalid_order_type' => l10nOf(context).salesErrInvalidOrderType,
-    'finalized_ticket' => l10nOf(context).salesErrFinalizedTicket,
-    'commit_unknown' => l10nOf(context).salesErrCommitUnknown,
-    _ => CatalogFormatters.errorMessage(code, l10nOf(context)),
+  // Both take a caller-captured [AppLocalizations] so they never read
+  // `context` after an async gap.
+  String _message(AppLocalizations l10n, CapabilityResult<dynamic> result) =>
+      _salesError(
+        l10n,
+        result is CapabilityFailure ? result.code : 'unavailable',
+      );
+  String _salesError(AppLocalizations l10n, String? code) => switch (code) {
+    'archived_product' => l10n.salesErrArchivedProduct,
+    'insufficient_stock' => l10n.salesErrInsufficientStock,
+    'held_limit' => l10n.salesErrHeldLimit,
+    'invalid_order_type' => l10n.salesErrInvalidOrderType,
+    'finalized_ticket' => l10n.salesErrFinalizedTicket,
+    'commit_unknown' => l10n.salesErrCommitUnknown,
+    _ => CatalogFormatters.errorMessage(code, l10n),
   };
 
   Future<void> _reload() async {
@@ -226,7 +233,9 @@ class _SalesSurfaceState extends State<SalesSurface> {
           : model!.needsReadback
           ? await model.reconcile()
           : await model.load(_ticket ?? _fresh());
-      _error = result is CapabilitySuccess<void> ? null : _message(result);
+      _error = result is CapabilitySuccess<void>
+          ? null
+          : _message(l10n, result);
       final pending = _pendingClear;
       if (result is CapabilitySuccess<void> && pending != null) {
         if (_ticket?.id == pending.id) {
@@ -258,6 +267,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
       ],
     );
     if (confirmed != true || !mounted) return;
+    final l10n = l10nOf(context);
     _debounce?.cancel();
     final fresh = _fresh();
     setState(() => _working = true);
@@ -270,7 +280,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
         _error = null;
         widget.onPendingInputChanged?.call(false);
       } else {
-        _error = _message(result);
+        _error = _message(l10n, result);
         if (!_needsDraftReadback) _pendingClear = null;
       }
     } finally {
@@ -341,13 +351,13 @@ class _SalesSurfaceState extends State<SalesSurface> {
           session?.resume(
             id,
             swapId: swap,
-            swapLabel: l10nOf(context).salesSwapDefaultLabel,
+            swapLabel: heldOrderSwapLabel,
             savedAt: stamp,
           ) ??
           model!.resume(
             id,
             swapId: swap,
-            swapLabel: l10nOf(context).salesSwapDefaultLabel,
+            swapLabel: heldOrderSwapLabel,
             savedAt: stamp,
           ),
     );
@@ -362,7 +372,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
       _error = null;
     });
     try {
-      if (!await _flush() || !mounted) return;
+      if (!await _flush(l10n) || !mounted) return;
       final result = session.checkoutPending
           ? await session.retryCheckout()
           : await session.checkout(
@@ -384,7 +394,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
           widget.onOpenReceipt?.call(outcome.saleId);
         }
       } else {
-        _error = _message(result);
+        _error = _message(l10n, result);
       }
     } on Object {
       _error = l10n.salesCheckoutFailed;
@@ -474,6 +484,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
                   message:
                       _error ??
                       _salesError(
+                        l10nOf(context),
                         widget.session?.errorCode ?? widget.model?.errorCode,
                       ),
                 ),
@@ -651,7 +662,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
               l10nOf(context).salesInStockAndOrder(
                 CatalogFormatters.formatQuantity(item.availableUnits),
                 CatalogFormatters.formatQuantity(inCart),
-                item.unit,
+                CatalogFormatters.displayUnit(item.unit, l10nOf(context)),
               ),
               style: Theme.of(context).textTheme.bodySmall,
             )
@@ -660,9 +671,9 @@ class _SalesSurfaceState extends State<SalesSurface> {
               inCart > BigInt.zero
                   ? l10nOf(context).salesInOrder(
                       CatalogFormatters.formatQuantity(inCart),
-                      item.unit,
+                      CatalogFormatters.displayUnit(item.unit, l10nOf(context)),
                     )
-                  : item.unit,
+                  : CatalogFormatters.displayUnit(item.unit, l10nOf(context)),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           DakhlButton(
@@ -807,7 +818,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
           ),
           if (ticket.lines.isNotEmpty && _quote?.errorCode != null)
             DakhlStatus(
-              message: _salesError(_quote!.errorCode),
+              message: _salesError(l10nOf(context), _quote!.errorCode),
               kind: DakhlStatusKind.error,
             ),
           if (!posting && widget.session?.checkoutPending != true)

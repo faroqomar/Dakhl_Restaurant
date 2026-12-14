@@ -1,6 +1,6 @@
 # Figma reference recreation — access blocked
 
-> Superseded as the active tool prerequisite: the owner selected Penpot on 2026-10-28. Preserve this as historical access evidence. See current Penpot scope (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)).
+> Superseded as the active tool prerequisite: the owner selected Penpot on 2026-10-28, and Penpot itself was retired on 2026-12-14. Preserve this as historical access evidence. See the retired Penpot scope record (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)).
 
 Date: 2026-10-28 (Asia/Baghdad). Owner request: recreate the existing design in Figma before proceeding. Status: BLOCKED; no new Figma design or validation produced. This adds a reference-preparation prerequisite to the phase 00 kickoff; it does not start phase 01 or product implementation.
 

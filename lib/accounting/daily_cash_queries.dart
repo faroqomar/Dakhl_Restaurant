@@ -62,8 +62,10 @@ final class PaidSpendingStatement {
 /// Read-only projections of codec-validated historical records. These values are
 /// cash/spending snapshots, never profit. No journal mapping or writes occur.
 final class DailyCashQueries {
-  /// [labels] localize derived supplier-payment notes; they default to the
-  /// historical Arabic presentation.
+  /// [labels] localize derived supplier-payment notes. The Arabic default is
+  /// only for non-display callers (totals, commands, persistence checks);
+  /// every display surface must pass labels for the active language
+  /// (see `paymentNoteLabels` in `payment_note_labels_l10n.dart`).
   DailyCashQueries(AccountDocument document, {PaymentNoteLabels? labels})
     : _state = document.toJson(),
       _labels = labels ?? PaymentNoteLabels.arabic;

@@ -162,6 +162,9 @@ class _DayDateEditorState extends State<_DayDateEditor> {
             if (mapping != null) ...[
               Text(l10n.dayDatePreviewTitle),
               for (final entry in mapping.entries.take(20))
+                // Intentional: the row is laid out LTR (old date, then new
+                // date), but the arrow follows the reader's language — `→` in
+                // English, `←` in Arabic, matching the historical Arabic UI.
                 Text(
                   '${entry.key} ${l10n.isRtl ? '←' : '→'} ${entry.value}',
                   textDirection: TextDirection.ltr,

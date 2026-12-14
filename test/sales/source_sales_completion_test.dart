@@ -213,7 +213,10 @@ void main() {
           as Map)['restock'],
       true,
     );
-    expect(history.stateLabel(history.selected!), 'مرتجع جزئي');
+    expect(
+      history.stateLabel(history.selected!, AppLocalizationsAr()),
+      'مرتجع جزئي',
+    );
     expect(
       history.quoteReturn([
         ReturnLineRequest(
@@ -281,7 +284,10 @@ void main() {
       expect(operations.account.toJson()['sales'], original);
       expect(operations.account.toJson()['saleReturns'], hasLength(2));
       expect(history.history!.refunded, BigInt.from(2999));
-      expect(history.stateLabel(history.selected!), 'مرتجعة بالكامل');
+      expect(
+        history.stateLabel(history.selected!, AppLocalizationsAr()),
+        'مرتجعة بالكامل',
+      );
       expect(tester.takeException(), isNull);
     },
   );

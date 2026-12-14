@@ -103,14 +103,21 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   bool _dirty = false;
   String? _formError;
 
-  bool _unitDefaulted = false;
+  bool _unitInitialized = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_isNew && !_unitDefaulted) {
-      _unitDefaulted = true;
-      _unitController.text = l10nOf(context).commonPiece;
+    if (!_unitInitialized) {
+      _unitInitialized = true;
+      // The stored unit is canonical Arabic; show the default unit in the
+      // active language and map it back to canonical on save.
+      _unitController.text = _isNew
+          ? l10nOf(context).commonPiece
+          : CatalogFormatters.displayUnit(
+              _controller.draft.unit,
+              l10nOf(context),
+            );
     }
   }
 
@@ -150,7 +157,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       final draft = _controller.draft;
       _nameController = TextEditingController(text: draft.name);
       _codeController = TextEditingController(text: draft.code);
-      _unitController = TextEditingController(text: draft.unit);
+      // Filled with the localized unit in didChangeDependencies.
+      _unitController = TextEditingController();
       _groupController = TextEditingController(text: draft.group);
       _priceController = TextEditingController(text: draft.price.toString());
       _minStockController = TextEditingController(
@@ -280,9 +288,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     draft.price = price;
     draft.archived = _archived;
     if (!_hasHistory) {
-      draft.unit = _unitController.text.trim().isEmpty
-          ? l10nOf(context).commonPiece
-          : _unitController.text.trim();
+      final unit = _unitController.text.trim();
+      draft.unit = unit.isEmpty
+          ? CatalogFormatters.canonicalUnit
+          : CatalogFormatters.storedUnit(unit, l10nOf(context));
       draft.trackStock = _trackStock;
     }
     draft.minStock = _trackStock ? minStock : 0;
@@ -327,7 +336,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             effectiveDate: effectiveDate,
             kind: StockEntryKind.opening,
             createdAt: CatalogFormatters.currentIsoTimestamp(),
-            note: l10nOf(context).productOpeningNoteDefault,
+            // Persisted canonically; localized only when displayed.
+            note: CatalogFormatters.canonicalOpeningNote,
           );
         }
       }

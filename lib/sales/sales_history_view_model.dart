@@ -147,7 +147,7 @@ final class SalesHistoryViewModel extends ChangeNotifier {
 
   /// Receipt composition preserves saved array order and does not collate.
   /// A future sorted section must fail closed if no reviewed comparator exists.
-  RestaurantReport receipt([AppLocalizations? l10n]) {
+  RestaurantReport receipt(AppLocalizations l10n) {
     if (selected == null) throw const FormatException('sale_not_found');
     return RestaurantReportComposer(
       document!,
@@ -156,7 +156,7 @@ final class SalesHistoryViewModel extends ChangeNotifier {
     ).sale(_selectedId!);
   }
 
-  RestaurantReport filteredReport([AppLocalizations? l10n]) {
+  RestaurantReport filteredReport(AppLocalizations l10n) {
     if (document == null || compareText == null) {
       throw const FormatException('collation_unavailable');
     }
@@ -207,9 +207,8 @@ final class SalesHistoryViewModel extends ChangeNotifier {
     ];
   }
 
-  /// Display state of [sale]; Arabic when [l10n] is omitted.
-  String stateLabel(Map<String, Object?> sale, [AppLocalizations? l10n]) {
-    final t = l10n ?? AppLocalizationsAr();
+  /// Display state of [sale] in the language of [t].
+  String stateLabel(Map<String, Object?> sale, AppLocalizations t) {
     if (sale['status'] == 'void') return t.saleHistoryStatusVoid;
     final hasReturns = (document!.toJson()['saleReturns']! as List)
         .cast<Map<String, Object?>>()

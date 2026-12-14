@@ -12,6 +12,7 @@ import 'package:dakhl_restaurant/inventory/inventory_commands.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 
 import '../parties/parties_view_model_test.dart' show setup;
 
@@ -33,14 +34,20 @@ void main() {
     expect(ProductPhotoReference.canonicalKeys.length, 8);
     for (var i = 0; i < 8; i++) {
       final key = ProductPhotoReference.canonicalKeys[i];
-      expect(ProductPhotoReference.labelFor(key), labels[i]);
+      expect(
+        ProductPhotoReference.labelFor(key, AppLocalizationsAr()),
+        labels[i],
+      );
       final asset = File(ProductPhotoReference.assetPathFor(key)!);
       expect(
         sha256.convert(asset.readAsBytesSync()).toString(),
         hashes['$key-480.webp'],
       );
     }
-    expect(ProductPhotoReference.labelFor(null), 'بدون صورة');
+    expect(
+      ProductPhotoReference.labelFor(null, AppLocalizationsAr()),
+      'بدون صورة',
+    );
     expect(ProductPhotoReference.isValidKey('../../other'), isFalse);
   });
 

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:dakhl_restaurant/app/app.dart';
 import 'package:dakhl_restaurant/app/bootstrap.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
+import 'package:dakhl_restaurant/shell/locale_view_model.dart';
 import 'package:dakhl_restaurant/shell/shell_preferences.dart';
 import 'package:dakhl_restaurant/shell/shell_routes.dart';
 import 'package:dakhl_restaurant/ui/dakhl_ui.dart';
@@ -29,9 +31,21 @@ void main() {
       final original = initial == null
           ? ShellPreferences.defaults()
           : ShellPreferences.decode(initial.payload);
+      // The Arabic finders below must not depend on a language the device
+      // may already have saved; a test-owned model pins Arabic and never
+      // reads or writes the native language preference.
+      final locale = LocaleViewModel(
+        store: const _ArabicOnlyLocaleStore(),
+        initialLocale: const Locale('ar'),
+      );
+      addTearDown(locale.dispose);
+      await locale.initialize();
+      expect(locale.locale, const Locale('ar'));
+      final arabic = AppLocalizationsAr();
       await tester.pumpWidget(
         DakhlRestaurantApp(
           initialLocale: const Locale('ar'),
+          localeViewModel: locale,
           preferencesStore: store,
         ),
       );
@@ -68,7 +82,7 @@ void main() {
         final item = find
             .widgetWithText(
               DakhlButton,
-              ShellRoutes.destination(id).navigationLabel,
+              ShellRoutes.navigationLabelFor(id, arabic),
             )
             .last;
         await tester.ensureVisible(item);
@@ -208,5 +222,23 @@ void main() {
       await tester.pump();
     },
     timeout: const Timeout(Duration(minutes: 2)),
+  );
+}
+
+/// Test-owned language store: reports no saved language (so the Arabic
+/// fallback applies) and rejects writes, leaving device preferences untouched.
+final class _ArabicOnlyLocaleStore implements LocalPreferencesStore {
+  const _ArabicOnlyLocaleStore();
+  @override
+  Future<CapabilityResult<PreferenceSnapshot?>> read(String namespace) async =>
+      const CapabilitySuccess(null);
+  @override
+  Future<CapabilityResult<PreferenceSnapshot>> replace(
+    String namespace,
+    String payload, {
+    int? expectedRevision,
+  }) async => const CapabilityFailure(
+    PreferenceErrorCodes.unavailable,
+    'Test-owned locale store is read-only.',
   );
 }

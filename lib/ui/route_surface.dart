@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/l10n.dart';
+import '../shell/shell_routes.dart';
 import 'components.dart';
 import 'dialogs.dart';
 import 'icons.dart';
@@ -151,21 +152,10 @@ class Phase01RouteSurface extends StatelessWidget {
     'categories': 'الخانات',
     'settings': 'الإعدادات',
   };
+
+  /// Localized caption; delegates to the single [ShellRoutes.labelFor] map.
   static String labelFor(AppLocalizations l10n, String routeId) =>
-      switch (routeId) {
-        'sale-history' => l10n.navSaleHistory,
-        'inventory' => l10n.navInventory,
-        'expenses' => l10n.navExpenses,
-        'statement' => l10n.navStatement,
-        'suppliers' => l10n.navSuppliers,
-        'invoices' => l10n.navInvoices,
-        'materials' => l10n.navMaterials,
-        'payments' => l10n.navPayments,
-        'cash' => l10n.navCash,
-        'categories' => l10n.navCategories,
-        'settings' => l10n.navSettings,
-        _ => l10n.navSales,
-      };
+      ShellRoutes.labelFor(routeId, l10n);
 
   @override
   Widget build(BuildContext context) {

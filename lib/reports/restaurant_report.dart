@@ -3,6 +3,7 @@ import 'package:madar_domain/madar_domain.dart';
 import '../accounts/account_document.dart';
 import '../l10n/l10n.dart';
 import '../accounting/daily_cash_queries.dart';
+import '../accounting/payment_note_labels_l10n.dart';
 import '../parties/supplier_ledger.dart';
 import 'sales_report.dart';
 
@@ -60,13 +61,18 @@ final class ReportSection {
 /// (names, notes, numbers) are copied unchanged. Defaults to Arabic.
 final class RestaurantReportComposer {
   RestaurantReportComposer(
-    this.document, {
-    required this.compareText,
+    AccountDocument document, {
+    required int Function(String, String) compareText,
     AppLocalizations? l10n,
-  }) : _l = l10n ?? AppLocalizationsAr(),
-       _state = document.toJson(),
-       _cash = DailyCashQueries(document),
-       _ledger = SupplierLedgerQueries(document, compareText: compareText);
+  }) : this._(document, compareText, l10n ?? AppLocalizationsAr());
+  RestaurantReportComposer._(
+    this.document,
+    this.compareText,
+    AppLocalizations l10n,
+  ) : _l = l10n,
+      _state = document.toJson(),
+      _cash = DailyCashQueries(document, labels: paymentNoteLabels(l10n)),
+      _ledger = SupplierLedgerQueries(document, compareText: compareText);
   final AccountDocument document;
   final int Function(String, String) compareText;
   final AppLocalizations _l;

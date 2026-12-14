@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../accounts/core_categories.dart';
+
 import 'app_localizations.dart';
 import 'app_localizations_ar.dart';
 import 'app_localizations_en.dart';
@@ -31,19 +33,19 @@ extension DakhlL10nHelpers on AppLocalizations {
   String displayCategoryName(String? id, String? storedName) {
     switch (id) {
       case 'samoon':
-        if (storedName == null || storedName == 'الصمون') {
+        if (storedName == null || storedName == coreCategoryNames['samoon']) {
           return builtinCategorySamoon;
         }
       case 'bread':
-        if (storedName == null || storedName == 'الخبز') {
+        if (storedName == null || storedName == coreCategoryNames['bread']) {
           return builtinCategoryBread;
         }
       case 'falafel':
-        if (storedName == null || storedName == 'الفلافل') {
+        if (storedName == null || storedName == coreCategoryNames['falafel']) {
           return builtinCategoryFalafel;
         }
       case 'market':
-        if (storedName == null || storedName == 'الأسواق') {
+        if (storedName == null || storedName == coreCategoryNames['market']) {
           return builtinCategoryMarket;
         }
     }

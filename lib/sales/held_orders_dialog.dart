@@ -338,10 +338,20 @@ Future<void> showHeldOrdersDialog(
 
 final _autoHeldLabel = RegExp(r'^طلب (\d+)$');
 
-/// Held-order labels are stored data; the automatic Arabic label
-/// `طلب N` (written by [TicketWorkspace]) is shown in the active language.
-/// User-entered labels are displayed unchanged.
+/// Canonical label persisted for the active ticket that is swapped into the
+/// held list when another held order is resumed. Stored data is
+/// language-independent; [heldOrderDisplayLabel] localizes it for display.
+const heldOrderSwapLabel = 'طلب معلق';
+
+/// Held-order labels are stored data and stay in canonical Arabic. Two
+/// automatic labels are shown in the active language: the auto-numbered
+/// `طلب N` (written by [TicketWorkspace]) and [heldOrderSwapLabel].
+/// User-entered labels are displayed unchanged, with one accepted exception:
+/// a user-typed label that exactly matches an automatic label (for example
+/// `طلب 3` or `طلب معلق`) is indistinguishable from it and is therefore also
+/// displayed translated.
 String heldOrderDisplayLabel(AppLocalizations l10n, String stored) {
+  if (stored == heldOrderSwapLabel) return l10n.salesSwapDefaultLabel;
   final match = _autoHeldLabel.firstMatch(stored);
   if (match == null) return stored;
   return l10n.heldOrderAutoLabel(int.parse(match.group(1)!));

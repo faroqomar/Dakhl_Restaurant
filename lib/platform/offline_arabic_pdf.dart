@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -80,8 +81,9 @@ final class OfflineArabicPdf implements PdfCapability {
               pw.SizedBox(height: 20),
               pw.Text(
                 probe.message,
-                // Arabic runs are shaped only in RTL by the pdf package.
-                textDirection: pw.TextDirection.rtl,
+                // Arabic runs are shaped only in RTL by the pdf package, so
+                // Arabic-script messages stay RTL; other text follows the page.
+                textDirection: messageDirection(languageCode, probe.message),
                 style: pw.TextStyle(
                   font: font,
                   fontFallback: fallback,
@@ -116,6 +118,21 @@ final class OfflineArabicPdf implements PdfCapability {
       );
     }
   }
+
+  static final _arabicScript = RegExp(
+    '[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',
+  );
+
+  /// Direction of the probe message: RTL for Arabic pages and for any
+  /// Arabic-script message (the pdf package shapes Arabic only in RTL);
+  /// otherwise LTR.
+  @visibleForTesting
+  static pw.TextDirection messageDirection(
+    String languageCode,
+    String message,
+  ) => languageCode == 'ar' || _arabicScript.hasMatch(message)
+      ? pw.TextDirection.rtl
+      : pw.TextDirection.ltr;
 
   @override
   Future<CapabilityResult<void>> share(Uint8List bytes) =>

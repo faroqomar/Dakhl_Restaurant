@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:madar_data/madar_data.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 
 import '../support/preferences_store.dart';
 import '../accounts/accounts_view_model_test.dart' show FixtureStore;
@@ -200,7 +201,12 @@ void main() {
       expect(find.text('2001-01-02'), findsOneWidget);
       expect(find.text('retained stock reason'), findsOneWidget);
       expect(
-        find.text(CatalogFormatters.errorMessage(catalog.errorCode!)),
+        find.text(
+          CatalogFormatters.errorMessage(
+            catalog.errorCode!,
+            AppLocalizationsAr(),
+          ),
+        ),
         findsOneWidget,
       );
       final disk = await tester.runAsync(fixture.durable.readDocument);
@@ -250,7 +256,12 @@ void main() {
         await _until(
           tester,
           () => find
-              .text(CatalogFormatters.errorMessage('commit_unknown'))
+              .text(
+                CatalogFormatters.errorMessage(
+                  'commit_unknown',
+                  AppLocalizationsAr(),
+                ),
+              )
               .evaluate()
               .isNotEmpty,
         );
@@ -393,7 +404,9 @@ void main() {
     await _until(
       tester,
       () => find
-          .text(CatalogFormatters.errorMessage('unavailable'))
+          .text(
+            CatalogFormatters.errorMessage('unavailable', AppLocalizationsAr()),
+          )
           .evaluate()
           .isNotEmpty,
     );

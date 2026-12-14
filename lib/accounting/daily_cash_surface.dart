@@ -16,15 +16,7 @@ import 'cash_adjustment_editor.dart';
 import 'daily_transfer_editor.dart';
 import 'daily_transfer_editor_controller.dart';
 import 'expense_editor_controller.dart';
-
-/// Localized [PaymentNoteLabels] for derived supplier-payment rows.
-PaymentNoteLabels paymentNoteLabels(AppLocalizations l10n) => PaymentNoteLabels(
-  defaultSupplier: l10n.dailyDefaultSupplierName,
-  debt: l10n.dailyPaymentNoteDebt,
-  invoice: l10n.dailyPaymentNoteInvoice,
-  invoiceDebt: l10n.dailyPaymentNoteInvoiceDebt,
-  line: l10n.dailyPaymentNoteLine,
-);
+import 'payment_note_labels_l10n.dart';
 
 /// Approved daily/cash reference content backed by saved account records.
 /// Standalone external cash adjustments still require their accepted mapping;

@@ -6,9 +6,16 @@ Date: 2026-12-14. Status: owner-approved maintenance, implemented locally. Super
 
 The local self-hosted Penpot instance was unavailable (Docker stopped, compose directory missing) during the English localization request. The owner then said Penpot is no longer needed and asked to remove all Penpot-related project files, explicitly including historical designs and evidence.
 
-Removed from the checkout: decisions 0015 and 0020, the four Penpot phase design reviews (`00-penpot-reference-recreation`, `00-penpot-ux-review`, `01-penpot-design-review`, `02-penpot-design-review`, `completion-penpot-design-review`), the two Penpot logs (`2026-10-28-penpot-skill`, `2026-10-29-phase01-penpot-design`) and the Penpot tooling scripts (`build-penpot-reference-svg.py`, `penpot-text-outlines.swift`, `resolve-penpot-source.py` and its test). No `outputs/penpot/` directory existed in the checkout.
+Removed from the checkout:
 
-Kept: the frozen reference screenshots, the app, Madar, and text mentions of Penpot inside other dated records (they describe what happened at the time). Links in those records to removed files were rewritten to name the Git revision. The external Penpot workspaces, the global Penpot skill and any local Penpot runtime outside this repository were not touched.
+- Decisions: `docs/decisions/0015-penpot-design-workspace.md`, `docs/decisions/0020-self-hosted-penpot.md`.
+- Phase design reviews (five): `docs/phases/00-penpot-reference-recreation.md`, `docs/phases/00-penpot-ux-review.md`, `docs/phases/01-penpot-design-review.md`, `docs/phases/02-penpot-design-review.md`, `docs/phases/completion-penpot-design-review.md`.
+- Logs: `docs/log/2026-10-28-penpot-skill.md`, `docs/log/2026-10-29-phase01-penpot-design.md`.
+- Tooling: `scripts/build-penpot-reference-svg.py`, `scripts/penpot-text-outlines.swift`, `scripts/resolve-penpot-source.py`, `scripts/tests/test_resolve_penpot_source.py`.
+
+No `outputs/penpot/` directory existed in the checkout.
+
+Kept: the frozen reference screenshots, the app, Madar, and text mentions of Penpot inside other dated records (they describe what happened at the time). Markdown links in those records to removed files were rewritten to give the exact `git show 314769c:<path>` recovery command. Data files are left as frozen evidence: `docs/phases/02-step5-evidence-manifest.json` still lists `docs/phases/02-penpot-design-review.md` with its recorded hashes, which now describe the file at revision 314769c. The external Penpot workspaces, the global Penpot skill and any local Penpot runtime outside this repository were not touched.
 
 ## Consequences
 
