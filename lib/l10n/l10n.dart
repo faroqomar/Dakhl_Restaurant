@@ -23,6 +23,14 @@ AppLocalizations l10nOf(BuildContext context) {
   return AppLocalizationsEn();
 }
 
+final _arabicScript = RegExp(
+  r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',
+);
+
+/// Whether [text] contains Arabic-script characters. PDF text must render
+/// such runs right-to-left, because the pdf package shapes Arabic only there.
+bool containsArabicScript(String text) => _arabicScript.hasMatch(text);
+
 /// Resolves [AppLocalizations] outside a widget tree (e.g., report builders).
 AppLocalizations l10nForCode(String? languageCode) =>
     languageCode == 'ar' ? AppLocalizationsAr() : AppLocalizationsEn();

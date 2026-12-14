@@ -1,6 +1,6 @@
 # Phase 00 — kickoff and reference assessment
 
-Date: 2026-10-28 (Asia/Baghdad). Initial status: PLANNING; kickoff completed before implementation. Current status: DESIGN for the owner's subsequent Penpot screenshot-recreation prerequisite (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)). The Figma attempt below is historical. Scope: [phase 00](../planning/flutter-rebuild/phases/00.md), no dependencies. Live status: [PHASES.md](../../PHASES.md).
+Date: 2026-10-28 (Asia/Baghdad). Initial status: PLANNING; kickoff completed before implementation. Status as of 2026-10-28 (historical): DESIGN for the owner's subsequent Penpot screenshot-recreation prerequisite, retired on 2026-12-14 (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)). The Figma attempt below is historical. Scope: [phase 00](../planning/flutter-rebuild/phases/00.md), no dependencies. Live status: [PHASES.md](../../PHASES.md).
 
 ## Authorization and ownership
 

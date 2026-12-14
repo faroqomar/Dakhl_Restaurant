@@ -40,7 +40,7 @@ Recommended order, subject to the owner's instruction:
 
 Q-15–Q-19 apply throughout. Hold new storage-producing campaigns while free disk is below 10 GiB or unexplained growth exceeds 2 GiB. Planning does not establish storage containment. Use the original checkouts and ordinary branches; preserve dirty work before any future branch change. No additional worktrees.
 
-The Lead assigns non-overlapping implementation ownership, the UX specialist prepares affected local Penpot designs, and an independent reviewer checks the resulting work. Use the current Device tools for future simulator/emulator interaction and local Penpot browser UI for future design work. Do not start these campaigns during this planning request.
+The Lead assigns non-overlapping implementation ownership, the UX specialist prepares affected designs where the owner directs (Penpot was retired by decision 0023), and an independent reviewer checks the resulting work. Use the current Device tools for future simulator/emulator interaction; Penpot is no longer used for design work. Do not start these campaigns during this planning request.
 
 ## C0: baseline and persistence residuals (13 V)
 

@@ -88,15 +88,16 @@ abstract final class CatalogFormatters {
   static String displayUnit(String unit, AppLocalizations l10n) =>
       unit == canonicalUnit ? l10n.commonPiece : unit;
 
-  /// Maps a unit typed in a form back to its stored form: exactly the
-  /// localized default ([AppLocalizations.commonPiece]) persists
-  /// [canonicalUnit]; anything else is returned unchanged (callers trim on
-  /// save, so keystroke-level input is never rewritten mid-typing).
+  /// Maps a unit typed in a form back to its stored form: the localized
+  /// default ([AppLocalizations.commonPiece]), ignoring surrounding spaces,
+  /// persists [canonicalUnit]; anything else is returned unchanged (callers
+  /// trim on save, so keystroke-level input is never rewritten mid-typing).
   static String storedUnit(String input, AppLocalizations l10n) =>
-      input == l10n.commonPiece ? canonicalUnit : input;
+      input.trim() == l10n.commonPiece ? canonicalUnit : input;
 
   /// Display text for a stored stock-movement [note]; only the canonical
-  /// opening-stock note is translated.
+  /// opening-stock note is translated. A user-typed note that exactly equals
+  /// that canonical text is translated too (accepted: same meaning).
   static String displayStockNote(String note, AppLocalizations l10n) =>
       note == canonicalOpeningNote ? l10n.productOpeningNoteDefault : note;
 

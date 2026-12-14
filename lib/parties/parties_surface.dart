@@ -1656,7 +1656,11 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
   Widget _materials() => Column(
     children: [
       for (final m in _model.materials.where(
-        (m) => (_archived || !m.archived) && _matches('${m.name} ${m.unit}'),
+        (m) =>
+            (_archived || !m.archived) &&
+            _matches(
+              '${m.name} ${m.unit} ${CatalogFormatters.displayUnit(m.unit, _l)}',
+            ),
       ))
         ListTile(
           title: Text(m.name),

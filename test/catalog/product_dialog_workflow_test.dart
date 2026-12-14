@@ -476,7 +476,9 @@ void main() {
     expect(CatalogFormatters.storedUnit('Piece', en), 'قطعة');
     expect(CatalogFormatters.storedUnit('قطعة', ar), 'قطعة');
     expect(CatalogFormatters.storedUnit('Plate', en), 'Plate');
-    expect(CatalogFormatters.storedUnit('قطعة ', ar), 'قطعة ');
+    expect(CatalogFormatters.storedUnit('قطعة ', ar), 'قطعة');
+    expect(CatalogFormatters.storedUnit('Piece ', en), 'قطعة');
+    expect(CatalogFormatters.storedUnit('Pieces', en), 'Pieces');
     expect(
       CatalogFormatters.displayStockNote('كمية افتتاحية', en),
       'Opening stock',

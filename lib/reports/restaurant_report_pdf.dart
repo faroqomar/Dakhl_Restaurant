@@ -9,10 +9,6 @@ import 'restaurant_report.dart';
 
 typedef ReportFontLoader = Future<ByteData> Function();
 
-final _arabicScript = RegExp(
-  r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',
-);
-
 /// Offline consumer composition with the bundled licensed fonts. Arabic reports
 /// render RTL with Amiri; English reports render LTR with Inter and keep Amiri
 /// as a glyph fallback for Arabic record values (names, notes). Native
@@ -41,7 +37,7 @@ final class RestaurantReportPdf {
       // The pdf package shapes Arabic only inside RTL runs. English reports can
       // still carry Arabic record values (names, notes); render those runs RTL.
       pw.TextDirection? runDirection(String value) =>
-          !rtl && _arabicScript.hasMatch(value) ? pw.TextDirection.rtl : null;
+          !rtl && containsArabicScript(value) ? pw.TextDirection.rtl : null;
       pw.Widget text(String value, {pw.TextStyle? style}) =>
           pw.Text(value, style: style, textDirection: runDirection(value));
       final cellStyle = pw.TextStyle(

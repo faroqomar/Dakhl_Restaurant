@@ -119,10 +119,6 @@ final class OfflineArabicPdf implements PdfCapability {
     }
   }
 
-  static final _arabicScript = RegExp(
-    '[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',
-  );
-
   /// Direction of the probe message: RTL for Arabic pages and for any
   /// Arabic-script message (the pdf package shapes Arabic only in RTL);
   /// otherwise LTR.
@@ -130,7 +126,7 @@ final class OfflineArabicPdf implements PdfCapability {
   static pw.TextDirection messageDirection(
     String languageCode,
     String message,
-  ) => languageCode == 'ar' || _arabicScript.hasMatch(message)
+  ) => languageCode == 'ar' || containsArabicScript(message)
       ? pw.TextDirection.rtl
       : pw.TextDirection.ltr;
 

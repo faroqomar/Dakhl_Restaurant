@@ -24,13 +24,13 @@ App work only: localization resources, settings UI, direction, typography and re
 ## Verification
 
 - `flutter analyze`: no issues.
-- Full `flutter test`: **1,461 passed, 0 failed** (final run, 5 min 29 s). An earlier run had 6 failures in `test/accounts/real_store_bootstrap_surface_test.dart`. The new first-frame language gate read a real SQLite preference store inside fake-async test time and stalled. The C0 harness now initializes the language model on the real event loop before mounting, as it already does for account I/O. The app itself is unchanged by this fix.
+- Full `flutter test` before review: **1,461 passed, 0 failed**. After the review rounds: **1,472 passed, 0 failed**, `flutter analyze` and `dart format --set-exit-if-changed` clean. An earlier run had 6 failures in `test/accounts/real_store_bootstrap_surface_test.dart`: the new first-frame language gate read a real SQLite preference store inside fake-async test time and stalled. The C0 harness now initializes the language model on the real event loop before mounting, as it already does for account I/O.
 - New tests: language view model (default English with no write, Arabic restore, protected read, corrupt bytes); settings language control; full-app English→Arabic→restart→English switch with exact persisted writes `['ar', 'en']`; English rendering tests for shell/sales, inventory, sales history, daily cash, categories, suppliers, accounts, portable backups, settings and report PDFs.
 - Not done: no manual run on a macOS/iOS/Android device in English; no native integration test run; no independent reviewer pass; no benchmark (no performance-sensitive change beyond the bounded 400 ms first-frame wait).
 
 ## Handoff
 
-Work was done by seven parallel Claude workers with separate file ownership plus the lead. New keys went through a locked merge script. Next: owner review of the English UI on a device, independent review, then commit/PR on a dedicated branch (the current branch `codex/public-repo-cleanup` also holds unrelated earlier changes).
+Work was done by seven parallel Claude workers with separate file ownership plus the lead, then two review-fix workers. New keys went through a locked merge script. Owner approval: the owner opened the macOS debug build in this session and replied "it good commit it and push it and merge it" (2026-12-14). Remaining: merge after hosted CI passes; native iOS/Android integration runs in English were not performed.
 
 ## Review round (PR #17, cubic)
 
