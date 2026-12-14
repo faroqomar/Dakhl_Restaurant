@@ -1,0 +1,33 @@
+# English and Arabic localization
+
+Date: 2026-12-14. Status: **implemented locally, verification recorded below; not committed, reviewed by the owner, or merged.**
+
+## Request
+
+The owner asked for the whole app in good English, with English typography and design, plus a setting to switch between Arabic and English. When the local Penpot instance proved unavailable, the owner said Penpot is no longer needed, waived the design step for this feature, and asked to remove all Penpot project files including historical designs and evidence ([decision 0023](../decisions/0023-retire-penpot.md)).
+
+## Ownership
+
+App work only: localization resources, settings UI, direction, typography and report composition belong to Dakhl_Restaurant. The language preference is stored through Madar's existing opaque `LocalPreferencesStore` port in its own namespace. Madar runtime/API/package changes: **N/A** (no shared contract changed).
+
+## Change
+
+- **Resources:** `l10n.yaml`, `lib/l10n/app_en.arb` / `app_ar.arb` (generated `AppLocalizations`), helpers in `lib/l10n/l10n.dart` (`l10nOf`, `l10nForCode`, `displayCategoryName`, `displayOrderType`). English plural forms were added where older keys produced "1 items".
+- **Setting:** Settings → "Language & Direction" / "اللغة والاتجاه" with a selector (`settings-language-selector`): English (left-to-right) or Arabic (right-to-left). `LocaleViewModel` persists only the chosen code. With nothing saved the app starts in English. A failed or incompatible preference read is never overwritten; the choice then applies to the session only and the tab says so.
+- **App root:** `DakhlRestaurantApp` and `PortableRestaurantHost` take locale, delegates, direction and theme (`DakhlTheme.forLocale`) from the view model and rebuild on change. The first frame waits at most 400 ms for the saved language to avoid flashing the wrong one. Optional `initialLocale` sets the default when nothing is saved; it is never written.
+- **Typography:** English uses the bundled Inter font with its own text scale (with Amiri as fallback for Arabic record values). Arabic keeps Amiri, unchanged. The existing Arabic golden baselines still match.
+- **Surfaces localized:** shell/navigation, sales, held orders, returns, sales history, inventory/catalog, stock history and movements, daily cash, categories and editors, suppliers/debts/payments, accounts and portable backups, reports, PDF viewer and settings. Layout uses directional alignment so English mirrors correctly.
+- **Reports/PDFs** follow the current language: English PDFs are left-to-right with Inter, Arabic PDFs are unchanged. Receipt/report caches include the language so a switch regenerates them. Already-saved reports are fixed bytes and are not rewritten. One visible change in Arabic PDFs: some filter values that used to print raw codes (`cash`, `completed`) now print readable labels, and an empty filter prints "الكل".
+- **Not translated (stored data):** built-in category names, order types, the "قطعة" unit default for stored invoice lines, the held-order "طلب N" label (shown as "Order N" in English), journal undo reasons, the `'تالف: '` loss-note prefix, and user-entered names/notes. These are displayed through mapping helpers where a built-in value exists. A new product created in English gets the unit "Piece".
+- **Dev-only harnesses** (`lib/platform/*`, `integration_test/*`) stay Arabic; they pass `initialLocale: const Locale('ar')` so their existing Arabic assertions hold.
+
+## Verification
+
+- `flutter analyze`: no issues.
+- Full `flutter test`: **1,461 passed, 0 failed** (final run, 5 min 29 s). An earlier run had 6 failures in `test/accounts/real_store_bootstrap_surface_test.dart`. The new first-frame language gate read a real SQLite preference store inside fake-async test time and stalled. The C0 harness now initializes the language model on the real event loop before mounting, as it already does for account I/O. The app itself is unchanged by this fix.
+- New tests: language view model (default English with no write, Arabic restore, protected read, corrupt bytes); settings language control; full-app English→Arabic→restart→English switch with exact persisted writes `['ar', 'en']`; English rendering tests for shell/sales, inventory, sales history, daily cash, categories, suppliers, accounts, portable backups, settings and report PDFs.
+- Not done: no manual run on a macOS/iOS/Android device in English; no native integration test run; no independent reviewer pass; no benchmark (no performance-sensitive change beyond the bounded 400 ms first-frame wait).
+
+## Handoff
+
+Work was done by seven parallel Claude workers with separate file ownership plus the lead. New keys went through a locked merge script. Next: owner review of the English UI on a device, independent review, then commit/PR on a dedicated branch (the current branch `codex/public-repo-cleanup` also holds unrelated earlier changes).

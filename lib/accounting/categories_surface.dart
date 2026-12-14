@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
 import '../ui/dakhl_ui.dart';
 import 'categories_view_model.dart';
 
@@ -48,10 +49,7 @@ class CategoriesSurface extends StatelessWidget {
     if (!canWrite() || model.busy) return;
     final result = await model.setCategoryType(row.id, type);
     if (context.mounted && result is! CapabilitySuccess<CategoryRecord>) {
-      showDakhlToast(
-        context,
-        'تعذّر الحفظ. بقي التصنيف المحفوظ؛ أعد قراءة الحساب قبل المحاولة.',
-      );
+      showDakhlToast(context, l10nOf(context).categoriesSaveFailedToast);
     }
   }
 
@@ -67,6 +65,7 @@ class CategoriesSurface extends StatelessWidget {
             ? 2
             : 1;
         final rows = model.allCategories;
+        final l10n = l10nOf(context);
         return SingleChildScrollView(
           padding: EdgeInsets.all(DakhlTokens.gutter(width)),
           child: Column(
@@ -80,14 +79,12 @@ class CategoriesSurface extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('المصاريف / الخانات'),
+                      Text(l10n.categoriesBreadcrumb),
                       Text(
-                        'الخانات',
+                        l10n.categoriesTitle,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
-                      const Text(
-                        'اختار لكل خانة رئيسية أو إضافية. أي تغيير ينحفظ تلقائياً.',
-                      ),
+                      Text(l10n.categoriesSubtitle),
                     ],
                   ),
                   FilledButton.icon(
@@ -95,16 +92,16 @@ class CategoriesSurface extends StatelessWidget {
                         ? () => _edit(context)
                         : null,
                     icon: const Icon(Icons.add),
-                    label: const Text('إضافة خانة'),
+                    label: Text(l10n.categoriesAddButton),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
               if (model.busy) const LinearProgressIndicator(),
               if (model.lastErrorCode != null)
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 12),
-                  child: Text('تعذّر حفظ التغيير؛ بقيت البيانات المحفوظة.'),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(l10n.categoriesSaveFailedBanner),
                 ),
               DakhlPanel(
                 child: LayoutBuilder(
@@ -112,8 +109,7 @@ class CategoriesSurface extends StatelessWidget {
                     spacing: 24,
                     runSpacing: 16,
                     children: [
-                      if (rows.isEmpty)
-                        const Text('لا توجد خانات. أضف خانة للبدء.'),
+                      if (rows.isEmpty) Text(l10n.categoriesEmpty),
                       for (final row in rows)
                         SizedBox(
                           width:
@@ -132,7 +128,9 @@ class CategoriesSurface extends StatelessWidget {
                               spacing: 10,
                               runSpacing: 10,
                               children: [
-                                Text(row.name),
+                                Text(
+                                  l10n.displayCategoryName(row.id, row.name),
+                                ),
                                 DropdownButton<CategoryType>(
                                   value: row.type,
                                   onChanged: canWrite() && !model.busy
@@ -142,19 +140,21 @@ class CategoriesSurface extends StatelessWidget {
                                           }
                                         }
                                       : null,
-                                  items: const [
+                                  items: [
                                     DropdownMenuItem(
                                       value: CategoryType.primary,
-                                      child: Text('رئيسية'),
+                                      child: Text(l10n.categoriesTypePrimary),
                                     ),
                                     DropdownMenuItem(
                                       value: CategoryType.additional,
-                                      child: Text('إضافية'),
+                                      child: Text(
+                                        l10n.categoriesTypeAdditional,
+                                      ),
                                     ),
                                   ],
                                 ),
                                 if (row.isBuiltIn)
-                                  const Text('خانة أصلية محفوظة')
+                                  Text(l10n.categoriesBuiltInLabel)
                                 else
                                   OutlinedButton(
                                     onPressed: canWrite() && !model.busy
@@ -162,8 +162,8 @@ class CategoriesSurface extends StatelessWidget {
                                         : null,
                                     child: Text(
                                       row.isArchived
-                                          ? 'تعديل / تفعيل'
-                                          : 'تعديل / إيقاف',
+                                          ? l10n.categoriesEditEnable
+                                          : l10n.categoriesEditDisable,
                                     ),
                                   ),
                               ],
@@ -217,13 +217,14 @@ class _CategoryEditorState extends State<_CategoryEditor> {
         Navigator.of(context).pop(result.value);
         return;
       }
+      final l10n = l10nOf(context);
       setState(() {
         _error = switch (result) {
           CapabilityFailure(:final code) when code == 'invalid_name' =>
-            'أدخل اسم خانة صحيحاً (حتى ٨٠ حرفاً).',
+            l10n.categoriesErrInvalidName,
           CapabilityFailure(:final code) when code == 'duplicate_name' =>
-            'اسم الخانة موجود مسبقاً.',
-          _ => 'تعذّر الحفظ. بقيت مدخلاتك؛ أعد قراءة الحساب قبل المحاولة.',
+            l10n.categoriesErrDuplicateName,
+          _ => l10n.categoriesErrGeneric,
         };
       });
     } finally {
@@ -238,101 +239,110 @@ class _CategoryEditorState extends State<_CategoryEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<CategoryRecord>(
-    canPop: false,
-    onPopInvokedWithResult: (didPop, _) async {
-      if (!didPop && await _dismiss() && context.mounted) {
-        Navigator.of(context).pop();
-      }
-    },
-    child: DakhlDialog(
-      title: widget.draft.isExisting ? 'تعديل خانة' : 'إضافة خانة',
-      onClose: _busy
-          ? null
-          : () async {
-              if (await _dismiss() && context.mounted) {
-                Navigator.of(context).pop();
-              }
-            },
-      body: SizedBox(
-        width: 520,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('اسم الخانة ينحفظ ويظهر بكل الأيام.'),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _name,
-              autofocus: true,
-              enabled: !_busy && !widget.draft.isBuiltIn,
-              maxLength: 80,
-              decoration: const InputDecoration(
-                labelText: 'اسم الخانة',
-                hintText: 'مثلاً: الغاز، مشتريات، أجور...',
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    return PopScope<CategoryRecord>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop && await _dismiss() && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: DakhlDialog(
+        title: widget.draft.isExisting
+            ? l10n.categoriesDialogEditTitle
+            : l10n.categoriesDialogAddTitle,
+        onClose: _busy
+            ? null
+            : () async {
+                if (await _dismiss() && context.mounted) {
+                  Navigator.of(context).pop();
+                }
+              },
+        body: SizedBox(
+          width: 520,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.categoriesDialogHintText),
+              const SizedBox(height: 24),
+              TextField(
+                controller: _name,
+                autofocus: true,
+                enabled: !_busy && !widget.draft.isBuiltIn,
+                maxLength: 80,
+                decoration: InputDecoration(
+                  labelText: l10n.categoriesNameLabel,
+                  hintText: l10n.categoriesNamePlaceholder,
+                ),
+                onChanged: (_) => _changed = true,
               ),
-              onChanged: (_) => _changed = true,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<CategoryType>(
-              initialValue: widget.draft.type,
-              decoration: const InputDecoration(labelText: 'نوع الخانة'),
-              items: const [
-                DropdownMenuItem(
-                  value: CategoryType.primary,
-                  child: Text('رئيسية'),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<CategoryType>(
+                initialValue: widget.draft.type,
+                decoration: InputDecoration(
+                  labelText: l10n.categoriesTypeLabel,
                 ),
-                DropdownMenuItem(
-                  value: CategoryType.additional,
-                  child: Text('إضافية'),
-                ),
-              ],
-              onChanged: _busy
-                  ? null
-                  : (value) {
-                      if (value != null) {
-                        widget.draft.type = value;
-                        _changed = true;
-                      }
-                    },
-            ),
-            if (widget.draft.isExisting && !widget.draft.isBuiltIn)
-              SwitchListTile(
-                title: const Text('الخانة مفعّلة'),
-                value: !widget.draft.isArchived,
+                items: [
+                  DropdownMenuItem(
+                    value: CategoryType.primary,
+                    child: Text(l10n.categoriesTypePrimary),
+                  ),
+                  DropdownMenuItem(
+                    value: CategoryType.additional,
+                    child: Text(l10n.categoriesTypeAdditional),
+                  ),
+                ],
                 onChanged: _busy
                     ? null
-                    : (enabled) => setState(() {
-                        widget.draft.isArchived = !enabled;
-                        _changed = true;
-                      }),
+                    : (value) {
+                        if (value != null) {
+                          widget.draft.type = value;
+                          _changed = true;
+                        }
+                      },
               ),
-            const SizedBox(height: 16),
-            const Text('كل خانة جديدة تقبل مبلغ وملاحظات اختيارية.'),
-            if (_error != null)
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-          ],
+              if (widget.draft.isExisting && !widget.draft.isBuiltIn)
+                SwitchListTile(
+                  title: Text(l10n.categoriesActiveToggle),
+                  value: !widget.draft.isArchived,
+                  onChanged: _busy
+                      ? null
+                      : (enabled) => setState(() {
+                          widget.draft.isArchived = !enabled;
+                          _changed = true;
+                        }),
+                ),
+              const SizedBox(height: 16),
+              Text(l10n.categoriesDialogFooterNote),
+              if (_error != null)
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+            ],
+          ),
         ),
+        actions: [
+          TextButton(
+            onPressed: _busy
+                ? null
+                : () async {
+                    if (await _dismiss() && context.mounted) {
+                      Navigator.of(context).pop();
+                    }
+                  },
+            child: Text(l10n.actionCancel),
+          ),
+          FilledButton(
+            onPressed: _busy || !widget.canWrite() ? null : _save,
+            child: Text(
+              _busy ? l10n.categoriesSavingButton : l10n.categoriesSaveButton,
+            ),
+          ),
+        ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _busy
-              ? null
-              : () async {
-                  if (await _dismiss() && context.mounted) {
-                    Navigator.of(context).pop();
-                  }
-                },
-          child: const Text('إلغاء'),
-        ),
-        FilledButton(
-          onPressed: _busy || !widget.canWrite() ? null : _save,
-          child: Text(_busy ? 'جارٍ الحفظ...' : 'حفظ الخانة'),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 }

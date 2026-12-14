@@ -5,6 +5,7 @@ import 'package:dakhl_restaurant/parties/parties_view_model.dart';
 import 'package:dakhl_restaurant/parties/supplier_opening_controller.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,6 +44,9 @@ void main() {
       addTearDown(opening.dispose);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
@@ -126,6 +130,9 @@ void main() {
       addTearDown(opening.dispose);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Scaffold(
             body: PartiesSurface(
@@ -190,6 +197,9 @@ void main() {
       addTearDown(opening.dispose);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Scaffold(
             body: PartiesSurface(

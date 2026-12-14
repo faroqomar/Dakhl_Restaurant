@@ -2,7 +2,7 @@
 
 Date: 2026-10-28. Prepared by read-only Planner `phase00_plan`; recorded by the Lead. **Planning only; implementation not authorized by this record.** Scope: [phase 00](../planning/flutter-rebuild/phases/00.md). Dependencies: none. [Tracker](../../PHASES.md).
 
-The request left `{{PHASE}}` unset; phase 00 is inferred from the active tracker/chat. Its status remains **DESIGN**. The technical blank shell has Design: N/A, but the owner-added [Penpot prerequisite](00-penpot-reference-recreation.md) still needs explicit owner approval. This request does not establish that approval.
+The request left `{{PHASE}}` unset; phase 00 is inferred from the active tracker/chat. Its status remains **DESIGN**. The technical blank shell has Design: N/A, but the owner-added Penpot prerequisite (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)) still needs explicit owner approval. This request does not establish that approval.
 
 ## Isolation and boundaries
 
@@ -50,7 +50,7 @@ Once implementation is authorized, add targeted PR checks using verified pinned 
 
 ## References and remaining decisions
 
-Read [AGENTS.md](../../AGENTS.md), [PLANS.md](../../PLANS.md), [kickoff evidence](00-baseline-kickoff.md), [design contract](../planning/flutter-rebuild/design-system.md), [capture guide](../planning/flutter-rebuild/capture-guide.md), [feature coverage](../planning/flutter-rebuild/feature-coverage.md), [accounting parity](../planning/flutter-rebuild/accounting-parity.md) and [current Penpot review](00-penpot-ux-review.md).
+Read [AGENTS.md](../../AGENTS.md), [PLANS.md](../../PLANS.md), [kickoff evidence](00-baseline-kickoff.md), [design contract](../planning/flutter-rebuild/design-system.md), [capture guide](../planning/flutter-rebuild/capture-guide.md), [feature coverage](../planning/flutter-rebuild/feature-coverage.md), [accounting parity](../planning/flutter-rebuild/accounting-parity.md) and current Penpot review (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)).
 
 Pending: owner Penpot design approval; verified toolchain/minimum-OS/Mac-architecture matrix; Android SDK/JDK and actual Android/iPhone access; signing/distribution choices; Arabic font/asset licenses; capability-supported package selection. Record unavailable evidence as pending, never passed.
 

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_application/madar_application.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/reports/saved_report_pdf_viewer.dart';
 
 class Raster implements PdfRasterCapability {
@@ -32,6 +33,9 @@ void main() {
       final bytes = Uint8List.fromList([37, 80, 68, 70, 45]);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: SavedReportPdfViewer(
             title: 'Saved report',
             bytes: bytes,
@@ -62,4 +66,29 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('viewer chrome follows the English app locale', (tester) async {
+    final raster = Raster();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: SavedReportPdfViewer(
+          title: 'Saved report',
+          bytes: Uint8List.fromList([37, 80, 68, 70, 45]),
+          raster: raster,
+        ),
+      ),
+    );
+    expect(find.text('Page 1'), findsOneWidget);
+    expect(find.text('Next page'), findsOneWidget);
+    expect(find.text('Previous page'), findsOneWidget);
+    raster.pending[0].complete(
+      const CapabilityFailure('render_failed', 'Unavailable'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Could not open report page. Try again.'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.textContaining(RegExp('[\u0600-\u06FF]')), findsNothing);
+  });
 }

@@ -53,7 +53,11 @@ void main() {
         ),
       );
       await tester.pumpWidget(
-        DakhlRestaurantApp(accounts: accounts, preferencesStore: preferences),
+        DakhlRestaurantApp(
+          accounts: accounts,
+          preferencesStore: preferences,
+          initialLocale: const Locale('ar'),
+        ),
       );
       await tester.pumpAndSettle();
       final oldModel = tester
@@ -101,7 +105,11 @@ void main() {
       );
 
       await tester.pumpWidget(
-        DakhlRestaurantApp(accounts: accountsVm, preferencesStore: prefStore),
+        DakhlRestaurantApp(
+          accounts: accountsVm,
+          preferencesStore: prefStore,
+          initialLocale: const Locale('ar'),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -143,7 +151,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      DakhlRestaurantApp(accounts: accountsVm, preferencesStore: prefStore),
+      DakhlRestaurantApp(
+        accounts: accountsVm,
+        preferencesStore: prefStore,
+        initialLocale: const Locale('ar'),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -213,7 +225,11 @@ void main() {
 
       // Render app with null accounts
       await tester.pumpWidget(
-        DakhlRestaurantApp(accounts: null, preferencesStore: prefStore),
+        DakhlRestaurantApp(
+          accounts: null,
+          preferencesStore: prefStore,
+          initialLocale: const Locale('ar'),
+        ),
       );
       await tester.pumpAndSettle();
 

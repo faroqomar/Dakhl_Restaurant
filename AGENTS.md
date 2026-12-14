@@ -19,14 +19,13 @@ Give every subagent this reading requirement and ownership boundary. Keep projec
 
 ## Application to this project
 
-- Canonical project name: **Dakhl_Restaurant** (owner correction, 2026-10-28). Use it for current project, planning, agent and Penpot names. Legacy Electron names, source/screenshot hashes, archived evidence, `project-daftar`, `daftar_memory` and the memory selector `daftar` remain compatibility identifiers, not the current project name. [Naming record](docs/decisions/0016-dakhl-restaurant-project-name.md).
+- Canonical project name: **Dakhl_Restaurant** (owner correction, 2026-10-28). Use it for current project, planning and agent names. Legacy Electron names, source/screenshot hashes, archived evidence, `project-daftar`, `daftar_memory` and the memory selector `daftar` remain compatibility identifiers, not the current project name. [Naming record](docs/decisions/0016-dakhl-restaurant-project-name.md).
 
 - Current user instructions govern scope. The adopted universal workflow and the restaurant-specific rules below apply together. Retain single-restaurant, Arabic RTL/IQD, offline-data and historical-record protections; do not import the stack or product scope of another project.
 - Owner direction2026-10-28: develop Madar_Engine alongside this app. Shared engine contracts/business capabilities/reusable adapters live only in Madar_Engine; consume its packages here, never copy/fork engine source. App UI, restaurant workflows, document composition and app-specific safeguards stay here. Read both projects' current scope before cross-project changes; do not add Madar's proposed cloud stack or unresolved financial policies to this offline app. [Boundary decision](docs/decisions/0018-madar-engine-boundary.md).
 - Flutter work belongs at the root. The owner retired `electron-reference/` on 2026-11-12; preserve the detailed plan/screenshots in `docs/planning/flutter-rebuild/` and synthetic regression fixtures in `test/fixtures/`. See the retirement rule below.
 - PLANS.md defines the current 12 phases (00–11) and incorporates their detailed scope. PHASES.md is authoritative for execution status and completion evidence. Published plan pages do not override the tracker.
-- The owner's screenshot-reproduction direction is approved as intent, not evidence of design validation or approval. On 2026-10-28 the owner explicitly replaced Figma with **Penpot**. Penpot is the design/reference-validation destination for this project; the approval gate remains mandatory. The Figma wording in the preserved universal source below is superseded only as to the tool. Non-UI phases record Design: N/A; reassess when UI enters scope.
-- Reuse one Penpot project/file/page for all future create/recreate-design requests: project **Dakhl_Restaurant**, file **Dakhl_Restaurant · Phase designs & wireframes**, page **Dakhl_Restaurant · Designs & Wireframes / Designs**. This is an English rendering for documentation; canonical IDs and the external workspace are not renamed by this translation. [Canonical page](https://design.penpot.app/#/workspace?team-id=bfddaaba-4180-81d4-8008-db9f13093baa&file-id=122350ae-89ad-8027-8008-dba0bd5cf454&page-id=122350ae-89ad-8027-8008-dba0bd5cf455). Keep phase versions in named boards on that page, preserve prior work, and use computer use if MCP is blocked. Phase 00's current design prerequisite covers only its three listed desktop screenshots and matching wireframes. [Decision and scope](docs/decisions/0015-penpot-design-workspace.md).
+- The owner's screenshot-reproduction direction is approved as intent, not evidence of design validation or approval. Penpot (adopted 2026-10-28 to replace Figma) was retired by the owner on 2026-12-14 and its project files removed ([decision 0023](docs/decisions/0023-retire-penpot.md)). UI changes still need owner approval; there is no fixed design tool. Non-UI phases record Design: N/A.
 - For each implementation phase, create a dedicated branch/worktree and a traceable PR, preserving existing work. Never reset, discard or silently include unrelated changes. The current rules adoption is a documentation/configuration chore, not the start or completion of phase 00.
 - DONE requires all applicable tests/CI, independent review, user approval, merged PR and applicable release/rollback evidence. Missing design, hardware, signing or access remains pending/blocked, never passed. Never merge without the owner’s approval; never automatically start the next phase.
 - Use the Lead plus appropriate specialist agents automatically as described below; independent Workers have non-overlapping ownership and cannot self-approve. Custom role instructions do not establish separate permissions. Do not change model/provider or permission settings merely to configure these roles.
@@ -37,7 +36,6 @@ Give every subagent this reading requirement and ownership boundary. Keep projec
 Owner instruction,2026-10-28; always applicable to work on these projects, not only to extraction or a particular phase. Apply it during research, design, planning, coding, execution, testing, review, documentation, dependency upgrades and delivery. Follow the joint PROMPTS.md workflow; the Lead must include this rule in every specialist brief.
 
 Prompt style: define only the objective, acceptance criteria and hard boundaries. Keep prompts concise; do not prescribe exact files, implementation steps or tools beyond an explicit owner constraint. The Lead chooses the optimal execution path within the standing rules.
-
 
 - Before changing anything, identify the Madar responsibility, the app responsibility and their public contract. Read the relevant current rules/plans/trackers and source documentation from both projects. Record N/A with a reason when one side is unaffected; do not add unnecessary changes.
 - Madar_Engine is the sole source of shared business rules, contracts and reusable adapters. Keep its pure Dart code independent of Flutter, databases/cloud and hardware; optional integrations live in separate adapters. Reuse existing capabilities before adding them and implement new shared behavior there with concrete consumer/conformance tests. No copied/forked engine implementation inside apps, and no engine dependency on consumer code.
@@ -277,7 +275,6 @@ All agents must follow AGENTS.md, PLANS.md, and PHASES.md.
     
 - Never claim work is verified when it has not been executed and checked.
 
-
 Final structure:
 Project/
 ├── AGENTS.md          # Permanent rules + agent roles
@@ -341,8 +338,6 @@ Never index account files/backups, actual invoices, customer data, phone numbers
 
 Use the nine task-specific skills in [.agents/skills/README.md](.agents/skills/README.md) only when relevant. Prefer these project-local sources over global skills with the same names. Use local `flutter-testing` for test guidance and `documentation-and-adrs` instead of SLine `docs-sync`. Do not invoke SLine-specific scaffolders, architecture, integration-test or caching skills for Dakhl_Restaurant. Global skills are retained for other projects. Skills do not override project scope, financial contracts, approved architecture, design gates or merge approval.
 
-For Penpot tasks, use the reusable [Penpot skill](/Users/eros/.codex/skills/penpot/SKILL.md). It contains a minimal native-export pilot workflow, the existing local connection, screenshot-recreation mechanics and the documented mistakes from phase00. Load detailed failure references only when relevant; the skill does not waive project scope or design approval.
-
 ## Repeated problems and efficient execution
 
 Owner instruction, 2026-10-28: continuously document new and repeated problems, complications, failed approaches and unnecessary time/token use so later runs do not repeat them. Consult [the project prevention record](docs/how-to/repeated-problems.md) before retrying a known issue; keep symptom, cause, verified remedy or unresolved status, prevention and evidence current. Reuse task context and valid unchanged-source evidence, keep output bounded, batch necessary documentation/review work, and avoid redundant polling or speculative investigations. Preserve required verification, independent review, explicit design/revision approvals and separate engine/app ownership and memory; efficiency never waives a gate.
@@ -359,27 +354,23 @@ The owner explicitly removed live TalkBack/screen-reader verification from Dakhl
 
 Owner request: use versioned GitHub delivery in future work and measure each major feature separately. Follow [versioning and performance](docs/how-to/versioning-and-performance.md). Preserve `MAJOR.MINOR.PATCH+BUILD` as the explicit app candidate and monotonic delivered build number; record exact source and reviewed engine/tool revisions before future authorized pushes. Do not infer approval to push, merge, tag or release. Each major implemented feature needs its own realistic isolated operation benchmark with elapsed p50/p95, sampled RAM, CPU and comparable conditions. Unimplemented or unavailable scenarios remain planned/pending, never fabricated. Existing dated benchmark N/A records remain historical; reassess future affected work under this owner requirement.
 
-
 ## Mandatory phase execution audit — owner instruction, 2026-10-29
 
 For every new or resumed phase, create or continue `docs/log/phase-<ID>-execution.md` before substantive work, using [the audit procedure](docs/how-to/phase-execution-audit.md) and its template. Record every action/attempt, tool or command batch, agent handoff, wait, approval, problem, retry, fix and verification as work happens, including agent-caused mistakes, unnecessary work and documentation/coordination overhead. Capture UTC start/end, measured duration when available, actor, scope, result, evidence, delay cause (verified/suspected/unknown), avoidability, and an automation candidate. Do not silently omit failed or repeated attempts. Unavailable timing/token/cost data is unknown, never invented.
 
 Keep a compact current handoff and finish with an honest time/cost review, causes of avoidable waste and a prioritized script/automation backlog with evidence and acceptance checks. Reuse verified unchanged-source evidence; do not rerun/read/review merely to fill the log. Detailed live journals use `<!-- hindsight:ignore -->` to prevent repeated full-history ingestion; synchronize a short sanitized milestone/closeout digest instead. Keep project banks separate, preserve existing work and required approval/checks, and never store secrets, production records, raw conversations or hidden reasoning. This is an operational audit, not a reasoning transcript.
 
-
 ## Phase 02 tooling hardening — 2026-11-04
 
 For native or benchmark campaigns, use the reviewed Madar development workflow tool and the consumer preflight before expanding a pilot into a matrix. Preserve exact source/tool/runtime/target/fixture identity, failed attempts and cleanup evidence. One campaign owner continues already-authorized stages without per-stage approval pauses; independent aggregate review and focused review of later fixes remain required. Native UI uses the current Device tools. A campaign result is evidence for review, never design/merge/release approval. Use the persistent timer from task start, classify waits and preserve interruption/clock gaps as unknown. Generate compact handoffs from receipts instead of rereading or duplicating full journals.
-
 
 ## Original checkout only — owner direction 2026-11-04
 
 Use the original project checkout and ordinary branches for future work. Do not create additional worktrees. Preserve existing work before switching branches. This newer owner instruction supersedes earlier dedicated-worktree requirements; PR/review and truthful verification requirements remain.
 
+## Penpot retired — owner direction 2026-12-14
 
-## Self-hosted Penpot — owner direction 2026-11-05
-
-Use self-hosted local Penpot and its browser UI instead of the cloud website and Penpot MCP for current design work. [Decision0020](docs/decisions/0020-self-hosted-penpot.md) supersedes the cloud-only destination/connection path. Preserve existing cloud work, prior design evidence and original sources; record local instance/project/file/page identities after setup. A recreated local source file is not a proven full migration of the old cloud file. Keep deployment private with persistent data and local secrets outside Git; do not add public exposure/telemetry or infer design/build/merge/release approval. Engine runtime/API/Design N/A for this consumer tooling setup.
+The self-hosted Penpot direction of 2026-11-05 is superseded. Do not start, recreate or use Penpot for this project. [Decision 0023](docs/decisions/0023-retire-penpot.md).
 
 ## Storage incident prevention — owner instruction, 2026-11-07
 
@@ -394,7 +385,6 @@ Before declaring any step finished or handing it back, automatically run a stora
 Clean confirmed obsolete or reproducible task-owned artifacts automatically under the owner's standing authorization. Verify no active process needs them and preserve unique source, uncommitted work, account data, required backups, approved designs and audit/recovery evidence. For duplicates, verify identical content and retain a canonical copy with valid references. Never use blanket Git pruning or delete uncertain unique recovery objects. Resolve uncertainty through bounded inspection and report any retained item with its reason.
 
 Record before/after sizes, reclaimed space, unexplained growth, retained exceptions and cleanup/integrity checks in the step evidence. When free disk is below10GiB or unexplained growth exceeds2GiB, stop new storage-producing batches, diagnose the producer and correct/contain it before retrying. A step is not closed until this review is recorded; unresolved unsafe cleanup remains explicit. This is an agent-executed completion obligation, not a claim that a background monitor exists.
-
 
 ## Maximum useful parallel execution — owner direction 2026-11-07
 

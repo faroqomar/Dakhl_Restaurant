@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:dakhl_restaurant/accounts/accounts_repository.dart';
 import 'package:dakhl_restaurant/accounts/accounts_view_model.dart';
 import 'package:dakhl_restaurant/accounts/accounts_surface.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
 
 import 'accounts_view_model_test.dart' show FixtureStore, FixtureTransfer;
@@ -28,6 +29,41 @@ final class CountingFailedImport implements FileTransferCapability {
 }
 
 void main() {
+  testWidgets('renders accounts surface and replace dialog in English', (
+    tester,
+  ) async {
+    final store = FixtureStore();
+    final model = AccountsViewModel(
+      repository: AccountsRepository(store: store),
+    );
+    await model.initialize();
+    model.prepareImport(
+      model.repository.codec.encode(model.repository.codec.empty()),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: DakhlTheme.light,
+        home: Scaffold(body: AccountsSurface(model: model)),
+      ),
+    );
+    expect(find.text('Settings & Backups'), findsOneWidget);
+    expect(find.text('Data & Backups'), findsOneWidget);
+    expect(
+      find.text('Selected backup is ready to replace current accounts'),
+      findsOneWidget,
+    );
+    expect(find.text('Save Accounts'), findsOneWidget);
+    expect(find.textContaining(RegExp('[\u0600-\u06FF]')), findsNothing);
+    await tester.tap(find.text('Replace Accounts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Replace current accounts?'), findsOneWidget);
+    await tester.tap(find.text('Cancel').last);
+    await tester.pumpAndSettle();
+    expect(store.writes, 0);
+  });
   testWidgets('Retry after a failed picker cannot confirm an older selection', (
     tester,
   ) async {
@@ -44,6 +80,9 @@ void main() {
     await model.pickImport(transfer);
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         theme: DakhlTheme.light,
         home: Scaffold(
           body: AccountsSurface(model: model, transfer: transfer),
@@ -72,6 +111,9 @@ void main() {
       await model.initialize();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           theme: DakhlTheme.light,
           home: MediaQuery(
             data: const MediaQueryData(textScaler: TextScaler.linear(2)),
@@ -103,6 +145,9 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,
@@ -188,6 +233,9 @@ void main() {
         );
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('ar'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             theme: DakhlTheme.light,
             home: Scaffold(
               body: AccountsSurface(model: model, transfer: transfer),
@@ -234,6 +282,9 @@ void main() {
       await model.confirmImport();
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           theme: DakhlTheme.light,
           home: Scaffold(body: AccountsSurface(model: model)),
         ),
@@ -261,6 +312,9 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
           theme: DakhlTheme.light,
           home: Scaffold(
             body: AccountsSurface(model: model, transfer: transfer),

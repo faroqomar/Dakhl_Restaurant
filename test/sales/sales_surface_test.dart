@@ -1,10 +1,12 @@
 import 'dart:ui' show Tristate;
 
+import 'package:dakhl_restaurant/sales/held_orders_dialog.dart';
 import 'package:dakhl_restaurant/sales/sales_surface.dart';
 import 'package:dakhl_restaurant/accounts/legacy_account_codec.dart';
 import 'package:dakhl_restaurant/sales/sales_view_model.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -39,6 +41,9 @@ void main() {
         await model.load(fresh('active'));
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: DakhlTheme.light,
             home: Directionality(
               textDirection: TextDirection.rtl,
@@ -132,6 +137,9 @@ void main() {
     await model.load(fresh('active'));
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,
@@ -165,6 +173,9 @@ void main() {
     await model.load(fresh('active'));
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,
@@ -203,6 +214,9 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,
@@ -220,4 +234,57 @@ void main() {
     expect(model.held, isEmpty);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('sales surface renders English labels and order types', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final repo = await repository(FixtureStore());
+    await repo.save(
+      const LegacyAccountCodec().decodeJson({
+        ...const LegacyAccountCodec().empty().toJson(),
+        'products': [
+          product('p0', group: 'food'),
+          product('p1', group: 'drink', tracked: true),
+        ],
+      }),
+    );
+    final model = SalesViewModel(repo);
+    addTearDown(model.dispose);
+    await model.load(fresh('active'));
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: DakhlTheme.light,
+        home: Scaffold(body: SalesSurface(model: model)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(DakhlButton, 'All Items · 2'), findsOneWidget);
+    expect(find.widgetWithText(DakhlButton, 'Held Orders · 0'), findsOneWidget);
+    expect(find.text('12,000 IQD'), findsWidgets);
+    expect(find.widgetWithText(DakhlButton, 'Add Product p0'), findsOneWidget);
+    // Stored Arabic order type is displayed in English; data is unchanged.
+    expect(find.text('Takeaway'), findsWidgets);
+    expect(find.text('سفري'), findsNothing);
+    expect(model.active?.orderType, 'سفري');
+    expect(find.text('كل الأصناف · 2'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test(
+    'automatic held-order labels localize; typed labels stay as entered',
+    () {
+      final en = AppLocalizationsEn();
+      expect(heldOrderDisplayLabel(en, 'طلب 3'), 'Order 3');
+      expect(heldOrderDisplayLabel(AppLocalizationsAr(), 'طلب 3'), 'طلب 3');
+      expect(heldOrderDisplayLabel(en, 'طاولة 4'), 'طاولة 4');
+      expect(heldOrderDisplayLabel(en, 'طلب 3 خاص'), 'طلب 3 خاص');
+    },
+  );
 }

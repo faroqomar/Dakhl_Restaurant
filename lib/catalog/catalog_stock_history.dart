@@ -1,6 +1,7 @@
 import 'package:madar_domain/madar_domain.dart';
 
 import '../accounts/account_document.dart';
+import '../l10n/l10n.dart';
 
 final class CatalogStockHistoryItem {
   const CatalogStockHistoryItem({
@@ -9,8 +10,9 @@ final class CatalogStockHistoryItem {
     required this.createdAt,
     required this.deltaUnits,
     required this.runningBalanceUnits,
-    required this.kindLabel,
-    required this.detail,
+    required this.kind,
+    required this.note,
+    this.reversesId,
     required this.isFuture,
     required this.isReversible,
     this.rawStockEntry,
@@ -23,13 +25,48 @@ final class CatalogStockHistoryItem {
   final String createdAt;
   final BigInt deltaUnits;
   final BigInt runningBalanceUnits;
-  final String kindLabel;
-  final String detail;
+
+  /// Movement kind code: opening, restock, adjustment, loss, reversal, sale,
+  /// return, or a stored legacy kind string shown as-is.
+  final String kind;
+
+  /// Stored note (user data; never translated).
+  final String note;
+  final String? reversesId;
   final bool isFuture;
   final bool isReversible;
   final Map<String, Object?>? rawStockEntry;
   final String? saleId;
   final String? returnId;
+
+  /// Display label for [kind]; Arabic when [l10n] is omitted.
+  String kindLabel([AppLocalizations? l10n]) {
+    final t = l10n ?? AppLocalizationsAr();
+    return switch (kind) {
+      'opening' => t.stockKindOpening,
+      'restock' => t.stockKindRestock,
+      'adjustment' => t.stockKindAdjustment,
+      'loss' => t.stockKindLoss,
+      'reversal' => t.stockKindReversal,
+      'sale' => t.stockKindSale,
+      'return' => t.stockKindReturn,
+      _ => kind,
+    };
+  }
+
+  /// Display detail (source reference and stored note); Arabic by default.
+  String detail([AppLocalizations? l10n]) {
+    final t = l10n ?? AppLocalizationsAr();
+    return switch (kind) {
+      'reversal' => t.stockHistoryReversalDetail(
+        reversesId ?? '',
+        note.isNotEmpty ? ' · $note' : '',
+      ),
+      'sale' => t.stockHistorySaleDetail(saleId ?? id),
+      'return' => t.stockHistoryReturnDetail(returnId ?? id),
+      _ => note,
+    };
+  }
 }
 
 /// Presentation pagination preserves chronological balances on newest-first rows.
@@ -97,20 +134,9 @@ abstract final class CatalogStockHistory {
       final date = _date(e['date'] as String);
       final units = _quantity(e['quantity'].toString(), signed: true);
       final kindStr = e['kind'] as String? ?? 'adjustment';
-      final kindLabel = switch (kindStr) {
-        'opening' => 'افتتاحي',
-        'restock' => 'تزويد',
-        'adjustment' => 'تسوية',
-        'loss' => 'تالف أو هدر',
-        _ => kindStr,
-      };
       final note = (e['note'] as String?)?.trim() ?? '';
       final reversesId = e['reversesId'] as String?;
       final isReversal = reversesId != null;
-      final displayKind = isReversal ? 'عكس حركة' : kindLabel;
-      final detail = isReversal
-          ? 'تصحيح للحركة: $reversesId${note.isNotEmpty ? ' · $note' : ''}'
-          : note;
       final isReversible = !isReversal && !reversedIds.contains(e['id']);
 
       rawMovements.add(
@@ -119,8 +145,9 @@ abstract final class CatalogStockHistory {
           effectiveDate: date,
           createdAt: e['createdAt'] as String? ?? '',
           deltaUnits: units,
-          kindLabel: displayKind,
-          detail: detail,
+          kind: isReversal ? 'reversal' : kindStr,
+          note: note,
+          reversesId: reversesId,
           isReversible: isReversible,
           rawStockEntry: e,
         ),
@@ -142,8 +169,8 @@ abstract final class CatalogStockHistory {
               effectiveDate: date,
               createdAt: sale['createdAt'] as String? ?? '',
               deltaUnits: -units,
-              kindLabel: 'بيع',
-              detail: 'فاتورة بيع رقم: $saleId',
+              kind: 'sale',
+              note: '',
               isReversible: false,
               saleId: saleId,
             ),
@@ -165,8 +192,8 @@ abstract final class CatalogStockHistory {
               effectiveDate: date,
               createdAt: ret['createdAt'] as String? ?? '',
               deltaUnits: units,
-              kindLabel: 'مرتجع',
-              detail: 'مرتجع بيع رقم: $returnId',
+              kind: 'return',
+              note: '',
               isReversible: false,
               returnId: returnId,
             ),
@@ -212,8 +239,9 @@ abstract final class CatalogStockHistory {
           createdAt: m.createdAt,
           deltaUnits: m.deltaUnits,
           runningBalanceUnits: running,
-          kindLabel: m.kindLabel,
-          detail: m.detail,
+          kind: m.kind,
+          note: m.note,
+          reversesId: m.reversesId,
           isFuture: isFuture,
           isReversible: m.isReversible,
           rawStockEntry: m.rawStockEntry,
@@ -233,9 +261,10 @@ class _RawHistoryMovement {
     required this.effectiveDate,
     required this.createdAt,
     required this.deltaUnits,
-    required this.kindLabel,
-    required this.detail,
+    required this.kind,
+    required this.note,
     required this.isReversible,
+    this.reversesId,
     this.rawStockEntry,
     this.saleId,
     this.returnId,
@@ -245,8 +274,8 @@ class _RawHistoryMovement {
   final DateOnly effectiveDate;
   final String createdAt;
   final BigInt deltaUnits;
-  final String kindLabel;
-  final String detail;
+  final String kind, note;
+  final String? reversesId;
   final bool isReversible;
   final Map<String, Object?>? rawStockEntry;
   final String? saleId;

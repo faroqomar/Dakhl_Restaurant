@@ -2,6 +2,7 @@ import 'package:dakhl_restaurant/parties/parties_surface.dart';
 import 'package:dakhl_restaurant/parties/additional_debt_controller.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -20,6 +21,9 @@ void main() {
       addTearDown(metadata.dispose);
       final handled = <String>[];
       Widget frame(String id) => MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Scaffold(
           body: PartiesSurface(
@@ -69,6 +73,9 @@ void main() {
       await repo.save(repo.codec.decodeJson({...raw, 'suppliers': suppliers}));
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Scaffold(
             body: PartiesSurface(
@@ -95,6 +102,41 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('suppliers surface renders in English under an English locale', (
+    tester,
+  ) async {
+    final (store, repo, metadata) = await setup();
+    addTearDown(metadata.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: DakhlTheme.light,
+        home: Scaffold(
+          body: PartiesSurface(
+            routeId: 'suppliers',
+            account: repo.document,
+            metadata: metadata,
+            compareText: (a, b) => a.compareTo(b),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Suppliers / Suppliers'), findsOneWidget);
+    expect(find.widgetWithText(DakhlButton, 'Add Supplier'), findsOneWidget);
+    expect(find.textContaining('Current balance owed:'), findsOneWidget);
+    expect(find.textContaining('الرصيد الحالي'), findsNothing);
+    await tester.ensureVisible(find.widgetWithText(DakhlButton, 'Statement'));
+    await tester.tap(find.widgetWithText(DakhlButton, 'Statement'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Prior balance'), findsWidgets);
+    expect(find.textContaining('IQD'), findsWidgets);
+    // Persisted data stays byte-identical; only display text changes.
+    expect(store.writes, 0);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets(
     'repeated archived saved materials open with unique editor rows',
     (tester) async {
@@ -121,6 +163,9 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Scaffold(
             body: PartiesSurface(
@@ -158,6 +203,9 @@ void main() {
       addTearDown(metadata.dispose);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Scaffold(
             body: PartiesSurface(
@@ -199,6 +247,9 @@ void main() {
       final writes = store.writes;
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Directionality(
             textDirection: TextDirection.rtl,
@@ -238,6 +289,9 @@ void main() {
     addTearDown(metadata.dispose);
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,
@@ -277,6 +331,9 @@ void main() {
     addTearDown(metadata.dispose);
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,
@@ -315,6 +372,9 @@ void main() {
       addTearDown(metadata.dispose);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Directionality(
             textDirection: TextDirection.rtl,
@@ -358,6 +418,9 @@ void main() {
       Future<void> mount(String route) async {
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: DakhlTheme.light,
             home: Directionality(
               textDirection: TextDirection.rtl,
@@ -402,6 +465,9 @@ void main() {
       final oldInvoices = repo.document!.toJson()['invoices'];
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Directionality(
             textDirection: TextDirection.rtl,
@@ -441,6 +507,9 @@ void main() {
     final oldInvoices = repo.document!.toJson()['invoices'];
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,
@@ -475,6 +544,9 @@ void main() {
       addTearDown(metadata.dispose);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: DakhlTheme.light,
           home: Directionality(
             textDirection: TextDirection.rtl,

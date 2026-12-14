@@ -108,7 +108,7 @@ void main() {
       expect(model.sales(group: 'مشروبات').total, 42);
       expect(model.groups, ['مشاوي', 'مشروبات']);
       expect(
-        model.inventory(status: InventoryStatus.all).items[3].statusLabel,
+        model.inventory(status: InventoryStatus.all).items[3].statusLabel(),
         'بدون تتبّع',
       );
     },

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
+
 import '../catalog/catalog_formatters.dart';
 import '../ui/components.dart';
 import '../ui/dialogs.dart';
@@ -42,12 +44,12 @@ Future<void> showHoldOrderDialog(
     if (!dirty) return true;
     final confirm = await showDakhlDialog<bool>(
       context: context,
-      title: 'إهمال اسم الطلب؟',
-      body: const Text('الطلب لم يُعلّق بعد؛ تبقى فاتورتك الحالية محفوظة.'),
+      title: l10nOf(context).holdOrderDiscardTitle,
+      body: Text(l10nOf(context).holdOrderDiscardBody),
       actions: [
         Builder(
           builder: (ctx) => DakhlButton(
-            label: 'إهمال التغييرات',
+            label: l10nOf(context).holdOrderDiscardButton,
             onPressed: () => Navigator.of(ctx).pop(true),
           ),
         ),
@@ -59,8 +61,8 @@ Future<void> showHoldOrderDialog(
 
   await showDakhlDialog<void>(
     context: context,
-    title: 'تعليق الطلب',
-    subtitle: 'احفظ الطلب وافتح طلباً جديداً.',
+    title: l10nOf(context).salesHoldOrder,
+    subtitle: l10nOf(context).holdOrderSubtitle,
     body: StatefulBuilder(
       builder: (ctx, set) {
         update = set;
@@ -68,7 +70,7 @@ Future<void> showHoldOrderDialog(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             DakhlField(
-              label: 'اسم الطلب (اختياري)',
+              label: l10nOf(context).holdOrderLabelField,
               value: name,
               autofocus: true,
               enabled: !saving && !needsReadback(),
@@ -87,8 +89,8 @@ Future<void> showHoldOrderDialog(
       StatefulBuilder(
         builder: (ctx, set) => DakhlButton(
           label: needsReadback()
-              ? 'إعادة التحقق من التعليق'
-              : 'تعليق وفتح طلب جديد',
+              ? l10nOf(context).holdOrderReverify
+              : l10nOf(context).holdOrderSubmit,
           kind: DakhlButtonKind.primary,
           busy: saving,
           onPressed: saving
@@ -128,11 +130,12 @@ Future<void> showHoldOrderDialog(
                     Navigator.of(ctx).pop();
                   } else {
                     error = needsReadback()
-                        ? 'تعذّر تأكيد التعليق؛ أعد التحقق قبل المحاولة.'
+                        ? l10nOf(context).holdOrderUnconfirmed
                         : CatalogFormatters.errorMessage(
                             result is CapabilityFailure
                                 ? result.code
                                 : 'unavailable',
+                            l10nOf(context),
                           );
                     update?.call(() {});
                     set(() {});
@@ -163,9 +166,11 @@ Future<void> showHeldOrdersDialog(
     String? failure;
     return await showDakhlDialog<bool>(
           context: context,
-          title: 'حذف الطلب المعلق؟',
+          title: l10nOf(context).heldOrdersDeleteTitle,
           body: Text(
-            'سيُحذف ${item.label} من الطلبات المعلقة؛ لا يتغير أي بيع محفوظ.',
+            l10nOf(context).heldOrdersDeleteBody(
+              heldOrderDisplayLabel(l10nOf(context), item.label),
+            ),
           ),
           actions: [
             StatefulBuilder(
@@ -174,8 +179,8 @@ Future<void> showHeldOrdersDialog(
                   if (failure != null) DakhlStatus(message: failure!),
                   DakhlButton(
                     label: needsReadback()
-                        ? 'إعادة التحقق من الحذف'
-                        : 'حذف الطلب',
+                        ? l10nOf(context).heldOrdersReverifyDelete
+                        : l10nOf(context).heldOrdersDeleteConfirm,
                     kind: DakhlButtonKind.danger,
                     busy: saving,
                     onPressed: saving
@@ -211,6 +216,7 @@ Future<void> showHeldOrdersDialog(
                                       result is CapabilityFailure
                                           ? result.code
                                           : 'unavailable',
+                                      l10nOf(context),
                                     );
                             });
                             if (result is CapabilitySuccess<void>) {
@@ -229,7 +235,7 @@ Future<void> showHeldOrdersDialog(
 
   await showDakhlDialog<void>(
     context: context,
-    title: 'الطلبات المعلقة',
+    title: l10nOf(context).heldOrdersTitle,
     body: StatefulBuilder(
       builder: (ctx, set) => AnimatedBuilder(
         animation: updates,
@@ -237,9 +243,9 @@ Future<void> showHeldOrdersDialog(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (held().isEmpty)
-              const DakhlEmptyState(
-                title: 'ماكو طلبات معلقة',
-                message: 'علّق طلباً من فاتورتك الحالية لتكمله لاحقاً.',
+              DakhlEmptyState(
+                title: l10nOf(context).heldOrdersEmptyTitle,
+                message: l10nOf(context).heldOrdersEmptyMessage,
               ),
             for (final item in held())
               DakhlPanel(
@@ -269,16 +275,24 @@ Future<void> showHeldOrdersDialog(
                                   result is CapabilityFailure
                                       ? result.code
                                       : 'unavailable',
+                                  l10nOf(context),
                                 );
                               });
                             },
-                      child: Text(item.label),
+                      child: Text(
+                        heldOrderDisplayLabel(l10nOf(context), item.label),
+                      ),
                     ),
                     Text(
-                      '${item.draft.lines.length} أصناف · ${item.draft.date}',
+                      l10nOf(context).salesHeldLineSummary(
+                        item.draft.lines.length,
+                        item.draft.date,
+                      ),
                     ),
                     DakhlButton(
-                      label: 'حذف ${item.label}',
+                      label: l10nOf(context).heldOrdersDeleteButton(
+                        heldOrderDisplayLabel(l10nOf(context), item.label),
+                      ),
                       onPressed: working || needsReadback()
                           ? null
                           : () async {
@@ -292,7 +306,7 @@ Future<void> showHeldOrdersDialog(
             if (error != null) DakhlStatus(message: error!),
             if (needsReadback())
               DakhlButton(
-                label: 'إعادة التحقق من الطلبات',
+                label: l10nOf(context).heldOrdersReverifyAll,
                 onPressed: working
                     ? null
                     : () async {
@@ -307,6 +321,7 @@ Future<void> showHeldOrdersDialog(
                                     result is CapabilityFailure
                                         ? result.code
                                         : 'unavailable',
+                                    l10nOf(context),
                                   );
                           });
                         }
@@ -319,4 +334,15 @@ Future<void> showHeldOrdersDialog(
     actions: const [],
     canDismiss: () async => !working && !needsReadback(),
   );
+}
+
+final _autoHeldLabel = RegExp(r'^طلب (\d+)$');
+
+/// Held-order labels are stored data; the automatic Arabic label
+/// `طلب N` (written by [TicketWorkspace]) is shown in the active language.
+/// User-entered labels are displayed unchanged.
+String heldOrderDisplayLabel(AppLocalizations l10n, String stored) {
+  final match = _autoHeldLabel.firstMatch(stored);
+  if (match == null) return stored;
+  return l10n.heldOrderAutoLabel(int.parse(match.group(1)!));
 }

@@ -20,7 +20,7 @@ The owner then requested recreating the design in Figma before proceeding. Creat
 
 ## Follow-up — Penpot replaces Figma
 
-The owner explicitly replaced Figma with Penpot, authorized plugin/MCP setup and requested only phase-00 designs and wireframes matching the screenshots. The initial blank-shell boards misinterpreted that scope; they are superseded. The current review set is the three listed sales, daily-expenses and settings/data screenshots plus one matching wireframe each, at 1440×1000 logical pixels. [Current evidence](../phases/00-penpot-reference-recreation.md), [workspace decision](../decisions/0015-penpot-design-workspace.md).
+The owner explicitly replaced Figma with Penpot, authorized plugin/MCP setup and requested only phase-00 designs and wireframes matching the screenshots. The initial blank-shell boards misinterpreted that scope; they are superseded. The current review set is the three listed sales, daily-expenses and settings/data screenshots plus one matching wireframe each, at 1440×1000 logical pixels. Current evidence (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)), workspace decision (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)).
 
 Created a dedicated managed worktree on `codex/phase00-penpot` from `ecf692b`; preserved concurrent root-checkout work. Installed official Penpot MCP/plugin locally with loopback-only services and registered it with Codex. The stable plugin/server reports a cloud-version mismatch; creation/export operations were tested individually rather than treating installation as compatibility proof.
 

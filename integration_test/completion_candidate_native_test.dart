@@ -87,6 +87,7 @@ void main() {
       frames: LiveNativeAppReadinessFrames(binding),
       mount: () => mountNativeAppRoot(
         PortableRestaurantHost(
+          initialLocale: const Locale('ar'),
           key: host,
           store: store,
           initialSnapshot: initial,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import 'components.dart';
 import 'icons.dart';
 import 'theme.dart';
@@ -18,7 +19,7 @@ Future<T?> showDakhlDialog<T>({
 }) => showDialog<T>(
   context: context,
   barrierDismissible: false,
-  barrierLabel: 'إغلاق النافذة',
+  barrierLabel: l10nOf(context).commonCloseDialog,
   barrierColor: const Color(0x570F1F17),
   traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
   builder: (context) => _GuardedDialog<T>(
@@ -147,7 +148,7 @@ class DakhlDialog extends StatelessWidget {
                 ),
                 if (onClose != null)
                   DakhlIconButton(
-                    label: 'إغلاق النافذة',
+                    label: l10nOf(context).commonCloseDialog,
                     icon: DakhlIconKind.close,
                     onPressed: onClose,
                   ),
@@ -209,47 +210,49 @@ class DakhlDialog extends StatelessWidget {
   );
 }
 
-Future<bool> showDakhlDiscardDialog(BuildContext context) async =>
-    await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      barrierLabel: 'تغييرات غير محفوظة',
-      traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
-      builder: (context) => CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.escape): () =>
-              Navigator.of(context).pop(false),
-        },
-        child: PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) Navigator.of(context).pop(false);
+Future<bool> showDakhlDiscardDialog(BuildContext context) async {
+  final l10n = l10nOf(context);
+  return await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        barrierLabel: l10n.commonDiscardTitle,
+        traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
+        builder: (context) => CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.escape): () =>
+                Navigator.of(context).pop(false),
           },
-          child: DakhlDialog(
-            title: 'تغييرات غير محفوظة',
-            body: const Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('هل تريد تجاهل التغييرات؟'),
-                Text('إلغاء المغادرة يحتفظ بالمحتوى الحالي.'),
+          child: PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) Navigator.of(context).pop(false);
+            },
+            child: DakhlDialog(
+              title: l10n.commonDiscardTitle,
+              body: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.commonDiscardPrompt),
+                  Text(l10n.commonDiscardSubtext),
+                ],
+              ),
+              actions: [
+                DakhlButton(
+                  label: l10n.commonKeepEditing,
+                  autofocus: true,
+                  kind: DakhlButtonKind.primary,
+                  onPressed: () => Navigator.of(context).pop(false),
+                ),
+                DakhlButton(
+                  label: l10n.commonDiscardChanges,
+                  kind: DakhlButtonKind.danger,
+                  onPressed: () => Navigator.of(context).pop(true),
+                ),
               ],
             ),
-            actions: [
-              DakhlButton(
-                label: 'متابعة التعديل',
-                autofocus: true,
-                kind: DakhlButtonKind.primary,
-                onPressed: () => Navigator.of(context).pop(false),
-              ),
-              DakhlButton(
-                label: 'تجاهل التغييرات',
-                kind: DakhlButtonKind.danger,
-                onPressed: () => Navigator.of(context).pop(true),
-              ),
-            ],
           ),
         ),
-      ),
-    ) ??
-    false;
+      ) ??
+      false;
+}

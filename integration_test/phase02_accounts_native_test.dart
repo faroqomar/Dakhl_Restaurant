@@ -186,6 +186,7 @@ void main() {
         frames: LiveNativeAppReadinessFrames(binding),
         mount: () => mountNativeAppRoot(
           DakhlRestaurantApp(
+            initialLocale: const Locale('ar'),
             preferencesStore: preferences,
             accounts: model,
             onShellReady: (value) => shell = value,

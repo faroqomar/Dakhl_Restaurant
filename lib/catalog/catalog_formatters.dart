@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:madar_domain/madar_domain.dart';
 
+import '../l10n/l10n.dart';
+
 /// Formatting and parsing helpers for catalog and inventory presentation.
 abstract final class CatalogFormatters {
   static final BigInt maxMovementLimit = BigInt.from(1000000000000);
@@ -74,27 +76,31 @@ abstract final class CatalogFormatters {
   static String currentIsoTimestamp() =>
       DateTime.now().toUtc().toIso8601String();
 
-  static String errorMessage(String? code) => switch (code) {
-    'missing_product' => 'لم يتم العثور على الصنف.',
-    'duplicate_product' => 'رمز الصنف أو اسمه مسجل مسبقاً.',
-    'stale_revision' => 'تغيّرت البيانات المحفوظة؛ أعد القراءة قبل المتابعة.',
-    'busy' => 'عملية سابقة قيد التنفيذ؛ انتظر قليلاً.',
-    'disposed' => 'تم إغلاق النموذج.',
-    'invalid_opening_stock' => 'الكمية الافتتاحية غير صالحة للصنف الجديد.',
-    'missing_stock_entry' => 'لم يتم العثور على حركة المخزون المطلوبة.',
-    'invalid_stock_reversal' =>
-      'تعذّر عكس الحركة؛ إما أنها عكست سابقاً أو تؤدي إلى رصيد مخزني سالب.',
-    'invalid_stock_quantity' ||
-    'invalid_decimal' ||
-    'out_of_range' ||
-    'invalid_precision' ||
-    'invalid_sign' => 'الكمية المدخلة غير صالحة.',
-    'insufficient_stock' => 'الرصيد المخزني لا يكفي لتسجيل هذه الحركة.',
-    'commit_unknown' => 'تعذّر تأكيد الحفظ؛ أعد التحقق من الحسابات.',
-    'invalid_photo' => 'صورة الصنف المحددة غير مدعومة.',
-    'required_name' => 'اسم الصنف مطلوب.',
-    'required_reason' => 'سبب الحركة أو التصحيح مطلوب.',
-    'zero_quantity' => 'يجب إدخال كمية غير صفرية.',
-    _ => 'تعذّر حفظ التغيير؛ بقيت مدخلاتك، أعد المحاولة.',
-  };
+  /// Localized message for a catalog/inventory failure [code]. Defaults to
+  /// Arabic when no [l10n] is supplied (non-widget callers and legacy tests).
+  static String errorMessage(String? code, [AppLocalizations? l10n]) {
+    final t = l10n ?? AppLocalizationsAr();
+    return switch (code) {
+      'missing_product' => t.catalogErrMissingProduct,
+      'duplicate_product' => t.catalogErrDuplicateProduct,
+      'stale_revision' => t.catalogErrStaleRevision,
+      'busy' => t.catalogErrBusy,
+      'disposed' => t.catalogErrDisposed,
+      'invalid_opening_stock' => t.catalogErrInvalidOpening,
+      'missing_stock_entry' => t.catalogErrMissingStockEntry,
+      'invalid_stock_reversal' => t.catalogErrInvalidReversal,
+      'invalid_stock_quantity' ||
+      'invalid_decimal' ||
+      'out_of_range' ||
+      'invalid_precision' ||
+      'invalid_sign' => t.catalogErrInvalidQuantity,
+      'insufficient_stock' => t.catalogErrInsufficientStock,
+      'commit_unknown' => t.catalogErrCommitUnknown,
+      'invalid_photo' => t.catalogErrInvalidPhoto,
+      'required_name' => t.catalogErrRequiredName,
+      'required_reason' => t.catalogErrRequiredReason,
+      'zero_quantity' => t.catalogErrZeroQuantity,
+      _ => t.catalogErrGeneric,
+    };
+  }
 }

@@ -26,7 +26,7 @@ App source fixes landed at62edbf788, failure-only diagnostics atdf72f769 and ini
 
 Madar alone owns exact primitives, fenced opaque document/workspace ports and optional local persistence. Dakhl_Restaurant owns schema1–11/history compatibility, source-specific timestamps, restaurant meanings, ViewModels/UI/composition and app safeguards. Shared implementation is not copied. Generic measurement protocol/resources remain in Madar; app-only instrumented UI, fixture transport and safe model-stage evidence remain here. No cloud/auth/multitenancy, new accounting policy, runtime JavaScript dependency or normal UI redesign was added.
 
-Existing [Penpot designs/references](02-penpot-design-review.md) and earlier work are preserved. Step4 changes no product UI; engine Design N/A. Arabic RTL, offline/single-restaurant/IQD/history constraints remain. Live screen-reader verification is owner-excluded, never passed; existing keyboard/focus/semantics safeguards remain applicable.
+Existing Penpot designs/references (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)) and earlier work are preserved. Step4 changes no product UI; engine Design N/A. Arabic RTL, offline/single-restaurant/IQD/history constraints remain. Live screen-reader verification is owner-excluded, never passed; existing keyboard/focus/semantics safeguards remain applicable.
 
 ## Findings repaired by separate authors and independently closed
 

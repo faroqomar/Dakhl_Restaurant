@@ -29,7 +29,12 @@ void main() {
       final original = initial == null
           ? ShellPreferences.defaults()
           : ShellPreferences.decode(initial.payload);
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
 
       Future<void> until(bool Function() condition, String reason) async {
         final deadline = DateTime.now().add(const Duration(seconds: 12));

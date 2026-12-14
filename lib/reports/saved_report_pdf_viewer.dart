@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:madar_flutter_adapters/madar_flutter_adapters.dart';
 
+import '../l10n/l10n.dart';
+
 /// Opens the immutable saved document through app-owned presentation.
 Future<CapabilityResult<void>> openSavedReportPdf(
   BuildContext context, {
@@ -67,70 +69,73 @@ class _SavedReportPdfViewerState extends State<SavedReportPdfViewer> {
   }
 
   @override
-  Widget build(BuildContext context) => Dialog.fullscreen(
-    child: Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
-      body: Column(
-        children: [
-          Expanded(
-            child: FutureBuilder<CapabilityResult<Uint8List>>(
-              future: _render,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                final result = snapshot.data;
-                if (result is CapabilitySuccess<Uint8List>) {
-                  return InteractiveViewer(
-                    maxScale: 5,
-                    child: Center(
-                      child: Image.memory(
-                        result.value,
-                        fit: BoxFit.contain,
-                        gaplessPlayback: false,
+  Widget build(BuildContext context) {
+    final l = l10nOf(context);
+    return Dialog.fullscreen(
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        body: Column(
+          children: [
+            Expanded(
+              child: FutureBuilder<CapabilityResult<Uint8List>>(
+                future: _render,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final result = snapshot.data;
+                  if (result is CapabilitySuccess<Uint8List>) {
+                    return InteractiveViewer(
+                      maxScale: 5,
+                      child: Center(
+                        child: Image.memory(
+                          result.value,
+                          fit: BoxFit.contain,
+                          gaplessPlayback: false,
+                        ),
                       ),
+                    );
+                  }
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          result is CapabilityFailure<Uint8List> &&
+                                  result.code == 'page_unavailable'
+                              ? l.pdfViewerNoPage
+                              : l.pdfViewerLoadFailed,
+                        ),
+                        TextButton(
+                          onPressed: () => setState(_load),
+                          child: Text(l.actionRetry),
+                        ),
+                      ],
                     ),
                   );
-                }
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        result is CapabilityFailure<Uint8List> &&
-                                result.code == 'page_unavailable'
-                            ? 'لا توجد صفحة بهذا الرقم.'
-                            : 'تعذّر فتح صفحة التقرير. أعد المحاولة.',
-                      ),
-                      TextButton(
-                        onPressed: () => setState(_load),
-                        child: const Text('إعادة المحاولة'),
-                      ),
-                    ],
+                },
+              ),
+            ),
+            SafeArea(
+              top: false,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: _loading || _page == 0 ? null : () => _move(-1),
+                    child: Text(l.commonPreviousPage),
                   ),
-                );
-              },
+                  Text(l.pdfViewerPageNumber(_page + 1)),
+                  TextButton(
+                    onPressed: _loading || _page == 999 ? null : () => _move(1),
+                    child: Text(l.commonNextPage),
+                  ),
+                ],
+              ),
             ),
-          ),
-          SafeArea(
-            top: false,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                TextButton(
-                  onPressed: _loading || _page == 0 ? null : () => _move(-1),
-                  child: const Text('الصفحة السابقة'),
-                ),
-                Text('صفحة ${_page + 1}'),
-                TextButton(
-                  onPressed: _loading || _page == 999 ? null : () => _move(1),
-                  child: const Text('الصفحة التالية'),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

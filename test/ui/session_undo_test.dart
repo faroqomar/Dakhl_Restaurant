@@ -14,7 +14,11 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(
-        DakhlRestaurantApp(preferencesStore: MemoryPreferencesStore()),
+        DakhlRestaurantApp(
+          preferencesStore: MemoryPreferencesStore(),
+          // Arabic RTL behavior is under test; English is the app default.
+          initialLocale: const Locale('ar'),
+        ),
       );
       await tester.pumpAndSettle();
       Finder field(String label) => find.descendant(

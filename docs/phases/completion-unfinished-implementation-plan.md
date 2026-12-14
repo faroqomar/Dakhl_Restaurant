@@ -64,7 +64,7 @@ Sources: [phase00](../planning/flutter-rebuild/phases/00.md), [phase02](../plann
 
 ## D: design and approval coverage (8 G, 1 V)
 
-Sources: [design review](completion-penpot-design-review.md), [local Penpot decision](../decisions/0020-self-hosted-penpot.md), existing `outputs/penpot/completion` receipts. Execute later in the existing local workspace; reuse canonical artifacts and IDs.
+Sources: design review (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)), local Penpot decision (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)), existing `outputs/penpot/completion` receipts. Execute later in the existing local workspace; reuse canonical artifacts and IDs.
 
 | ID / type | Owner | Prerequisites | Planned action | Acceptance evidence |
 | --- | --- | --- | --- | --- |

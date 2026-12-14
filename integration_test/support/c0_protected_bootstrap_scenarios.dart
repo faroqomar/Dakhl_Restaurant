@@ -11,6 +11,7 @@ import 'package:dakhl_restaurant/accounts/workspace_document.dart';
 import 'package:dakhl_restaurant/app/accounts_store.dart';
 import 'package:dakhl_restaurant/app/app.dart';
 import 'package:dakhl_restaurant/app/bootstrap.dart';
+import 'package:dakhl_restaurant/shell/locale_view_model.dart';
 import 'package:dakhl_restaurant/shell/shell_preferences.dart';
 import 'package:dakhl_restaurant/shell/shell_view_model.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
@@ -61,7 +62,17 @@ Future<Map<String, Object?>> runC0BootstrapCase(
   ShellViewModel? shell;
   Future<void> mount(_Owner owner) async {
     debugPrint('C0_STEP $id mount.start');
+    // Read the saved language on the real event loop (like account I/O), so
+    // the SQLite preference read never stalls inside fake-async time.
+    final locale = LocaleViewModel(
+      store: s.preferences,
+      initialLocale: const Locale('ar'),
+    );
+    await tester.runAsync(locale.initialize);
+    addTearDown(locale.dispose);
     final app = DakhlRestaurantApp(
+      initialLocale: const Locale('ar'),
+      localeViewModel: locale,
       key: UniqueKey(),
       accounts: owner.model,
       preferencesStore: s.preferences,
@@ -122,6 +133,11 @@ Future<Map<String, Object?>> runC0BootstrapCase(
     await mount(o);
     await _until(tester, () => o.record.reads == 1);
     expect(o.model.state, AccountsState.loading);
+    // The app root briefly holds its first frame while the saved language loads.
+    await _until(
+      tester,
+      () => find.byType(DakhlShellView).evaluate().isNotEmpty,
+    );
     expect(find.text('جارٍ تحميل الحسابات…'), findsWidgets);
     expect(
       tester.widget<DakhlShellView>(find.byType(DakhlShellView)).busy,

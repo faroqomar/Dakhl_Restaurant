@@ -3,34 +3,36 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
 import '../ui/components.dart';
 import '../ui/dialogs.dart';
 import '../ui/theme.dart';
 import 'portable_account_transfer_controller.dart';
 
-/// Localized Arabic description of transfer capability failure codes.
-String portableTransferErrorMessage(String code) => switch (code) {
-  'unsupported_version' ||
-  'unsupported_format' => 'إصدار الملف غير مدعوم (يتطلب الإصدار 12)',
-  'invalid_payload' || 'invalid_workspace' => 'الملف غير صالح للاستيراد',
-  'payload_too_large' ||
-  'input_too_large' => 'حجم الملف أكبر من المسموح (الحد الأقصى 20 ميغابايت)',
-  'stale_revision' ||
-  'conflict' => 'تغيّرت الحسابات المحفوظة؛ أعد قراءتها قبل المتابعة.',
-  'commit_unknown' => 'تعذّر تأكيد الحفظ؛ أعد التحقق.',
-  'no_previous_copy' => 'لا توجد نسخة سابقة متاحة للاستعادة.',
-  'no_pending_import' => 'لا توجد نسخة جاهزة للاستيراد.',
-  'file_unreadable' ||
-  'file_unavailable' ||
-  'native_open_failed' => 'تعذّر فتح أو قراءة الملف.',
-  'cancelled' => 'تم إلغاء اختيار الملف.',
-  'busy' => 'العملية قيد التنفيذ حالياً.',
-  'disposed' => 'تم إنهاء واجهة النقل.',
-  'corrupt_state' || 'unsupported_fields' => 'محتوى الملف غير صالح أو تالف.',
-  'unsaved_import' => 'توجد نسخة مستوردة قيد الانتظار؛ ألغها أولاً.',
-  'account_missing' => 'لم يتم العثور على وثيقة الحسابات في وحدة التخزين.',
-  _ => 'تعذّر إكمال العملية ($code).',
-};
+/// Localized description of transfer capability failure codes.
+String portableTransferErrorMessage(String code, [AppLocalizations? l10n]) {
+  final t = l10n ?? l10nForCode('ar');
+  return switch (code) {
+    'unsupported_version' ||
+    'unsupported_format' => t.portableErrUnsupportedVersion,
+    'invalid_payload' || 'invalid_workspace' => t.portableErrInvalidPayload,
+    'payload_too_large' || 'input_too_large' => t.portableErrTooLarge,
+    'stale_revision' || 'conflict' => t.portableErrConflict,
+    'commit_unknown' => t.portableErrCommitUnknown,
+    'no_previous_copy' => t.portableErrNoPrevious,
+    'no_pending_import' => t.portableErrNoPending,
+    'file_unreadable' ||
+    'file_unavailable' ||
+    'native_open_failed' => t.portableErrFileUnreadable,
+    'cancelled' => t.portableErrCancelled,
+    'busy' => t.portableErrBusy,
+    'disposed' => t.portableErrDisposed,
+    'corrupt_state' || 'unsupported_fields' => t.portableErrCorrupt,
+    'unsaved_import' => t.portableErrUnsavedImport,
+    'account_missing' => t.portableErrMissing,
+    _ => t.portableErrGeneric(code),
+  };
+}
 
 /// Portable accounts data and backup surface conforming to the approved C7
 /// `phone-settings-data` frame and shared Phase 02 patterns (A-status, B-file-errors,
@@ -61,6 +63,9 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
   String? _statusMessage;
   DakhlStatusKind _statusKind = DakhlStatusKind.info;
   bool _lastExportFailed = false;
+
+  AppLocalizations get _t => l10nOf(context);
+  String _err(String code) => portableTransferErrorMessage(code, _t);
 
   @override
   void initState() {
@@ -107,12 +112,11 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
     setState(() {
       if (result is CapabilitySuccess<void>) {
         _lastExportFailed = false;
-        _statusMessage = 'تم تصدير النسخة الاحتياطية بنجاح.';
+        _statusMessage = _t.portableBackupExportSuccess;
         _statusKind = DakhlStatusKind.saved;
       } else if (result is CapabilityFailure<void>) {
         _lastExportFailed = true;
-        _statusMessage =
-            'تعذّر تصدير الحسابات: ${portableTransferErrorMessage(result.code)}';
+        _statusMessage = _t.portableBackupExportFailed(_err(result.code));
         _statusKind = DakhlStatusKind.error;
       }
     });
@@ -135,13 +139,12 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
         return;
       }
       if (outcome case CapabilityFailure(:final code)) {
-        _statusMessage =
-            'تعذّر استيراد الملف: ${portableTransferErrorMessage(code)}';
+        _statusMessage = _t.portableBackupImportFailed(_err(code));
         _statusKind = DakhlStatusKind.error;
         return;
       }
       if (outcome is CapabilitySuccess<PendingPortableAccountImport>) {
-        _statusMessage = 'النسخة المحددة جاهزة للمعاينة وتأكيد الاستبدال.';
+        _statusMessage = _t.portableImportReady;
         _statusKind = DakhlStatusKind.info;
       }
     });
@@ -156,8 +159,8 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
           ? DakhlStatusKind.info
           : DakhlStatusKind.error;
       _statusMessage = result is CapabilitySuccess
-          ? 'النسخة السابقة جاهزة للمعاينة. أكد الاستعادة بعد مراجعة المحتوى.'
-          : portableTransferErrorMessage((result as CapabilityFailure).code);
+          ? _t.portablePreviousReady
+          : _err((result as CapabilityFailure).code);
     });
   }
 
@@ -165,7 +168,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
     if (_isInteractionBlocked) return;
     widget.controller.cancelImport();
     setState(() {
-      _statusMessage = 'تم إلغاء الاستيراد؛ تم الإبقاء على الحسابات الحالية.';
+      _statusMessage = _t.portableImportCancelled;
       _statusKind = DakhlStatusKind.info;
     });
   }
@@ -182,24 +185,21 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
         ?.trim();
     final displayName = (restaurantName != null && restaurantName.isNotEmpty)
         ? restaurantName
-        : 'النسخة المحددة';
+        : _t.portableSelectedBackup;
 
     final accepted = await showDakhlDialog<bool>(
       context: context,
-      title: 'استبدال الحسابات الحالية؟',
-      body: Text(
-        'ستُستبدل الحسابات بالنسخة المحددة ($displayName). '
-        'تُحفظ نسخة من البيانات الحالية تلقائياً في سجل النسخ قبل الاستبدال.',
-      ),
+      title: _t.accountsReplaceTitle,
+      body: Text(_t.portableConfirmImportBody(displayName)),
       actions: [
         DakhlButton(
-          label: 'إلغاء',
+          label: _t.actionCancel,
           autofocus: true,
           onPressed: () =>
               Navigator.of(context, rootNavigator: true).pop(false),
         ),
         DakhlButton(
-          label: 'استبدال الحسابات',
+          label: _t.accountsReplaceConfirm,
           kind: DakhlButtonKind.primary,
           onPressed: () => Navigator.of(context, rootNavigator: true).pop(true),
         ),
@@ -215,12 +215,11 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
 
     setState(() {
       if (result is CapabilitySuccess<void>) {
-        _statusMessage = 'تم استبدال الحسابات بنجاح وحفظ النسخة السابقة.';
+        _statusMessage = _t.portableImportSuccess;
         _statusKind = DakhlStatusKind.saved;
         widget.onImportApplied?.call(widget.controller.snapshot);
       } else if (result is CapabilityFailure<void>) {
-        _statusMessage =
-            'تعذّر استبدال الحسابات: ${portableTransferErrorMessage(result.code)}';
+        _statusMessage = _t.portableImportFailed(_err(result.code));
         _statusKind = DakhlStatusKind.error;
       }
     });
@@ -234,12 +233,11 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
 
     setState(() {
       if (result is CapabilitySuccess<void>) {
-        _statusMessage = 'تم التحقق من الحفظ بنجاح واعتماد النسخة المستوردة.';
+        _statusMessage = _t.portableReconcileSuccess;
         _statusKind = DakhlStatusKind.saved;
         widget.onImportApplied?.call(widget.controller.snapshot);
       } else if (result is CapabilityFailure<void>) {
-        _statusMessage =
-            'تعذّر إعادة التحقق: ${portableTransferErrorMessage(result.code)}';
+        _statusMessage = _t.portableReconcileFailed(_err(result.code));
         _statusKind = DakhlStatusKind.error;
       }
     });
@@ -254,7 +252,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
 
     setState(() {
       if (result is CapabilitySuccess<void>) {
-        _statusMessage = 'تم تحديث حالة الحسابات بنجاح من وحدة التخزين.';
+        _statusMessage = _t.portableReloadSuccess;
         _statusKind = DakhlStatusKind.saved;
         final after = widget.controller.snapshot;
         if (after.fence != before.fence ||
@@ -264,8 +262,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
           widget.onImportApplied?.call(after);
         }
       } else if (result is CapabilityFailure<void>) {
-        _statusMessage =
-            'تعذّر تحديث الحالة: ${portableTransferErrorMessage(result.code)}';
+        _statusMessage = _t.portableReloadFailed(_err(result.code));
         _statusKind = DakhlStatusKind.error;
       }
     });
@@ -275,10 +272,10 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
     final controller = widget.controller;
 
     if (controller.busy) {
-      return const Padding(
-        padding: EdgeInsets.only(bottom: 16),
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 16),
         child: DakhlStatus(
-          message: 'جارٍ تنفيذ العملية وحفظ البيانات…',
+          message: _t.portableBusySaving,
           kind: DakhlStatusKind.saving,
         ),
       );
@@ -289,7 +286,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
         padding: const EdgeInsets.only(bottom: 16),
         child: DakhlStatus(
           key: const Key('portable-status-unknown'),
-          message: 'تعذّر تأكيد الحفظ؛ أعد التحقق للتأكد من حالة النسخة.',
+          message: _t.portableUnknownBanner,
           kind: DakhlStatusKind.error,
           onRetry: _reconcile,
         ),
@@ -301,7 +298,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
         padding: const EdgeInsets.only(bottom: 16),
         child: DakhlStatus(
           key: const Key('portable-status-reload'),
-          message: 'تغيّرت الحسابات المحفوظة في وحدة التخزين؛ أعد قراءتها قبل المتابعة.',
+          message: _t.portableReloadBanner,
           kind: DakhlStatusKind.error,
           onRetry: _reload,
         ),
@@ -329,7 +326,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
         ?.trim();
     final displayName = (restaurantName != null && restaurantName.isNotEmpty)
         ? restaurantName
-        : 'بدون اسم';
+        : _t.commonUnnamed;
 
     return DakhlPanel(
       key: const Key('portable-candidate-summary'),
@@ -347,37 +344,40 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                 header: true,
                 child: Text(
                   pending.isRecovery
-                      ? 'ملخص النسخة السابقة'
-                      : 'ملخص النسخة المراد استيرادها',
+                      ? _t.portablePreviousSummaryTitle
+                      : _t.portableImportSummaryTitle,
                   style: Theme.of(context).textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
               ),
-              const DakhlBadge('مرشحة للاستبدال'),
+              DakhlBadge(_t.portableCandidateBadge),
             ],
           ),
           const SizedBox(height: 12),
           Text(
-            'سيتم استبدال الحسابات بالبيانات التالية بعد تأكيدك. '
-            'تُحفظ نسخة الملف الأصلي دون تغيير قبل الاستبدال.',
+            _t.portableCandidateDescription,
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: DakhlTokens.muted),
           ),
           const SizedBox(height: 14),
-          _buildInfoRow('اسم المطعم في النسخة', displayName),
+          _buildInfoRow(_t.portableInfoRestaurantName, displayName),
           _buildInfoRow(
-            'عدد القيود اليومية',
+            _t.portableInfoJournalsCount,
             '${candidateState.journals.length}',
           ),
           _buildInfoRow(
-            'عدد الإيصالات الموثقة',
+            _t.portableInfoReceiptsCount,
             '${candidateState.receipts.length}',
           ),
           _buildInfoRow(
-            'تاريخ بداية السجل المالي',
-            candidateState.cutoverState.cutoverDate?.toString() ?? 'غير محدد',
+            _t.portableInfoCutoverDate,
+            candidateState.cutoverState.cutoverDate?.toString() ??
+                _t.portableNotSet,
           ),
-          _buildInfoRow('حجم الملف', '${pending.byteLength} بايت'),
+          _buildInfoRow(
+            _t.portableInfoFileSize,
+            _t.portableByteCount(pending.byteLength),
+          ),
           ..._coverageRows(pending),
           const SizedBox(height: 16),
           Wrap(
@@ -386,14 +386,14 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
             children: [
               DakhlButton(
                 key: const Key('portable-confirm-button'),
-                label: 'استبدال الحسابات',
+                label: _t.accountsReplaceConfirm,
                 kind: DakhlButtonKind.primary,
                 busy: widget.controller.busy,
                 onPressed: _isInteractionBlocked ? null : _confirmImport,
               ),
               DakhlButton(
                 key: const Key('portable-cancel-button'),
-                label: 'إلغاء',
+                label: _t.actionCancel,
                 onPressed: _isInteractionBlocked ? null : _cancelImport,
               ),
             ],
@@ -405,25 +405,26 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
 
   List<Widget> _coverageRows(PendingPortableAccountImport pending) {
     final source = pending.state.account.toJson();
-    const labels = <String, String>{
-      'days': 'الأيام',
-      'categories': 'الفئات',
-      'products': 'المنتجات',
-      'stockEntries': 'حركات المخزون',
-      'sales': 'المبيعات',
-      'saleReturns': 'المرتجعات',
-      'suppliers': 'الموردون',
-      'materials': 'المواد',
-      'invoices': 'فواتير الشراء',
-      'payments': 'الدفعات',
-      'debts': 'الديون الإضافية',
-      'transactions': 'حركات الصندوق',
-      'transfers': 'التحويلات',
-      'workers': 'سجلات العمال السابقة',
-      'savingsEntries': 'سجلات السلف السابقة',
+    final t = _t;
+    final labels = <String, String>{
+      'days': t.portableCoverageDays,
+      'categories': t.portableCoverageCategories,
+      'products': t.portableCoverageProducts,
+      'stockEntries': t.portableCoverageStockEntries,
+      'sales': t.portableCoverageSales,
+      'saleReturns': t.portableCoverageReturns,
+      'suppliers': t.portableCoverageSuppliers,
+      'materials': t.portableCoverageMaterials,
+      'invoices': t.portableCoverageInvoices,
+      'payments': t.portableCoveragePayments,
+      'debts': t.portableCoverageDebts,
+      'transactions': t.portableCoverageTransactions,
+      'transfers': t.portableCoverageTransfers,
+      'workers': t.portableCoverageWorkers,
+      'savingsEntries': t.portableCoverageSavings,
     };
     return [
-      _buildInfoRow('إصدار النسخة', '12'),
+      _buildInfoRow(t.portableSchemaVersionLabel, '12'),
       for (final entry in labels.entries)
         _buildInfoRow(entry.value, switch (source[entry.key]) {
           List values => '${values.length}',
@@ -487,7 +488,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
     final displayName =
         (currentRestaurant != null && currentRestaurant.isNotEmpty)
         ? currentRestaurant
-        : 'بدون اسم';
+        : _t.commonUnnamed;
 
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
@@ -499,14 +500,14 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
             Semantics(
               header: true,
               child: Text(
-                'نسخة إضافية، وراحة بال',
+                _t.portableHeaderTitle,
                 style: Theme.of(context).textTheme.titleLarge
                     ?.copyWith(fontWeight: FontWeight.bold),
               ),
             ),
             const SizedBox(height: 6),
             Text(
-              'الحسابات تنحفظ تلقائياً على جهازك. احتفظ بنسخة إضافية بمكان مستقل.',
+              _t.portableHeaderSubtitle,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: DakhlTokens.muted),
             ),
@@ -528,29 +529,29 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                       Semantics(
                         header: true,
                         child: Text(
-                          'حالة النسخ الاحتياطية',
+                          _t.portableBackupStatusTitle,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      const DakhlBadge('محفوظ على جهازك'),
+                      DakhlBadge(_t.statusAccountsSaved),
                     ],
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'نسخة الحساب الكاملة على هذا الجهاز.',
+                    _t.portableBackupStatusDesc,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: DakhlTokens.muted),
                   ),
                   const SizedBox(height: 14),
-                  _buildInfoRow('اسم المطعم الحالي', displayName),
+                  _buildInfoRow(_t.portableCurrentRestaurantLabel, displayName),
                   _buildInfoRow(
-                    'سجلات القيود',
-                    '${controller.journals.length} قيد',
+                    _t.portableJournalsLabel,
+                    _t.portableJournalEntryCount(controller.journals.length),
                   ),
                   _buildInfoRow(
-                    'الإيصالات الموثقة',
-                    '${controller.receipts.length} إيصال',
+                    _t.portableReceiptsLabel,
+                    _t.portableReceiptCount(controller.receipts.length),
                   ),
                   const SizedBox(height: 16),
                   Wrap(
@@ -559,7 +560,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                     children: [
                       DakhlButton(
                         key: const Key('portable-previous-button'),
-                        label: 'معاينة النسخة السابقة',
+                        label: _t.portablePreviewPreviousButton,
                         onPressed:
                             (_isInteractionBlocked ||
                                 controller.hasPendingImport)
@@ -568,7 +569,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                       ),
                       DakhlButton(
                         key: const Key('portable-reload-button'),
-                        label: 'تحديث الحالة',
+                        label: _t.portableRefreshButton,
                         busy: controller.busy,
                         onPressed: _isInteractionBlocked ? null : _reload,
                       ),
@@ -593,14 +594,14 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                   Semantics(
                     header: true,
                     child: Text(
-                      'تصدير نسخة احتياطية',
+                      _t.portableExportSectionTitle,
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'كل الحسابات والمبيعات والمخزن والإعدادات بملف واحد بصيغة الإصدار 12.',
+                    _t.portableExportSectionDesc,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: DakhlTokens.muted),
                   ),
@@ -611,7 +612,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                     children: [
                       DakhlButton(
                         key: const Key('portable-export-button'),
-                        label: 'تصدير نسخة',
+                        label: _t.portableExportButton,
                         kind: DakhlButtonKind.primary,
                         busy: controller.busy,
                         onPressed:
@@ -623,7 +624,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                           controller.hasRetainedExportBytes)
                         DakhlButton(
                           key: const Key('portable-export-retry-button'),
-                          label: 'إعادة محاولة التصدير',
+                          label: _t.portableExportRetryButton,
                           kind: DakhlButtonKind.primary,
                           busy: controller.busy,
                           onPressed:
@@ -646,14 +647,14 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                   Semantics(
                     header: true,
                     child: Text(
-                      'استيراد نسخة محفوظة',
+                      _t.portableImportSectionTitle,
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'يستبدل الحسابات الحالية بعد معاينتها وتأكيدك. نحفظ نسخة من البيانات الحالية قبل الاستبدال.',
+                    _t.portableImportSectionDesc,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: DakhlTokens.muted),
                   ),
@@ -664,7 +665,7 @@ class _PortableAccountsSurfaceState extends State<PortableAccountsSurface> {
                     children: [
                       DakhlButton(
                         key: const Key('portable-import-button'),
-                        label: 'استيراد نسخة',
+                        label: _t.portableImportButton,
                         busy: controller.busy,
                         onPressed:
                             (_isInteractionBlocked || widget.transfer == null)

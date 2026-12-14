@@ -5,6 +5,7 @@ import 'package:madar_domain/madar_domain.dart';
 import '../accounting/restaurant_journal_sale_commands.dart';
 import '../accounts/account_document.dart';
 import '../catalog/catalog_formatters.dart';
+import '../l10n/l10n.dart';
 import '../reports/restaurant_report.dart';
 import '../reports/sales_report.dart';
 import 'sales_operations_view_model.dart';
@@ -146,21 +147,23 @@ final class SalesHistoryViewModel extends ChangeNotifier {
 
   /// Receipt composition preserves saved array order and does not collate.
   /// A future sorted section must fail closed if no reviewed comparator exists.
-  RestaurantReport receipt() {
+  RestaurantReport receipt([AppLocalizations? l10n]) {
     if (selected == null) throw const FormatException('sale_not_found');
     return RestaurantReportComposer(
       document!,
       compareText: compareText ?? _noCollation,
+      l10n: l10n,
     ).sale(_selectedId!);
   }
 
-  RestaurantReport filteredReport() {
+  RestaurantReport filteredReport([AppLocalizations? l10n]) {
     if (document == null || compareText == null) {
       throw const FormatException('collation_unavailable');
     }
     return RestaurantReportComposer(
       document!,
       compareText: compareText!,
+      l10n: l10n,
     ).sales(filter: filter);
   }
 
@@ -204,16 +207,18 @@ final class SalesHistoryViewModel extends ChangeNotifier {
     ];
   }
 
-  String stateLabel(Map<String, Object?> sale) {
-    if (sale['status'] == 'void') return 'ملغاة';
+  /// Display state of [sale]; Arabic when [l10n] is omitted.
+  String stateLabel(Map<String, Object?> sale, [AppLocalizations? l10n]) {
+    final t = l10n ?? AppLocalizationsAr();
+    if (sale['status'] == 'void') return t.saleHistoryStatusVoid;
     final hasReturns = (document!.toJson()['saleReturns']! as List)
         .cast<Map<String, Object?>>()
         .any((record) => record['saleId'] == sale['id']);
-    if (!hasReturns) return 'مكتملة';
+    if (!hasReturns) return t.saleHistoryStatusCompleted;
     return _availabilityFor(sale)
             .any((line) => line.remainingUnits > BigInt.zero)
-        ? 'مرتجع جزئي'
-        : 'مرتجعة بالكامل';
+        ? t.saleHistoryStatusPartialReturn
+        : t.saleHistoryStatusFullReturn;
   }
 
   ReturnQuote quoteReturn(Iterable<ReturnLineRequest> lines) {

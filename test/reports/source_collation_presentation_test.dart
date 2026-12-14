@@ -2,6 +2,7 @@ import 'package:dakhl_restaurant/accounting/daily_cash_queries.dart';
 import 'package:dakhl_restaurant/accounting/daily_cash_surface.dart';
 import 'package:dakhl_restaurant/accounts/account_document.dart';
 import 'package:dakhl_restaurant/accounts/legacy_account_codec.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/parties/parties_surface.dart';
 import 'package:dakhl_restaurant/reports/sales_report.dart';
 import 'package:dakhl_restaurant/reports/source_event_order.dart';
@@ -45,6 +46,9 @@ AccountDocument salesDocument() {
 
 Widget frame(Widget child) => MaterialApp(
   theme: DakhlTheme.light,
+  locale: const Locale('ar'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
   home: Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(body: child),

@@ -4,7 +4,6 @@ import 'dart:ui' show AppExitResponse;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:madar_application/madar_application.dart';
@@ -40,6 +39,7 @@ import '../inventory/stock_session_undo.dart';
 
 import 'package:madar_domain/madar_domain.dart';
 
+import '../l10n/l10n.dart';
 import '../settings/account_settings_controller.dart';
 import '../settings/settings_surface.dart';
 import '../reports/reports_view_model.dart';
@@ -48,6 +48,7 @@ import '../reports/restaurant_report.dart';
 import '../parties/parties_surface.dart';
 import '../parties/parties_view_model.dart';
 import '../sales/ticket_workspace.dart';
+import '../shell/locale_view_model.dart';
 import '../shell/shell_routes.dart';
 import '../shell/shell_view_model.dart';
 import '../ui/dakhl_ui.dart';
@@ -73,7 +74,17 @@ class DakhlRestaurantApp extends StatefulWidget {
     this.sourceCollation,
     this.compareMaterialNames,
     this.closeSourceCollation,
+    this.localeViewModel,
+    this.initialLocale,
   }) : assert(accounts == null || operations == null);
+
+  /// Caller-owned display-language model (e.g. kept across portable reopen).
+  /// When absent the app owns one backed by [preferencesStore].
+  final LocaleViewModel? localeViewModel;
+
+  /// Language used before the saved choice is read and when none is saved;
+  /// English when absent. Ignored when [localeViewModel] is supplied.
+  final Locale? initialLocale;
   final LocalPreferencesStore preferencesStore;
   final AccountsViewModel? accounts;
 
@@ -102,6 +113,10 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
   final _navigatorKey = GlobalKey<NavigatorState>();
   final _searchFocus = FocusNode(debugLabel: 'sales-catalog-search');
   late final ShellViewModel _model;
+  late final LocaleViewModel _locale;
+  late final bool _ownsLocale;
+  Timer? _localeGate;
+  bool _localeGateOpen = false;
   late final GoRouter _router;
   late final AppLifecycleListener _lifecycle;
   bool _acceptingRouterIntent = false;
@@ -146,6 +161,22 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
   @override
   void initState() {
     super.initState();
+    _ownsLocale = widget.localeViewModel == null;
+    _locale =
+        widget.localeViewModel ??
+        LocaleViewModel(
+          store: widget.preferencesStore,
+          initialLocale: widget.initialLocale,
+        );
+    _locale.addListener(_localeChanged);
+    if (_ownsLocale) unawaited(_locale.initialize());
+    // Hold the first app frame briefly so a saved language does not flash the
+    // default one; never wait indefinitely on a slow preference read.
+    if (_locale.bootstrapState == LocaleBootstrapState.initializing) {
+      _localeGate = Timer(const Duration(milliseconds: 400), _openLocaleGate);
+    } else {
+      _localeGateOpen = true;
+    }
     final operations = widget.operations;
     if (operations != null) {
       _portableAccounts = AccountsViewModel(
@@ -329,6 +360,21 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
     }
   }
 
+  void _openLocaleGate() {
+    _localeGate?.cancel();
+    _localeGate = null;
+    if (!_localeGateOpen && mounted) setState(() => _localeGateOpen = true);
+  }
+
+  void _localeChanged() {
+    if (_locale.bootstrapState != LocaleBootstrapState.initializing) {
+      _localeGate?.cancel();
+      _localeGate = null;
+      _localeGateOpen = true;
+    }
+    if (mounted) setState(() {});
+  }
+
   Widget _routeContent(String routeId, BuildContext context) {
     final accounts = _accounts;
     final operations = widget.operations;
@@ -336,8 +382,8 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
       final Widget data = operations == null
           ? AccountsSurface(model: accounts, transfer: widget.accountTransfer)
           : widget.portableDataSurface ??
-                const Center(
-                  child: Text('خدمة ملفات الحساب الكامل غير متاحة.'),
+                Center(
+                  child: Text(l10nOf(context).accountsPortableUnavailable),
                 );
       if (operations != null) {
         return SettingsSurface(
@@ -348,6 +394,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
             _salesPendingInput = pending;
           },
           onUndo: _undo?.canUndo == true ? _dispatchSessionUndo : null,
+          localeViewModel: _locale,
           onSave: operations.saveSettings,
           onReconcile: operations.reconcileSettings,
         );
@@ -365,6 +412,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
               _salesPendingInput = pending;
             },
             onUndo: _legacyUndo?.canUndo == true ? _dispatchSessionUndo : null,
+            localeViewModel: _locale,
             onSave: () async {
               final result = await controller.save();
               if (mounted && result is CapabilitySuccess<void>) _syncAccount();
@@ -450,7 +498,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
         builder: (context, _) {
           final document = operations?.spending.account ?? accounts.document;
           if (document == null) {
-            return const Center(child: Text('افتح حساباً من الإعدادات أولاً.'));
+            return Center(child: Text(l10nOf(context).accountsOpenFirstPrompt));
           }
           return DailyCashSurface(
             document: document,
@@ -505,6 +553,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
             reportComposer: RestaurantReportComposer(
               document,
               compareText: _sourceTextComparison,
+              l10n: l10nOf(context),
             ),
             delivery: _reportDelivery,
             onReview: _reportsViewModel == null
@@ -553,7 +602,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
         listenable: accounts,
         builder: (context, _) =>
             accounts.document == null || _categoriesViewModel == null
-            ? const Center(child: Text('افتح حساباً من الإعدادات أولاً.'))
+            ? Center(child: Text(l10nOf(context).accountsOpenFirstPrompt))
             : CategoriesSurface(
                 model: _categoriesViewModel!,
                 canWrite: () => accounts.canMutate && accounts.document != null,
@@ -575,7 +624,8 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
     bool current() => accounts == null || accounts.fence == origin;
     return Phase01RouteSurface(
       routeId: routeId,
-      onCheckout: () => showDakhlToast(context, 'عرض تجريبي فقط'),
+      onCheckout: () =>
+          showDakhlToast(context, l10nOf(context).shellDemoOnlyToast),
       searchFocusNode: _searchFocus,
       formDraft: _model.formDraft,
       onFormChanged: (value) {
@@ -917,6 +967,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
       adapter = StockMovementSessionUndoAdapter(
         repository: session.metadataRepository,
         bridge: session.metadataBridge,
+        // Persisted audit reason: stored data, kept byte-identical (not UI).
         reason: 'تراجع عن حركة المخزن السابقة',
       );
     } else {
@@ -946,8 +997,8 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
           showDakhlToast(
             context,
             result is CapabilitySuccess<void>
-                ? 'تم التراجع مع حفظ السجل.'
-                : 'تعذّر التراجع بأمان. بقيت السجلات والمدخلات.',
+                ? l10nOf(context).shellUndoLegacySuccess
+                : l10nOf(context).shellUndoLegacyFailed,
           );
         }
       }());
@@ -967,8 +1018,8 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
           showDakhlToast(
             context,
             result is CapabilitySuccess<void>
-                ? 'تم التراجع مع حفظ سجل التغيير.'
-                : 'تعذّر التراجع بأمان. بقي السجل؛ قد يحتاج التغيير إلى استعادة تصحيح مرتبطة أو إعادة تحقق.',
+                ? l10nOf(context).shellUndoSessionSuccess
+                : l10nOf(context).shellUndoSessionFailed,
           );
         }
       } finally {
@@ -1162,7 +1213,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
     if (_undoBlocksNavigation) {
       final context = _navigatorKey.currentContext;
       if (context != null && context.mounted) {
-        showDakhlToast(context, 'أكمل التحقق من التراجع قبل مغادرة الصفحة.');
+        showDakhlToast(context, l10nOf(context).shellUndoVerifyBeforeLeaving);
       }
       return false;
     }
@@ -1251,7 +1302,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
 
     await showDakhlDialog<void>(
       context: context,
-      title: 'اختصارات الشريط العلوي',
+      title: l10nOf(context).shortcutsDialogTitle,
       body: ListenableBuilder(
         listenable: Listenable.merge([
           _model,
@@ -1259,7 +1310,7 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
         ]),
         builder: (context, _) => DakhlShortcutEditor(
           choices: _model.shortcutDraft ?? _model.shortcuts,
-          destinations: _destinations,
+          destinations: _destinationsFor(l10nOf(context)),
           onChanged: _model.setShortcut,
           busy: _model.busy,
           canSave: _model.canEditShortcuts,
@@ -1286,15 +1337,15 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
               _model.bootstrapState ==
                       ShellBootstrapState.protectedReadFailure ||
                   _model.saveState == ShellSaveState.conflict
-              ? 'إعادة قراءة الإعدادات'
-              : 'إعادة المحاولة',
+              ? l10nOf(context).shortcutsRereadSettings
+              : l10nOf(context).actionRetry,
           errorMessage:
               _model.saveState == ShellSaveState.failed ||
                   _model.saveState == ShellSaveState.conflict ||
                   _model.saveState == ShellSaveState.commitUnknown
               ? _model.saveState == ShellSaveState.conflict
-                    ? 'تغيّرت الإعدادات المحفوظة؛ أعد قراءتها ثم راجع اختياراتك قبل الحفظ.'
-                    : 'تعذّر حفظ الاختصارات. بقيت اختياراتك؛ أعد المحاولة.'
+                    ? l10nOf(context).shortcutsConflictError
+                    : l10nOf(context).shortcutsSaveError
               : null,
           onSave: () async {
             await _model.saveShortcuts();
@@ -1316,6 +1367,9 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
 
   @override
   void dispose() {
+    _localeGate?.cancel();
+    _locale.removeListener(_localeChanged);
+    if (_ownsLocale) _locale.dispose();
     _lifecycle.dispose();
     _model.removeListener(_syncRoute);
     widget.operations?.removeListener(_operationsChanged);
@@ -1353,31 +1407,35 @@ class _DakhlRestaurantAppState extends State<DakhlRestaurantApp> {
   }
 
   @override
-  Widget build(BuildContext context) => ProviderScope(
-    overrides: [shellViewModelProvider.overrideWithValue(_model)],
-    child: MaterialApp.router(
-      title: 'Dakhl_Restaurant Dev',
-      debugShowCheckedModeBanner: false,
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: DakhlTheme.light,
-      routerConfig: _router,
-    ),
-  );
+  Widget build(BuildContext context) {
+    if (!_localeGateOpen) {
+      return const ColoredBox(color: DakhlTokens.background);
+    }
+    final locale = _locale.locale;
+    return ProviderScope(
+      overrides: [shellViewModelProvider.overrideWithValue(_model)],
+      child: MaterialApp.router(
+        title: 'Dakhl_Restaurant Dev',
+        debugShowCheckedModeBanner: false,
+        locale: locale,
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: DakhlTheme.forLocale(locale),
+        routerConfig: _router,
+      ),
+    );
+  }
 }
 
-final _destinations = [
-  for (final group in ShellRoutes.groupOrder)
-    for (final item in ShellRoutes.destinations.where(
-      (item) => item.group == group,
-    ))
-      DakhlDestination(
-        id: item.id,
-        label: item.label,
-        group: item.group,
-        navigationLabel: item.navigationLabel,
-      ),
+/// Navigation entries in the active language; route ids stay stable.
+List<DakhlDestination> _destinationsFor(AppLocalizations l10n) => [
+  for (final item in ShellRoutes.destinationsFor(l10n))
+    DakhlDestination(
+      id: item.id,
+      label: item.label,
+      group: item.group,
+      navigationLabel: item.navigationLabel,
+    ),
 ];
 
 class _ShellFrame extends ConsumerWidget {
@@ -1417,6 +1475,7 @@ class _ShellFrame extends ConsumerWidget {
         ?legacyUndo,
       ]),
       builder: (context, _) {
+        final l10n = l10nOf(context);
         final initializing =
             model.bootstrapState == ShellBootstrapState.initializing;
         final protected =
@@ -1428,20 +1487,20 @@ class _ShellFrame extends ConsumerWidget {
             model.saveState == ShellSaveState.commitUnknown;
         final unsaved = model.hasUnsavedPreferences;
         final shellStatus = initializing
-            ? 'جارٍ تحميل إعدادات العرض…'
+            ? l10n.shellLoadingPrefs
             : protected
-            ? 'تعذّرت قراءة الإعدادات؛ التنقل لهذه الجلسة فقط.'
+            ? l10n.shellReadFailed
             : model.saveState == ShellSaveState.saving
-            ? 'جارٍ حفظ إعدادات العرض…'
+            ? l10n.shellSavingPrefs
             : model.saveState == ShellSaveState.conflict
-            ? 'تغيّرت الإعدادات المحفوظة؛ أعد قراءتها قبل الحفظ.'
+            ? l10n.shellConflictPrefs
             : model.saveState == ShellSaveState.commitUnknown
-            ? 'تعذّر تأكيد الحفظ؛ أعد التحقق.'
+            ? l10n.shellCommitUnknown
             : failed
-            ? 'تعذّر الحفظ. بقيت تغييراتك؛ أعد المحاولة.'
+            ? l10n.shellSaveFailed
             : unsaved
-            ? 'تغييرات العرض لهذه الجلسة فقط؛ لم تُحفظ على جهازك.'
-            : 'محفوظ على جهازك';
+            ? l10n.shellSessionOnly
+            : l10n.shellSavedOnDevice;
         final account = accounts;
         final session = operations;
         final undoPending =
@@ -1474,23 +1533,23 @@ class _ShellFrame extends ConsumerWidget {
                 account.state == AccountsState.conflict ||
                 account.state == AccountsState.commitUnknown);
         final status = undoPending || operationPending
-            ? 'هناك عملية غير مؤكدة؛ أعد التحقق من العملية نفسها.'
+            ? l10n.shellPendingOperation
             : operationBusy
-            ? 'جارٍ حفظ العملية…'
+            ? l10n.shellSavingOperation
             : accountNeedsReadback
-            ? 'تعذّر تأكيد الحفظ؛ أعد التحقق.'
+            ? l10n.shellCommitUnknown
             : account == null
             ? shellStatus
             : account.state == AccountsState.saved &&
                   (failed || model.busy || unsaved)
             ? shellStatus
-            : accountStatus(account);
+            : accountStatus(account, l10n);
         return Scaffold(
           body: SafeArea(
             child: DakhlShellView(
               routeId: model.routeId,
               shortcuts: model.shortcuts,
-              destinations: _destinations,
+              destinations: _destinationsFor(l10nOf(context)),
               onNavigate: onNavigate,
               busy: model.busy || (accounts?.busy ?? false) || operationBusy,
               statusMessage: status,
@@ -1529,7 +1588,8 @@ class _ShellFrame extends ConsumerWidget {
               onEditShortcuts: model.canEditShortcuts ? onEditShortcuts : null,
               onUndo: onUndo ?? () => model.dispatchUndo(),
               onSearch: onSearch,
-              onCheckout: () => showDakhlToast(context, 'عرض تجريبي فقط'),
+              onCheckout: () =>
+                  showDakhlToast(context, l10nOf(context).shellDemoOnlyToast),
               child: child,
             ),
           ),

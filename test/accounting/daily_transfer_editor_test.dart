@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:dakhl_restaurant/accounting/daily_transfer_editor_controller.dart';
 import 'package:dakhl_restaurant/accounting/daily_transfer_editor.dart';
@@ -123,6 +124,9 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Builder(
           builder: (context) => Scaffold(

@@ -24,7 +24,10 @@ void main() {
   ) async {
     desktop(tester);
     await tester.pumpWidget(
-      DakhlRestaurantApp(preferencesStore: MemoryPreferencesStore()),
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: MemoryPreferencesStore(),
+      ),
     );
     await tester.pumpAndSettle();
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
@@ -58,7 +61,12 @@ void main() {
           revision: 4,
         ),
       );
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(
         tester
@@ -79,7 +87,12 @@ void main() {
     (tester) async {
       desktop(tester);
       final store = MemoryPreferencesStore();
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(DakhlButton, 'الإعدادات').first);
       await tester.pumpAndSettle();
@@ -104,7 +117,12 @@ void main() {
       final store = MemoryPreferencesStore(
         readFailure: PreferenceErrorCodes.unavailable,
       );
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(DakhlButton, 'الإعدادات').first);
       await tester.pumpAndSettle();
@@ -144,7 +162,12 @@ void main() {
           revision: 4,
         ),
       );
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(DakhlButton, 'الإعدادات').first);
       await tester.pumpAndSettle();
@@ -171,7 +194,12 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
       await tester.pumpAndSettle();
       final restored = tester.widget<DakhlShellView>(
         find.byType(DakhlShellView),
@@ -204,7 +232,12 @@ void main() {
         revision: 2,
       ),
     );
-    await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+    await tester.pumpWidget(
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: store,
+      ),
+    );
     await tester.pumpAndSettle();
     GoRouter.of(tester.element(find.byType(Phase01RouteSurface)))
         .go('/retired-or-unknown');
@@ -226,7 +259,12 @@ void main() {
   ) async {
     desktop(tester);
     final store = MemoryPreferencesStore();
-    await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+    await tester.pumpWidget(
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: store,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(DakhlButton, 'الإعدادات').first);
     await tester.pumpAndSettle();
@@ -307,7 +345,12 @@ void main() {
         ),
       );
       final store = MemoryPreferencesStore();
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(handlesBack, isNotEmpty);
       expect(
@@ -385,7 +428,12 @@ void main() {
   ) async {
     iosPhone(tester);
     final store = restoredRoute('settings');
-    await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+    await tester.pumpWidget(
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: store,
+      ),
+    );
     await tester.pumpAndSettle();
     expect(currentRoute(tester), 'settings');
     await rtlBackSwipe(tester);
@@ -399,7 +447,12 @@ void main() {
   ) async {
     iosPhone(tester);
     final store = restoredRoute('settings');
-    await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+    await tester.pumpWidget(
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: store,
+      ),
+    );
     await tester.pumpAndSettle();
     final model = ProviderScope.containerOf(
       tester.element(find.byType(Phase01RouteSurface)),
@@ -429,7 +482,12 @@ void main() {
     (tester) async {
       iosPhone(tester);
       final store = restoredRoute('settings');
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('القائمة الرئيسية'));
       await tester.pumpAndSettle();
@@ -453,7 +511,12 @@ void main() {
     (tester) async {
       iosPhone(tester);
       final store = restoredRoute('settings');
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          preferencesStore: store,
+        ),
+      );
       await tester.pumpAndSettle();
       final rect = tester.getRect(find.byType(Phase01RouteSurface));
       await tester.dragFrom(
@@ -509,7 +572,12 @@ void main() {
         null,
       ),
     );
-    await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+    await tester.pumpWidget(
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: store,
+      ),
+    );
     await tester.pumpAndSettle();
     await rtlBackSwipe(tester);
     expect(currentRoute(tester), 'sales');
@@ -522,7 +590,12 @@ void main() {
   ) async {
     desktop(tester);
     final store = MemoryPreferencesStore();
-    await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+    await tester.pumpWidget(
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: store,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('تخصيص الاختصارات'));
     await tester.pumpAndSettle();
@@ -559,7 +632,12 @@ void main() {
   ) async {
     desktop(tester);
     final store = MemoryPreferencesStore(writeFailure: 'unavailable');
-    await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+    await tester.pumpWidget(
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: store,
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('تخصيص الاختصارات'));
     await tester.pumpAndSettle();
@@ -601,7 +679,10 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await tester.pumpWidget(
-          DakhlRestaurantApp(preferencesStore: MemoryPreferencesStore()),
+          DakhlRestaurantApp(
+            initialLocale: const Locale('ar'),
+            preferencesStore: MemoryPreferencesStore(),
+          ),
         );
         await tester.pumpAndSettle();
         expect(find.byType(DakhlShellView), findsOneWidget);

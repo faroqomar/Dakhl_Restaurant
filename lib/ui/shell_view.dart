@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import 'components.dart';
 import 'icons.dart';
 import 'theme.dart';
@@ -27,7 +28,7 @@ class DakhlShellView extends StatefulWidget {
     required this.onNavigate,
     required this.child,
     this.busy = false,
-    this.statusMessage = 'محفوظ على جهازك',
+    this.statusMessage,
     this.statusKind = DakhlStatusKind.saved,
     this.onRetry,
     this.onEditShortcuts,
@@ -41,7 +42,7 @@ class DakhlShellView extends StatefulWidget {
   final ValueChanged<String> onNavigate;
   final Widget child;
   final bool busy;
-  final String statusMessage;
+  final String? statusMessage;
   final DakhlStatusKind statusKind;
   final VoidCallback? onRetry, onEditShortcuts, onUndo, onSearch, onCheckout;
   @override
@@ -67,10 +68,11 @@ class _DakhlShellViewState extends State<DakhlShellView> {
   Future<void> _openMenu() async {
     if (_menuOpen || widget.busy) return;
     _menuOpen = true;
+    final l10n = l10nOf(context);
     final id = await showDialog<String>(
       context: context,
       barrierColor: const Color(0x570F1F17),
-      barrierLabel: 'إغلاق القائمة',
+      barrierLabel: l10n.shellCloseMenu,
       traversalEdgeBehavior: TraversalEdgeBehavior.closedLoop,
       builder: (context) => CallbackShortcuts(
         bindings: {
@@ -109,7 +111,7 @@ class _DakhlShellViewState extends State<DakhlShellView> {
                                   Semantics(
                                     namesRoute: true,
                                     child: Text(
-                                      'دفتر',
+                                      l10n.brandName,
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleLarge
@@ -120,17 +122,17 @@ class _DakhlShellViewState extends State<DakhlShellView> {
                               ),
                             ),
                             DakhlIconButton(
-                              label: 'إغلاق القائمة',
+                              label: l10n.shellCloseMenu,
                               icon: DakhlIconKind.menu,
                               onPressed: () => Navigator.of(context).pop(),
                             ),
                           ],
                         ),
-                        const Padding(
-                          padding: EdgeInsets.only(top: 8, bottom: 14),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8, bottom: 14),
                           child: Text(
-                            'حسابات المطعم',
-                            style: TextStyle(
+                            l10n.brandSubtitle,
+                            style: const TextStyle(
                               fontSize: 14,
                               color: DakhlTokens.muted,
                             ),
@@ -237,6 +239,7 @@ class _DakhlShellViewState extends State<DakhlShellView> {
     child: LayoutBuilder(
       builder: (context, c) {
         final gutter = DakhlTokens.gutter(c.maxWidth);
+        final l10n = l10nOf(context);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -244,21 +247,24 @@ class _DakhlShellViewState extends State<DakhlShellView> {
               constraints: BoxConstraints(maxHeight: c.maxHeight * .4),
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(gutter, 14, gutter, 14),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: gutter,
+                    vertical: 14,
+                  ),
                   child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       DakhlIconButton(
-                        label: 'القائمة الرئيسية',
+                        label: l10n.shellMainMenuTooltip,
                         icon: DakhlIconKind.menu,
                         focusNode: _menuFocus,
                         onPressed: widget.busy ? null : _openMenu,
                       ),
-                      const Text(
-                        'وصول سريع',
-                        style: TextStyle(color: DakhlTokens.muted),
+                      Text(
+                        l10n.shellQuickAccess,
+                        style: const TextStyle(color: DakhlTokens.muted),
                       ),
                       for (var i = 0; i < widget.shortcuts.length && i < 6; i++)
                         if (_destination(widget.shortcuts[i]) case final d?)
@@ -279,7 +285,7 @@ class _DakhlShellViewState extends State<DakhlShellView> {
                           ),
                       if (widget.onEditShortcuts != null)
                         DakhlIconButton(
-                          label: 'تخصيص الاختصارات',
+                          label: l10n.shellCustomizeShortcuts,
                           icon: DakhlIconKind.settings,
                           onPressed: widget.busy
                               ? null
@@ -287,14 +293,14 @@ class _DakhlShellViewState extends State<DakhlShellView> {
                         ),
                       if (widget.onUndo != null)
                         DakhlIconButton(
-                          label: 'تراجع',
+                          label: l10n.shellUndo,
                           icon: DakhlIconKind.undo,
                           onPressed: widget.busy ? null : widget.onUndo,
                         ),
                       Semantics(
                         liveRegion: true,
                         child: Text(
-                          widget.statusMessage,
+                          widget.statusMessage ?? l10n.shellSavedOnDevice,
                           style: TextStyle(
                             fontSize: 14,
                             color: widget.statusKind == DakhlStatusKind.error
@@ -305,7 +311,7 @@ class _DakhlShellViewState extends State<DakhlShellView> {
                       ),
                       if (widget.onRetry != null)
                         DakhlButton(
-                          label: 'إعادة المحاولة',
+                          label: l10n.shellRetry,
                           onPressed: widget.busy ? null : widget.onRetry,
                         ),
                     ],
@@ -336,7 +342,7 @@ class DakhlShortcutEditor extends StatelessWidget {
     this.busy = false,
     this.errorMessage,
     this.onRetry,
-    this.retryLabel = 'إعادة المحاولة',
+    this.retryLabel,
     this.canSave = true,
   });
   final List<String> choices;
@@ -346,49 +352,58 @@ class DakhlShortcutEditor extends StatelessWidget {
   final bool busy;
   final String? errorMessage;
   final VoidCallback? onRetry;
-  final String retryLabel;
+  final String? retryLabel;
   final bool canSave;
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (var i = 0; i < 6; i++)
-        DakhlSelect<String>(
-          label: 'الاختصار ${i + 1}',
-          value:
-              i < choices.length &&
-                  (choices[i].isEmpty ||
-                      destinations.any((d) => d.id == choices[i]))
-              ? choices[i]
-              : '',
-          enabled: !busy,
-          items: [
-            const DropdownMenuItem(value: '', child: Text('بدون اختصار')),
-            for (final d in destinations)
-              DropdownMenuItem(value: d.id, child: Text(d.label)),
-          ],
-          onChanged: (value) => onChanged(i, value ?? ''),
-        ),
-      if (errorMessage != null)
-        DakhlStatus(message: errorMessage!, kind: DakhlStatusKind.error),
-      Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: [
-          DakhlButton(
-            label: 'حفظ الاختصارات',
-            busy: busy,
-            onPressed: canSave ? onSave : null,
-            kind: DakhlButtonKind.primary,
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var i = 0; i < 6; i++)
+          DakhlSelect<String>(
+            label: l10n.shortcutSlotLabel(i + 1),
+            value:
+                i < choices.length &&
+                    (choices[i].isEmpty ||
+                        destinations.any((d) => d.id == choices[i]))
+                ? choices[i]
+                : '',
+            enabled: !busy,
+            items: [
+              DropdownMenuItem(value: '', child: Text(l10n.shortcutNone)),
+              for (final d in destinations)
+                DropdownMenuItem(value: d.id, child: Text(d.label)),
+            ],
+            onChanged: (value) => onChanged(i, value ?? ''),
           ),
-          if (onRetry != null)
-            DakhlButton(label: retryLabel, onPressed: busy ? null : onRetry),
-          DakhlButton(label: 'إلغاء', onPressed: busy ? null : onCancel),
-        ],
-      ),
-    ],
-  );
+        if (errorMessage != null)
+          DakhlStatus(message: errorMessage!, kind: DakhlStatusKind.error),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            DakhlButton(
+              label: l10n.shortcutsSaveButton,
+              busy: busy,
+              onPressed: canSave ? onSave : null,
+              kind: DakhlButtonKind.primary,
+            ),
+            if (onRetry != null)
+              DakhlButton(
+                label: retryLabel ?? l10n.actionRetry,
+                onPressed: busy ? null : onRetry,
+              ),
+            DakhlButton(
+              label: l10n.actionCancel,
+              onPressed: busy ? null : onCancel,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 DakhlIconKind _routeIcon(String id) => switch (id) {

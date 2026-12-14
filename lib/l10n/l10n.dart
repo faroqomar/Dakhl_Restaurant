@@ -1,0 +1,60 @@
+import 'package:flutter/widgets.dart';
+
+import 'app_localizations.dart';
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+export 'app_localizations.dart';
+export 'app_localizations_ar.dart';
+export 'app_localizations_en.dart';
+
+/// Resolves active [AppLocalizations] from [context], falling back gracefully
+/// when an isolated widget or test renders without [AppLocalizations.delegate].
+AppLocalizations l10nOf(BuildContext context) {
+  final found = AppLocalizations.of(context);
+  if (found != null) return found;
+  final locale = Localizations.maybeLocaleOf(context);
+  if (locale?.languageCode == 'ar') return AppLocalizationsAr();
+  if (locale == null && Directionality.maybeOf(context) == TextDirection.rtl) {
+    return AppLocalizationsAr();
+  }
+  return AppLocalizationsEn();
+}
+
+/// Resolves [AppLocalizations] outside a widget tree (e.g., report builders).
+AppLocalizations l10nForCode(String? languageCode) =>
+    languageCode == 'ar' ? AppLocalizationsAr() : AppLocalizationsEn();
+
+extension DakhlL10nHelpers on AppLocalizations {
+  bool get isRtl => localeName == 'ar';
+
+  String displayCategoryName(String? id, String? storedName) {
+    switch (id) {
+      case 'samoon':
+        if (storedName == null || storedName == 'الصمون') {
+          return builtinCategorySamoon;
+        }
+      case 'bread':
+        if (storedName == null || storedName == 'الخبز') {
+          return builtinCategoryBread;
+        }
+      case 'falafel':
+        if (storedName == null || storedName == 'الفلافل') {
+          return builtinCategoryFalafel;
+        }
+      case 'market':
+        if (storedName == null || storedName == 'الأسواق') {
+          return builtinCategoryMarket;
+        }
+    }
+    if (storedName != null && storedName.isNotEmpty) return storedName;
+    return builtinCategoryFallback;
+  }
+
+  String displayOrderType(String stored) => switch (stored) {
+    'صالة' => orderTypeDineIn,
+    'سفري' => orderTypeTakeaway,
+    'توصيل' => orderTypeDelivery,
+    _ => stored,
+  };
+}

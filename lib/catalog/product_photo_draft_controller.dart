@@ -5,6 +5,7 @@ import 'package:madar_domain/madar_domain.dart';
 import '../accounts/account_document.dart';
 import '../accounts/legacy_account_codec.dart';
 import '../inventory/inventory_commands.dart';
+import '../l10n/l10n.dart';
 import 'catalog_view_model.dart';
 
 /// Conformance specification for product photo references, frozen schema constraints,
@@ -54,10 +55,21 @@ final class ProductPhotoReference {
     return canonicalKeys.contains(key);
   }
 
-  /// Returns the Arabic label for [key], or 'بدون صورة' if null/empty/unknown.
-  static String labelFor(String? key) {
-    if (key == null || key.isEmpty) return 'بدون صورة';
-    return labels[key] ?? 'بدون صورة';
+  /// Returns the display label for [key], or the "no photo" label if
+  /// null/empty/unknown. Arabic when [l10n] is omitted.
+  static String labelFor(String? key, [AppLocalizations? l10n]) {
+    final t = l10n ?? AppLocalizationsAr();
+    return switch (key) {
+      'beef-kebab' => t.photoBeefKebab,
+      'chicken-kebab' => t.photoChickenKebab,
+      'grilled-chicken' => t.photoGrilledChicken,
+      'dulaimiya' => t.photoDulaimiya,
+      'red-rice' => t.photoRedRice,
+      'appetizers' => t.photoAppetizers,
+      'water' => t.photoWater,
+      'cola' => t.photoCola,
+      _ => t.productNoPhoto,
+    };
   }
 
   /// Returns the asset path for [key], or null if null/empty/unknown.

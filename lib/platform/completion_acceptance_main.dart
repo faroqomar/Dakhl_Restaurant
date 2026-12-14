@@ -107,6 +107,7 @@ Future<void> main() async {
   var ticket = 0;
   runApp(
     PortableRestaurantHost(
+      initialLocale: const Locale('ar'),
       key: host,
       store: store,
       initialSnapshot: initial,

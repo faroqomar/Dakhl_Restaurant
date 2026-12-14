@@ -146,6 +146,7 @@ void main() {
         ShellViewModel? shell;
         await tester.pumpWidget(
           PortableRestaurantHost(
+            initialLocale: const Locale('ar'),
             store: store,
             initialSnapshot: snapshot,
             compareText: (a, b) => a.compareTo(b),
@@ -224,6 +225,7 @@ void main() {
       ShellViewModel? shell;
       await tester.pumpWidget(
         PortableRestaurantHost(
+          initialLocale: const Locale('ar'),
           store: store,
           initialSnapshot: snapshot,
           compareText: (a, b) => a.compareTo(b),
@@ -278,6 +280,7 @@ void main() {
       ShellViewModel? shell;
       await tester.pumpWidget(
         PortableRestaurantHost(
+          initialLocale: const Locale('ar'),
           store: store,
           initialSnapshot: snapshot,
           compareText: (a, b) => a.compareTo(b),
@@ -388,6 +391,7 @@ void main() {
 
       await tester.pumpWidget(
         PortableRestaurantHost(
+          initialLocale: const Locale('ar'),
           store: store,
           initialSnapshot: snapshot,
           compareText: (a, b) => a.compareTo(b),
@@ -457,6 +461,7 @@ void main() {
 
       await tester.pumpWidget(
         PortableRestaurantHost(
+          initialLocale: const Locale('ar'),
           store: store,
           initialSnapshot: snapshot,
           compareText: (a, b) => a.compareTo(b),
@@ -528,6 +533,7 @@ void main() {
 
       await tester.pumpWidget(
         PortableRestaurantHost(
+          initialLocale: const Locale('ar'),
           store: store,
           initialSnapshot: snapshot,
           compareText: (a, b) => a.compareTo(b),
@@ -603,6 +609,7 @@ void main() {
 
       await tester.pumpWidget(
         PortableRestaurantHost(
+          initialLocale: const Locale('ar'),
           store: store,
           initialSnapshot: snapshot,
           compareText: (a, b) => a.compareTo(b),
@@ -697,6 +704,7 @@ void main() {
 
     await tester.pumpWidget(
       PortableRestaurantHost(
+        initialLocale: const Locale('ar'),
         store: store,
         initialSnapshot: snapshot,
         compareText: (a, b) => a.compareTo(b),

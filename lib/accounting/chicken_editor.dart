@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
 import '../ui/dakhl_ui.dart';
 import 'daily_metadata_controller.dart';
 
@@ -46,10 +47,9 @@ class _ChickenEditorState extends State<_ChickenEditor> {
   String? _error;
   Future<void> _save() async {
     if (_busy) return;
+    final l10n = l10nOf(context);
     if (!widget.controller.needsReadback && !widget.canWrite()) {
-      setState(
-        () => _error = 'الحفظ غير متاح الآن. أكمل العملية المعلقة أو حدّث الحساب ثم حاول مرة أخرى.',
-      );
+      setState(() => _error = l10n.chickenErrUnavailable);
       return;
     }
     setState(() => _busy = true);
@@ -68,8 +68,8 @@ class _ChickenEditorState extends State<_ChickenEditor> {
       }
       setState(
         () => _error = widget.controller.needsReadback
-            ? 'لم يتأكد الحفظ. أعد القراءة للتحقق قبل أي تعديل.'
-            : 'تعذّر الحفظ. راجع الأعداد أو أعد فتح النافذة بعد تحديث الحساب.',
+            ? l10n.chickenErrPending
+            : l10n.chickenErrFailed,
       );
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -91,53 +91,56 @@ class _ChickenEditorState extends State<_ChickenEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<void>(
-    canPop: false,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) _close();
-    },
-    child: DakhlDialog(
-      title: 'تتبّع الدجاج',
-      subtitle: 'أعداد يوم ${widget.date}',
-      onClose: _busy || widget.controller.needsReadback ? null : _close,
-      body: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _used,
-            enabled: !_busy && !widget.controller.needsReadback,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'الدجاج المصروف'),
-            onChanged: (_) => _dirty = true,
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    return PopScope<void>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: DakhlDialog(
+        title: l10n.chickenDialogTitle,
+        subtitle: l10n.chickenDialogSubtitle(widget.date),
+        onClose: _busy || widget.controller.needsReadback ? null : _close,
+        body: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _used,
+              enabled: !_busy && !widget.controller.needsReadback,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l10n.chickenUsedLabel),
+              onChanged: (_) => _dirty = true,
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _left,
+              enabled: !_busy && !widget.controller.needsReadback,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l10n.chickenLeftLabel),
+              onChanged: (_) => _dirty = true,
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.chickenNote),
+            if (_error != null) Text(_error!),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: _busy || widget.controller.needsReadback ? null : _close,
+            child: Text(l10n.actionCancel),
           ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _left,
-            enabled: !_busy && !widget.controller.needsReadback,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'الدجاج المتبقي'),
-            onChanged: (_) => _dirty = true,
+          FilledButton(
+            onPressed: _busy ? null : _save,
+            child: Text(
+              widget.controller.needsReadback
+                  ? l10n.chickenVerifySaveButton
+                  : l10n.registerSaveButton,
+            ),
           ),
-          const SizedBox(height: 16),
-          const Text(
-            'الأعداد للتتبّع فقط وما تدخل بمجموع المصاريف. المتبقي يتسجل حسب العدد اللي تحدده.',
-          ),
-          if (_error != null) Text(_error!),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _busy || widget.controller.needsReadback ? null : _close,
-          child: const Text('إلغاء'),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _save,
-          child: Text(
-            widget.controller.needsReadback ? 'التحقق من الحفظ' : 'حفظ التغيير',
-          ),
-        ),
-      ],
-    ),
-  );
+    );
+  }
 }

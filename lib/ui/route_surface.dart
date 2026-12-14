@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/l10n.dart';
 import 'components.dart';
 import 'dialogs.dart';
 import 'icons.dart';
@@ -19,6 +20,34 @@ class DakhlCatalogItem {
   });
   final String id, name, category, price, photoAsset, stockCaption;
 }
+
+/// Maps the fixed Arabic presentation fixture strings to display text. The
+/// fixture strings stay as stable identifiers (category filters, tests).
+String phase01FixtureDisplay(AppLocalizations l10n, String value) =>
+    switch (value) {
+      'كل الأصناف' => l10n.salesAllItems,
+      'المشاوي' => l10n.demoCatGrills,
+      'الدجاج' => l10n.demoCatChicken,
+      'الدليمية' => l10n.demoCatDulaimiya,
+      'الإضافات' => l10n.demoCatSides,
+      'المشروبات' => l10n.demoCatDrinks,
+      'كباب لحم' => l10n.photoBeefKebab,
+      'كباب دجاج' => l10n.photoChickenKebab,
+      'دجاج مشوي' => l10n.photoGrilledChicken,
+      'دليمية دجاج' => l10n.uiDemoItemChickenDulaimiya,
+      'تمن أحمر' => l10n.photoRedRice,
+      'صحن مقبلات' => l10n.uiDemoItemAppetizerPlate,
+      'ماء' => l10n.photoWater,
+      'مشروب غازي' => l10n.photoCola,
+      'بالمخزن 18 · بالطلب 2 قطعة' => l10n.demoStockBeef,
+      'بالمخزن 18 · بالطلب 0 قطعة' => l10n.demoStockChicken,
+      'بالمخزن 19 · بالطلب 0 قطعة' => l10n.demoStockGrill,
+      'بالمخزن 20 · بالطلب 0 قطعة' => l10n.demoStockRiceChicken,
+      'بالمخزن 20 · بالطلب 1 قطعة' => l10n.demoStockRice,
+      'بالمخزن 2 · بالطلب 0 قطعة' => l10n.demoStockWater,
+      'صالة' || 'سفري' || 'توصيل' => l10n.displayOrderType(value),
+      _ => value,
+    };
 
 const phase01CatalogFixture = [
   DakhlCatalogItem(
@@ -105,6 +134,9 @@ class Phase01RouteSurface extends StatelessWidget {
   final VoidCallback? onFormDiscard;
   final FocusNode? searchFocusNode;
   final VoidCallback? onCheckout;
+
+  /// Stable Arabic route captions kept for compatibility; display text comes
+  /// from [labelFor].
   static const labels = {
     'sales': 'المبيعات',
     'sale-history': 'سجل المبيعات',
@@ -119,6 +151,22 @@ class Phase01RouteSurface extends StatelessWidget {
     'categories': 'الخانات',
     'settings': 'الإعدادات',
   };
+  static String labelFor(AppLocalizations l10n, String routeId) =>
+      switch (routeId) {
+        'sale-history' => l10n.navSaleHistory,
+        'inventory' => l10n.navInventory,
+        'expenses' => l10n.navExpenses,
+        'statement' => l10n.navStatement,
+        'suppliers' => l10n.navSuppliers,
+        'invoices' => l10n.navInvoices,
+        'materials' => l10n.navMaterials,
+        'payments' => l10n.navPayments,
+        'cash' => l10n.navCash,
+        'categories' => l10n.navCategories,
+        'settings' => l10n.navSettings,
+        _ => l10n.navSales,
+      };
+
   @override
   Widget build(BuildContext context) {
     if (routeId == 'sales') {
@@ -145,15 +193,12 @@ class Phase01RouteSurface extends StatelessWidget {
             Semantics(
               header: true,
               child: Text(
-                labels[routeId] ?? labels['sales']!,
+                labelFor(l10nOf(context), routeId),
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
             const SizedBox(height: 20),
-            const DakhlEmptyState(
-              title: 'لا توجد بيانات للعرض',
-              message: 'ستظهر البيانات هنا عند توفرها.',
-            ),
+            const DakhlEmptyState(),
           ],
         ),
       ),
@@ -166,85 +211,94 @@ class DakhlProductCard extends StatelessWidget {
   final DakhlCatalogItem item;
   final VoidCallback? onAdd;
   @override
-  Widget build(BuildContext context) => DakhlPanel(
-    padding: const EdgeInsets.all(8),
-    radius: 12,
-    borderColor: const Color(0xFFE9E8DF),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Stack(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: AspectRatio(
-                aspectRatio: 1.65,
-                child: Image.asset(
-                  item.photoAsset,
-                  fit: BoxFit.cover,
-                  excludeFromSemantics: true,
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    final name = phase01FixtureDisplay(l10n, item.name);
+    return DakhlPanel(
+      padding: const EdgeInsets.all(8),
+      radius: 12,
+      borderColor: const Color(0xFFE9E8DF),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Stack(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: AspectRatio(
+                  aspectRatio: 1.65,
+                  child: Image.asset(
+                    item.photoAsset,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
                 ),
               ),
-            ),
-            PositionedDirectional(
-              end: 2,
-              top: 2,
-              child: Tooltip(
-                message: 'إضافة ${item.name}',
-                excludeFromSemantics: true,
-                child: Semantics(
-                  label: 'إضافة ${item.name}',
-                  button: true,
-                  enabled: onAdd != null,
-                  onTap: onAdd,
-                  child: ExcludeSemantics(
-                    child: SizedBox.square(
-                      dimension: 44,
-                      child: DakhlButton(
-                        label: '',
-                        icon: DakhlIconKind.plus,
-                        kind: DakhlButtonKind.primary,
-                        onPressed: onAdd,
+              PositionedDirectional(
+                end: 2,
+                top: 2,
+                child: Tooltip(
+                  message: l10n.salesAddItem(name),
+                  excludeFromSemantics: true,
+                  child: Semantics(
+                    label: l10n.salesAddItem(name),
+                    button: true,
+                    enabled: onAdd != null,
+                    onTap: onAdd,
+                    child: ExcludeSemantics(
+                      child: SizedBox.square(
+                        dimension: 44,
+                        child: DakhlButton(
+                          label: '',
+                          icon: DakhlIconKind.plus,
+                          kind: DakhlButtonKind.primary,
+                          onPressed: onAdd,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Text(
-          item.category,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11),
-        ),
-        Text(
-          item.name,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-        ),
-        Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 6,
-          children: [
-            Text(
-              item.price,
-              textDirection: TextDirection.ltr,
-              style: DakhlTokens.numberStyle.copyWith(
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-                color: DakhlTokens.green,
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            phase01FixtureDisplay(l10n, item.category),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(fontSize: 11),
+          ),
+          Text(
+            name,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+          ),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 6,
+            children: [
+              Text(
+                item.price,
+                textDirection: TextDirection.ltr,
+                style: DakhlTokens.numberStyle.copyWith(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: DakhlTokens.green,
+                ),
               ),
-            ),
-            const Text('د.ع', style: TextStyle(color: DakhlTokens.green)),
-          ],
-        ),
-        Text(
-          item.stockCaption,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10),
-        ),
-      ],
-    ),
-  );
+              Text(
+                l10n.currencyCode,
+                style: const TextStyle(color: DakhlTokens.green),
+              ),
+            ],
+          ),
+          Text(
+            phase01FixtureDisplay(l10n, item.stockCaption),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(fontSize: 10),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A bounded session presentation example. Quantity edits emit strings only;
@@ -298,6 +352,7 @@ class _DakhlSalesExampleState extends State<DakhlSalesExample> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
+      final l10n = l10nOf(context);
       final gutter = DakhlTokens.gutter(c.maxWidth);
       final stack =
           c.maxWidth <= 760 ||
@@ -312,12 +367,10 @@ class _DakhlSalesExampleState extends State<DakhlSalesExample> {
               _searchFocus.requestFocus,
           const SingleActivator(LogicalKeyboardKey.enter, control: true):
               widget.onCheckout ??
-              () =>
-                  showDakhlToast(context, 'مثال توضيحي فقط · لم يتم تسجيل بيع'),
+              () => showDakhlToast(context, l10n.demoSalesToastNotRecorded),
           const SingleActivator(LogicalKeyboardKey.enter, meta: true):
               widget.onCheckout ??
-              () =>
-                  showDakhlToast(context, 'مثال توضيحي فقط · لم يتم تسجيل بيع'),
+              () => showDakhlToast(context, l10n.demoSalesToastNotRecorded),
         },
         child: ColoredBox(
           color: const Color(0xFFF7F6F0),
@@ -334,14 +387,14 @@ class _DakhlSalesExampleState extends State<DakhlSalesExample> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'المبيعات / فاتورة جديدة',
-                          style: TextStyle(color: DakhlTokens.muted),
+                        Text(
+                          l10n.salesBreadcrumb,
+                          style: const TextStyle(color: DakhlTokens.muted),
                         ),
                         Semantics(
                           header: true,
                           child: Text(
-                            'بيع جديد',
+                            l10n.salesTitle,
                             style: Theme.of(context).textTheme.headlineMedium,
                           ),
                         ),
@@ -351,22 +404,18 @@ class _DakhlSalesExampleState extends State<DakhlSalesExample> {
                       spacing: 12,
                       runSpacing: 8,
                       children: [
-                        const DakhlBadge('جاهز لاستقبال الطلبات'),
+                        DakhlBadge(l10n.demoSalesStatusBadge),
                         DakhlButton(
-                          label: 'الطلبات المعلقة · 1',
-                          onPressed: () => showDakhlToast(
-                            context,
-                            'طلب توضيحي محفوظ في الجلسة',
-                          ),
+                          label: l10n.demoSalesHeldButton,
+                          onPressed: () =>
+                              showDakhlToast(context, l10n.demoSalesHeldToast),
                         ),
                       ],
                     ),
                   ],
                 ),
                 const SizedBox(height: 24),
-                const DakhlStatus(
-                  message: 'تمت استعادة فاتورتك غير المكتملة. راجع التاريخ والأسعار قبل تأكيد البيع.',
-                ),
+                DakhlStatus(message: l10n.demoSalesRecoveredDraft),
                 const SizedBox(height: 16),
                 if (stack) ...[
                   catalog,
@@ -394,153 +443,176 @@ class _DakhlSalesExampleState extends State<DakhlSalesExample> {
       );
     },
   );
-  Widget _catalog() => Column(
-    key: const ValueKey('sales-catalog'),
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final category in [
-            'كل الأصناف',
-            'المشاوي',
-            'الدجاج',
-            'الدليمية',
-            'الإضافات',
-            'المشروبات',
-          ])
-            Semantics(
-              selected: _category == category,
-              child: DakhlButton(
-                label: category,
-                backgroundColor: const Color(0xFF078657),
-                kind: _category == category
-                    ? DakhlButtonKind.primary
-                    : DakhlButtonKind.secondary,
-                onPressed: () => setState(() => _category = category),
-              ),
-            ),
-        ],
-      ),
-      const SizedBox(height: 14),
-      DakhlField(
-        label: 'ابحث باسم الصنف أو رمزه...',
-        focusNode: _searchFocus,
-        onChanged: (value) => setState(() => _query = value),
-      ),
-      LayoutBuilder(
-        builder: (context, c) {
-          final large = MediaQuery.textScalerOf(context).scale(16) >= 25.6;
-          final columns = large ? 1 : (c.maxWidth / 160).floor().clamp(1, 6);
-          final width = (c.maxWidth - (columns - 1) * 10) / columns;
-          final items = phase01CatalogFixture
-              .where(
-                (item) =>
-                    (_category == 'كل الأصناف' || item.category == _category) &&
-                    item.name.contains(_query),
-              )
-              .toList();
-          if (items.isEmpty) return const DakhlEmptyState();
-          return Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              for (final item in items)
-                SizedBox(
-                  width: width,
-                  child: DakhlProductCard(
-                    item: item,
-                    onAdd: () {
-                      _change('selectedItem', item.id);
-                      showDakhlToast(
-                        context,
-                        'تم اختيار ${item.name} · مثال توضيحي',
-                      );
-                    },
-                  ),
-                ),
-            ],
-          );
-        },
-      ),
-      const SizedBox(height: 8),
-      const Text(
-        'الصور مرجعية توضيحية',
-        style: TextStyle(color: DakhlTokens.muted, fontSize: 14),
-      ),
-    ],
-  );
-  Widget _bill() => DakhlPanel(
-    key: const ValueKey('sales-bill'),
-    padding: const EdgeInsets.all(14),
-    radius: 14,
-    child: Column(
+  Widget _catalog() {
+    final l10n = l10nOf(context);
+    return Column(
+      key: const ValueKey('sales-catalog'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
-          alignment: WrapAlignment.spaceBetween,
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            Text(
-              'تفاصيل الطلب',
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontSize: 17),
-            ),
-            const DakhlBadge('صنفان'),
+            for (final category in [
+              'كل الأصناف',
+              'المشاوي',
+              'الدجاج',
+              'الدليمية',
+              'الإضافات',
+              'المشروبات',
+            ])
+              Semantics(
+                selected: _category == category,
+                child: DakhlButton(
+                  label: phase01FixtureDisplay(l10n, category),
+                  backgroundColor: const Color(0xFF078657),
+                  kind: _category == category
+                      ? DakhlButtonKind.primary
+                      : DakhlButtonKind.secondary,
+                  onPressed: () => setState(() => _category = category),
+                ),
+              ),
           ],
-        ),
-        const Divider(),
-        _billLine('كباب لحم', '24,000', '2', 'beefQty'),
-        const Divider(),
-        _billLine('تمن أحمر', '2,000', '1', 'riceQty'),
-        const SizedBox(height: 16),
-        const _AmountLine(label: 'المجموع', amount: '26,000'),
-        const SizedBox(height: 16),
-        DakhlSelect<String>(
-          label: 'نوع الطلب',
-          compact: true,
-          value: _ticket['orderType'] ?? 'صالة',
-          items: [
-            for (final value in ['صالة', 'سفري'])
-              DropdownMenuItem(value: value, child: Text(value)),
-          ],
-          onChanged: (value) => _change('orderType', value ?? 'صالة'),
-        ),
-        DakhlField(
-          label: 'تاريخ البيع',
-          compact: true,
-          kind: DakhlFieldKind.date,
-          value: _ticket['date'] ?? '2026/10/27',
-          onChanged: (v) => _change('date', v),
-        ),
-        DakhlField(
-          label: 'خصم · د.ع',
-          compact: true,
-          kind: DakhlFieldKind.money,
-          value: _ticket['discount'] ?? '1,000',
-          onChanged: (v) => _change('discount', v),
-        ),
-        const Divider(),
-        const _AmountLine(label: 'الإجمالي', amount: '25,000', prominent: true),
-        const Text(
-          'دينار عراقي',
-          style: TextStyle(color: DakhlTokens.muted, fontSize: 14),
         ),
         const SizedBox(height: 14),
-        DakhlButton(
-          label: 'تأكيد البيع النقدي',
-          backgroundColor: const Color(0xFF078657),
-          icon: DakhlIconKind.check,
-          kind: DakhlButtonKind.primary,
-          onPressed:
-              widget.onCheckout ??
-              () =>
-                  showDakhlToast(context, 'مثال توضيحي فقط · لم يتم تسجيل بيع'),
+        DakhlField(
+          label: l10n.salesSearchLabel,
+          focusNode: _searchFocus,
+          onChanged: (value) => setState(() => _query = value),
         ),
-        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, c) {
+            final large = MediaQuery.textScalerOf(context).scale(16) >= 25.6;
+            final columns = large ? 1 : (c.maxWidth / 160).floor().clamp(1, 6);
+            final width = (c.maxWidth - (columns - 1) * 10) / columns;
+            final items = phase01CatalogFixture
+                .where(
+                  (item) =>
+                      (_category == 'كل الأصناف' ||
+                          item.category == _category) &&
+                      _matches(l10n, item),
+                )
+                .toList();
+            if (items.isEmpty) return const DakhlEmptyState();
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final item in items)
+                  SizedBox(
+                    width: width,
+                    child: DakhlProductCard(
+                      item: item,
+                      onAdd: () {
+                        _change('selectedItem', item.id);
+                        showDakhlToast(
+                          context,
+                          l10n.demoSalesSelectedToast(
+                            phase01FixtureDisplay(l10n, item.name),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.demoSalesPhotoAttribution,
+          style: const TextStyle(color: DakhlTokens.muted, fontSize: 14),
+        ),
       ],
-    ),
-  );
+    );
+  }
+
+  bool _matches(AppLocalizations l10n, DakhlCatalogItem item) {
+    if (item.name.contains(_query)) return true;
+    final query = _query.trim().toLowerCase();
+    return phase01FixtureDisplay(l10n, item.name).toLowerCase().contains(query);
+  }
+
+  Widget _bill() {
+    final l10n = l10nOf(context);
+    return DakhlPanel(
+      key: const ValueKey('sales-bill'),
+      padding: const EdgeInsets.all(14),
+      radius: 14,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Text(
+                l10n.salesOrderDetailsTitle,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontSize: 17),
+              ),
+              DakhlBadge(l10n.demoSalesBadgeTwoItems),
+            ],
+          ),
+          const Divider(),
+          _billLine(l10n.photoBeefKebab, '24,000', '2', 'beefQty'),
+          const Divider(),
+          _billLine(l10n.photoRedRice, '2,000', '1', 'riceQty'),
+          const SizedBox(height: 16),
+          _AmountLine(label: l10n.demoSalesSubtotalLabel, amount: '26,000'),
+          const SizedBox(height: 16),
+          DakhlSelect<String>(
+            label: l10n.salesOrderType,
+            compact: true,
+            value: _ticket['orderType'] ?? 'صالة',
+            items: [
+              for (final value in ['صالة', 'سفري'])
+                DropdownMenuItem(
+                  value: value,
+                  child: Text(l10n.displayOrderType(value)),
+                ),
+            ],
+            onChanged: (value) => _change('orderType', value ?? 'صالة'),
+          ),
+          DakhlField(
+            label: l10n.salesSaleDate,
+            compact: true,
+            kind: DakhlFieldKind.date,
+            value: _ticket['date'] ?? '2026/10/27',
+            onChanged: (v) => _change('date', v),
+          ),
+          DakhlField(
+            label: l10n.salesDiscountIqd,
+            compact: true,
+            kind: DakhlFieldKind.money,
+            value: _ticket['discount'] ?? '1,000',
+            onChanged: (v) => _change('discount', v),
+          ),
+          const Divider(),
+          _AmountLine(
+            label: l10n.demoSalesTotalLabel,
+            amount: '25,000',
+            prominent: true,
+          ),
+          Text(
+            l10n.demoSalesCurrencyLabel,
+            style: const TextStyle(color: DakhlTokens.muted, fontSize: 14),
+          ),
+          const SizedBox(height: 14),
+          DakhlButton(
+            label: l10n.salesConfirmCashSale,
+            backgroundColor: const Color(0xFF078657),
+            icon: DakhlIconKind.check,
+            kind: DakhlButtonKind.primary,
+            onPressed:
+                widget.onCheckout ??
+                () => showDakhlToast(context, l10n.demoSalesToastNotRecorded),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ),
+    );
+  }
+
   Widget _billLine(String label, String amount, String initial, String id) =>
       Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -561,7 +633,7 @@ class _DakhlSalesExampleState extends State<DakhlSalesExample> {
                 SizedBox(
                   width: 170,
                   child: DakhlQuantityControl(
-                    label: 'كمية $label',
+                    label: l10nOf(context).salesItemQuantityLabel(label),
                     showLabel: false,
                     value: _ticket[id] ?? initial,
                     onChanged: (value) => _change(id, value),
@@ -633,10 +705,11 @@ class _InvoiceExample extends StatelessWidget {
       return discard;
     }
 
+    final l10n = l10nOf(context);
     await showDakhlDialog<void>(
       context: context,
-      title: 'قائمة جديدة',
-      subtitle: 'حساب مورد توضيحي',
+      title: l10n.partiesInvoiceNewTitle,
+      subtitle: l10n.demoInvoiceSubtitle,
       wide: true,
       canDismiss: dismiss,
       body: DakhlInvoiceForm(
@@ -650,15 +723,15 @@ class _InvoiceExample extends StatelessWidget {
       actions: [
         Builder(
           builder: (dialogContext) => DakhlButton(
-            label: 'حفظ القائمة والتسديد',
+            label: l10n.partiesInvoiceSaveWithPay,
             kind: DakhlButtonKind.primary,
             onPressed: () =>
-                showDakhlToast(context, 'مثال توضيحي فقط · لم يتم حفظ قائمة'),
+                showDakhlToast(context, l10n.demoInvoiceToastNotSaved),
           ),
         ),
         Builder(
           builder: (dialogContext) => DakhlButton(
-            label: 'إلغاء',
+            label: l10n.actionCancel,
             onPressed: () async {
               if (await dismiss() && dialogContext.mounted) {
                 Navigator.of(dialogContext).pop();
@@ -684,12 +757,12 @@ class _InvoiceExample extends StatelessWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  'فواتير المشتريات',
+                  l10nOf(context).navInvoices,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
               ),
               DakhlButton(
-                label: 'قائمة جديدة',
+                label: l10nOf(context).partiesNewInvoice,
                 icon: DakhlIconKind.plus,
                 kind: DakhlButtonKind.primary,
                 onPressed: () => _open(context),
@@ -697,7 +770,7 @@ class _InvoiceExample extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          const DakhlEmptyState(message: 'ستظهر البيانات هنا عند توفرها.'),
+          const DakhlEmptyState(),
         ],
       ),
     ),
@@ -734,6 +807,7 @@ class DakhlInvoiceForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
+      final l10n = l10nOf(context);
       final stack = DakhlTokens.stacked(context, c.maxWidth);
       Widget row(List<Widget> fields) => stack
           ? Column(
@@ -754,11 +828,15 @@ class DakhlInvoiceForm extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           row([
-            _field('supplier', 'المورد', fallback: 'مورد توضيحي'),
-            _field('number', 'رقم القائمة'),
+            _field(
+              'supplier',
+              l10n.partiesSupplierLabel,
+              fallback: l10n.demoInvoiceDefaultSupplier,
+            ),
+            _field('number', l10n.partiesInvoiceNumberLabel),
             _field(
               'date',
-              'تاريخ القائمة',
+              l10n.partiesInvoiceDateLabel,
               kind: DakhlFieldKind.date,
               fallback: '2026/10/27',
             ),
@@ -768,47 +846,62 @@ class DakhlInvoiceForm extends StatelessWidget {
           Semantics(
             header: true,
             child: Text(
-              'مواد القائمة',
+              l10n.partiesInvoiceLinesTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
           const SizedBox(height: 12),
-          _field('material', 'المادة', hint: 'اختار أو اكتب اسم المادة'),
+          _field(
+            'material',
+            l10n.reportInvoiceColMaterial,
+            hint: l10n.demoInvoiceMaterialHint,
+          ),
           row([
-            _field('price', 'سعر القطعة', kind: DakhlFieldKind.money),
+            _field(
+              'price',
+              l10n.demoInvoicePiecePrice,
+              kind: DakhlFieldKind.money,
+            ),
             _field(
               'quantity',
-              'الكمية',
+              l10n.galleryQuantityLabel,
               kind: DakhlFieldKind.quantity,
               fallback: '0',
             ),
           ]),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: const Text('كارتون / وحدة القياس'),
+            title: Text(l10n.partiesCartonSectionTitle),
             children: [
               row([
                 _field(
                   'cartons',
-                  'عدد الكارتونات',
+                  l10n.demoInvoiceCartonCount,
                   kind: DakhlFieldKind.quantity,
                   fallback: '0',
                 ),
                 _field(
                   'cartonPrice',
-                  'سعر الكارتون',
+                  l10n.demoInvoiceCartonPrice,
                   kind: DakhlFieldKind.money,
                   fallback: '0',
                 ),
-                _field('unit', 'وحدة القياس', fallback: 'قطعة'),
+                _field(
+                  'unit',
+                  l10n.partiesMaterialUnitLabel,
+                  fallback: l10n.commonPiece,
+                ),
               ]),
             ],
           ),
           const SizedBox(height: 16),
-          _field('note', 'ملاحظة', hint: 'ملاحظة اختيارية للقائمة'),
+          _field('note', l10n.commonNote, hint: l10n.demoInvoiceNoteHint),
           const Divider(),
-          const _AmountLine(label: 'مجموع القائمة · د.ع', amount: '0'),
-          const _AmountLine(label: 'الرصيد السابق · د.ع', amount: '137,500'),
+          _AmountLine(label: l10n.demoInvoiceTotalLabel, amount: '0'),
+          _AmountLine(
+            label: l10n.demoInvoicePreviousBalance,
+            amount: '137,500',
+          ),
         ],
       );
     },

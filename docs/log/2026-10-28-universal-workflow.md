@@ -24,4 +24,4 @@ Reference-application files, images and MCP/model/permission configuration were 
 
 The owner chooses a phase to start. Apply the new design/planning/isolation/testing/review/approval rules, update PHASES.md with actual evidence, and stop at phase end without automatically starting the next phase.
 
-Later-state clarification, 2026-10-28: the owner subsequently selected Penpot ([decision 0015](../decisions/0015-penpot-design-workspace.md)) and phase00 advanced to its current BLOCKED state. The adoption counts above remain historical evidence; [PHASES.md](../../PHASES.md) owns current status.
+Later-state clarification, 2026-10-28: the owner subsequently selected Penpot (decision 0015 (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md))) and phase00 advanced to its current BLOCKED state. The adoption counts above remain historical evidence; [PHASES.md](../../PHASES.md) owns current status.

@@ -533,6 +533,7 @@ Widget _visibleApp(
   ValueChanged<ShellViewModel>? onShellReady,
 }) => DakhlRestaurantApp(
   accounts: accounts,
+  initialLocale: const Locale('ar'),
   onShellReady: onShellReady,
   preferencesStore: MemoryPreferencesStore(
     snapshot: PreferenceSnapshot(

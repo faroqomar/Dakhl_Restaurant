@@ -14,7 +14,7 @@ The existing Penpot project/file/page are renamed in place, retaining their IDs 
 - File: **Dakhl_Restaurant · Phase designs & wireframes**.
 - Page: **Dakhl_Restaurant · Designs & Wireframes / Designs**.
 
-This updates the names in [0015](0015-penpot-design-workspace.md), not the destination or approval gate. Hindsight's existing bank display name is **Dakhl_Restaurant**; its bank ID remains `project-daftar` so the existing knowledge stays accessible.
+This updates the names in 0015 (removed; `git show 314769c` — [0023](/docs/decisions/0023-retire-penpot.md)), not the destination or approval gate. Hindsight's existing bank display name is **Dakhl_Restaurant**; its bank ID remains `project-daftar` so the existing knowledge stays accessible.
 
 ## Deliberately retained legacy names
 

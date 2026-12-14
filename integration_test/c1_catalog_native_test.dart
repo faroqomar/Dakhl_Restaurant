@@ -92,7 +92,11 @@ void main() {
     await waitForNativeAppReadiness(
       frames: LiveNativeAppReadinessFrames(binding),
       mount: () => mountNativeAppRoot(
-        DakhlRestaurantApp(accounts: accounts, preferencesStore: preferences),
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          accounts: accounts,
+          preferencesStore: preferences,
+        ),
       ),
       ready: () => find.byType(InventorySurface).evaluate().length == 1,
     );

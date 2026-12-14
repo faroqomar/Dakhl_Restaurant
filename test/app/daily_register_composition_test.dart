@@ -30,6 +30,7 @@ void main() {
       ShellViewModel? shell;
       await tester.pumpWidget(
         DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
           preferencesStore: MemoryPreferencesStore(),
           operations: session,
           onShellReady: (value) => shell = value,
@@ -101,6 +102,7 @@ void main() {
     ShellViewModel? shell;
     await tester.pumpWidget(
       DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
         preferencesStore: MemoryPreferencesStore(),
         operations: session,
         onShellReady: (value) => shell = value,

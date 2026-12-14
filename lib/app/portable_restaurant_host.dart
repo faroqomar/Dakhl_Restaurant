@@ -5,7 +5,9 @@ import 'package:madar_application/madar_application.dart';
 
 import '../accounts/portable_account_transfer_controller.dart';
 import '../accounts/portable_accounts_surface.dart';
+import '../l10n/l10n.dart';
 import '../sales/ticket_workspace.dart';
+import '../shell/locale_view_model.dart';
 import '../shell/shell_view_model.dart';
 import '../ui/components.dart';
 import '../ui/theme.dart';
@@ -44,7 +46,11 @@ class PortableRestaurantHost extends StatefulWidget {
     this.acceptedOpeningEquityAccountId,
     this.compareMaterialNames,
     this.onShellReady,
+    this.initialLocale,
   });
+
+  /// Language before the saved choice is read and when none is saved.
+  final Locale? initialLocale;
 
   /// Caller-initialized borrowed store; source caller owns store lifecycle.
   final LocalDocumentWorkspaceStore store;
@@ -90,6 +96,9 @@ class PortableRestaurantHostState extends State<PortableRestaurantHost> {
   String? _reopenError;
   bool _disposed = false;
 
+  /// Host-owned so the display language survives app rekeying on reopen.
+  late final LocaleViewModel _locale;
+
   RestaurantOperationsSession? get session => _session;
   PortableAccountTransferController? get transferController =>
       _transferController;
@@ -101,6 +110,11 @@ class PortableRestaurantHostState extends State<PortableRestaurantHost> {
   @override
   void initState() {
     super.initState();
+    _locale = LocaleViewModel(
+      store: widget.preferencesStore,
+      initialLocale: widget.initialLocale,
+    )..addListener(_onLocaleChanged);
+    unawaited(_locale.initialize());
     _committedSnapshot = widget.initialSnapshot;
     _appKey = ValueKey(
       'portable-app-gen-$_generation-${_committedSnapshot.fence}',
@@ -112,6 +126,9 @@ class PortableRestaurantHostState extends State<PortableRestaurantHost> {
   void dispose() {
     _disposed = true;
     _disposeOldControllers();
+    _locale
+      ..removeListener(_onLocaleChanged)
+      ..dispose();
     super.dispose();
   }
 
@@ -242,6 +259,16 @@ class PortableRestaurantHostState extends State<PortableRestaurantHost> {
     }
   }
 
+  void _onLocaleChanged() {
+    // Only the host's own pre-app surfaces read the language directly.
+    if (!_disposed && mounted && (_reopenError != null || _session == null)) {
+      setState(() {});
+    }
+  }
+
+  TextDirection get _direction =>
+      _locale.isRtl ? TextDirection.rtl : TextDirection.ltr;
+
   void _onTransferChanged() {
     if (_disposed || !mounted) return;
     setState(() {});
@@ -273,9 +300,9 @@ class PortableRestaurantHostState extends State<PortableRestaurantHost> {
     }
 
     if (_session == null || _transferController == null) {
-      return const Directionality(
-        textDirection: TextDirection.rtl,
-        child: Material(
+      return Directionality(
+        textDirection: _direction,
+        child: const Material(
           color: DakhlTokens.background,
           child: Center(child: CircularProgressIndicator()),
         ),
@@ -293,12 +320,14 @@ class PortableRestaurantHostState extends State<PortableRestaurantHost> {
         onImportApplied: _handleImportApplied,
       ),
       onShellReady: widget.onShellReady,
+      localeViewModel: _locale,
     );
   }
 
   Widget _buildRecoverableFailure(BuildContext context) {
+    final l10n = l10nForCode(_locale.languageCode);
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: _direction,
       child: Material(
         color: DakhlTokens.background,
         child: Center(
@@ -316,7 +345,7 @@ class PortableRestaurantHostState extends State<PortableRestaurantHost> {
                     Semantics(
                       header: true,
                       child: Text(
-                        'تعذر استئناف جلسة العمليات',
+                        l10n.portableReopenFailureTitle,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
@@ -324,16 +353,14 @@ class PortableRestaurantHostState extends State<PortableRestaurantHost> {
                     const SizedBox(height: 12),
                     DakhlStatus(
                       key: const Key('portable-reopen-failure-status'),
-                      message:
-                          'تعذر فتح جلسة العمليات بعد الاستيراد ($_reopenError). '
-                          'الحساب المحفوظ محمي بالكامل في وحدة التخزين ويمكن إعادة محاولة الفتح.',
+                      message: l10n.portableReopenFailureBody(_reopenError!),
                       kind: DakhlStatusKind.error,
                       onRetry: _openSession,
                     ),
                     const SizedBox(height: 16),
                     DakhlButton(
                       key: const Key('portable-reopen-retry-button'),
-                      label: 'إعادة فتح الجلسة',
+                      label: l10n.portableReopenButton,
                       kind: DakhlButtonKind.primary,
                       busy: _isOpening,
                       onPressed: _isOpening ? null : _openSession,

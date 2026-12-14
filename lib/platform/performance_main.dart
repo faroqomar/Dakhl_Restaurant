@@ -28,6 +28,7 @@ Future<void> main(List<String> arguments) async {
     final ready = Completer<ShellViewModel>();
     runApp(
       DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
         preferencesStore: fixture.preferences,
         onShellReady: ready.complete,
       ),

@@ -40,6 +40,7 @@ Future<void> main() async {
     stdout.writeln(jsonEncode({'event': 'ui_qa_storage', 'root': root.path}));
     runApp(
       DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
         preferencesStore: preferences,
         accounts: accounts,
         // No file picker/export capability: real account files cannot be

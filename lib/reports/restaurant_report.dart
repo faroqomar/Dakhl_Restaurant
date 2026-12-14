@@ -1,6 +1,7 @@
 import 'package:madar_domain/madar_domain.dart';
 
 import '../accounts/account_document.dart';
+import '../l10n/l10n.dart';
 import '../accounting/daily_cash_queries.dart';
 import '../parties/supplier_ledger.dart';
 import 'sales_report.dart';
@@ -26,10 +27,16 @@ final class RestaurantReport {
     required this.filename,
     required Map<String, String> identity,
     required Iterable<ReportSection> sections,
+    this.languageCode = 'ar',
   }) : identity = Map.unmodifiable(identity),
        sections = List.unmodifiable(sections);
   final RestaurantReportKind kind;
   final String title, reference, period, filename;
+
+  /// Language the immutable content was composed in; PDF rendering uses it to
+  /// choose direction and fonts. Defaults to Arabic for existing composers.
+  final String languageCode;
+  bool get isRtl => languageCode == 'ar';
   final Map<String, String> identity;
   final List<ReportSection> sections;
 }
@@ -49,13 +56,20 @@ final class ReportSection {
 /// Restaurant-only document composition. Shared arithmetic and paid-spending
 /// queries remain in Madar. The comparator must use the reviewed locale profile;
 /// there is deliberately no lexical or ambient-locale substitute.
+/// [l10n] selects the display language of labels only; stored record values
+/// (names, notes, numbers) are copied unchanged. Defaults to Arabic.
 final class RestaurantReportComposer {
-  RestaurantReportComposer(this.document, {required this.compareText})
-    : _state = document.toJson(),
-      _cash = DailyCashQueries(document),
-      _ledger = SupplierLedgerQueries(document, compareText: compareText);
+  RestaurantReportComposer(
+    this.document, {
+    required this.compareText,
+    AppLocalizations? l10n,
+  }) : _l = l10n ?? AppLocalizationsAr(),
+       _state = document.toJson(),
+       _cash = DailyCashQueries(document),
+       _ledger = SupplierLedgerQueries(document, compareText: compareText);
   final AccountDocument document;
   final int Function(String, String) compareText;
+  final AppLocalizations _l;
   final Map<String, Object?> _state;
   final DailyCashQueries _cash;
   final SupplierLedgerQueries _ledger;
@@ -76,21 +90,28 @@ final class RestaurantReportComposer {
   String _text(Object? value) => value?.toString() ?? '—';
   BigInt _n(Object? value) => BigInt.from(value! as int);
   BigInt _sum(Iterable<BigInt> values) => ExactMath.binary64IntegerSum(values);
-  String _category(Object? id) =>
-      document.categories
-          .where((c) => c['id'] == id)
-          .map((c) => c['name']! as String)
-          .firstOrNull ??
-      'خانة';
+  String _category(Object? id) => _l.displayCategoryName(
+    id as String?,
+    document.categories
+        .where((c) => c['id'] == id)
+        .map((c) => c['name']! as String)
+        .firstOrNull,
+  );
+  String _orderType(Object? stored) =>
+      stored is String ? _l.displayOrderType(stored) : _text(stored);
+  String _status(Object? status) =>
+      status == 'void' ? _l.reportSaleStatusVoid : _l.reportSaleStatusCompleted;
+  String _movement(Object? type) =>
+      type == 'deposit' ? _l.dailyCashTypeDeposit : _l.dailyCashTypeWithdrawal;
   Map<String, Object?> _funding(Map<String, Object?> row) =>
       row['funding'] as Map<String, Object?>? ??
       {'source': 'daily', 'dailyAmount': row['amount'], 'cashAmount': 0};
   String _fundingText(Map<String, Object?> row) {
     final f = _funding(row);
     return switch (f['source']) {
-      'daily' => 'الرصيد اليومي',
-      'cash' => 'القاصة',
-      _ => 'مشترك · يومي ${f['dailyAmount']} · قاصة ${f['cashAmount']}',
+      'daily' => _l.reportFundingDaily,
+      'cash' => _l.reportFundingCash,
+      _ => _l.reportFundingShared('${f['dailyAmount']}', '${f['cashAmount']}'),
     };
   }
 
@@ -145,10 +166,11 @@ final class RestaurantReportComposer {
     filename: 'Dakhl-${kind.name}-${_safe(reference)}.pdf',
     identity: document.preferences.restaurant,
     sections: sections,
+    languageCode: _l.localeName,
   );
   ReportSection _facts(Iterable<(String, Object?)> rows) => ReportSection('', [
-    'البيان',
-    'القيمة',
+    _l.reportFactHeaderItem,
+    _l.reportFactHeaderValue,
   ], rows.map((r) => [r.$1, _text(r.$2)]));
   BigInt _line(
     Map<String, Object?> row, {
@@ -221,7 +243,12 @@ final class RestaurantReportComposer {
           .toList();
       return ReportSection(
         title,
-        ['الخانة', 'المبلغ · د.ع', 'مصدر الدفع', 'الملاحظات'],
+        [
+          _l.reportDailyColCategory,
+          _l.reportDailyColAmount,
+          _l.reportDailyColSource,
+          _l.reportDailyColNotes,
+        ],
         [
           for (final e in selected)
             [
@@ -231,7 +258,7 @@ final class RestaurantReportComposer {
               _text(e['note']),
             ],
           [
-            'المجموع',
+            _l.reportDailyColTotal,
             _text(_sum(selected.map((e) => _n(_funding(e)[field])))),
             '',
             '',
@@ -250,34 +277,37 @@ final class RestaurantReportComposer {
     );
     return _report(
       RestaurantReportKind.daily,
-      'فاتورة المصاريف اليومية',
+      _l.reportDailyTitle,
       date,
       date,
       [
         _facts([
-          ('مجموع المصاريف', day.total),
-          ('الرصيد الكلي', day.recordedBalance ?? 'غير مسجّل'),
-          ('الرصيد المتبقي من اليومي', day.remaining ?? 'غير مسجّل'),
-          ('من اليومي', day.dailySpent),
-          ('المودع من اليومي بالقاصة', day.transferred),
-          ('الدجاج المصروف', raw['chickenUsed'] ?? 0),
-          ('الدجاج المتبقي', raw['chickenLeft'] ?? 0),
+          (_l.reportDailyTotalExpenses, day.total),
+          (
+            _l.reportDailyRecordedBalance,
+            day.recordedBalance ?? _l.commonNotRecorded,
+          ),
+          (_l.reportDailyRemainingCash, day.remaining ?? _l.commonNotRecorded),
+          (_l.reportDailyFromDaily, day.dailySpent),
+          (_l.reportDailyTransferredToCashbox, day.transferred),
+          (_l.reportDailyChickenUsed, raw['chickenUsed'] ?? 0),
+          (_l.reportDailyChickenLeft, raw['chickenLeft'] ?? 0),
         ]),
-        expenses('daily', 'مصاريف الرصيد اليومي'),
-        expenses('cash', 'مصاريف القاصة'),
+        expenses('daily', _l.reportDailyExpensesSection),
+        expenses('cash', _l.reportDailyCashExpensesSection),
         ReportSection(
-          'حركات القاصة لهذا اليوم',
-          ['الحركة', 'المبلغ · د.ع', 'التفاصيل'],
+          _l.reportDailyCashMovementsSection,
+          [
+            _l.reportDailyColMovement,
+            _l.reportDailyColAmount,
+            _l.reportDailyColDetails,
+          ],
           [
             for (final m in movements)
-              [
-                m['type'] == 'deposit' ? 'إيداع' : 'سحب',
-                _text(m['amount']),
-                _text(m['note']),
-              ],
+              [_movement(m['type']), _text(m['amount']), _text(m['note'])],
           ],
         ),
-        _facts([('القاصة بنهاية اليوم', closing)]),
+        _facts([(_l.reportDailyClosingCashbox, closing)]),
       ],
     );
   }
@@ -291,25 +321,25 @@ final class RestaurantReportComposer {
     );
     return _report(
       RestaurantReportKind.invoice,
-      'قائمة ${invoice['number']}',
+      _l.reportInvoiceTitle(_text(invoice['number'])),
       _text(invoice['number']),
       _text(invoice['date']),
       [
         _facts([
-          ('المورد', supplier['name']),
-          ('الهاتف', supplier['phone']),
-          ('قيمة القائمة', _ledger.invoiceTotal(invoice)),
-          ('المسدّد من القائمة', _ledger.invoicePaid(id)),
-          ('المتبقي من القائمة', _ledger.invoiceDue(id)),
+          (_l.reportInvoiceSupplier, supplier['name']),
+          (_l.reportInvoicePhone, supplier['phone']),
+          (_l.reportInvoiceTotal, _ledger.invoiceTotal(invoice)),
+          (_l.reportInvoicePaid, _ledger.invoicePaid(id)),
+          (_l.reportInvoiceDue, _ledger.invoiceDue(id)),
         ]),
         ReportSection(
-          'مواد القائمة',
+          _l.reportInvoiceLinesSection,
           [
-            'المادة',
-            'الوحدة',
-            'الكمية · كارتون / قطعة',
-            'السعر · كارتون / قطعة',
-            'الإجمالي · د.ع',
+            _l.reportInvoiceColMaterial,
+            _l.reportInvoiceColUnit,
+            _l.reportInvoiceColQtyCartonPiece,
+            _l.reportInvoiceColPriceCartonPiece,
+            _l.reportInvoiceColTotal,
           ],
           [
             for (final line
@@ -328,13 +358,13 @@ final class RestaurantReportComposer {
           ],
         ),
         ReportSection(
-          'تسديدات هذه القائمة',
+          _l.reportInvoicePaymentsSection,
           [
-            'التاريخ',
-            'المدفوع · د.ع',
-            'للقائمة',
-            'للديون',
-            'المصدر / الملاحظات',
+            _l.reportInvoiceColDate,
+            _l.reportInvoiceColPaidAmount,
+            _l.reportInvoiceColForInvoice,
+            _l.reportInvoiceColForDebt,
+            _l.reportInvoiceColSourceNotes,
           ],
           [
             for (final p in payments)
@@ -348,9 +378,9 @@ final class RestaurantReportComposer {
           ],
         ),
         _facts([
-          ('ملاحظات القائمة', invoice['note']),
+          (_l.reportInvoiceNotes, invoice['note']),
           (
-            'الحساب قبل هذه القائمة',
+            _l.reportInvoiceBalanceBefore,
             _ledger.balanceBefore(
               supplier['id']! as String,
               date: invoice['date']! as String,
@@ -359,11 +389,11 @@ final class RestaurantReportComposer {
             ),
           ),
           (
-            'الديون الباقية وقت التصدير',
+            _l.reportInvoiceDebtAtExport,
             _ledger.debtAvailable(supplier['id']! as String),
           ),
           (
-            'إجمالي الحساب عليك وقت التصدير',
+            _l.reportInvoiceTotalBalanceAtExport,
             _ledger.supplierBalance(supplier['id']! as String),
           ),
         ]),
@@ -378,19 +408,26 @@ final class RestaurantReportComposer {
         .toList();
     return _report(
       RestaurantReportKind.sale,
-      'فاتورة بيع ${sale['number']}',
+      _l.reportSaleTitle(_text(sale['number'])),
       _text(sale['number']),
       _text(sale['date']),
       [
         _facts([
-          ('نوع الطلب', sale['orderType']),
-          ('الحالة', sale['status'] == 'void' ? 'ملغاة' : 'مكتملة'),
-          if (sale['status'] == 'void') ('سبب الإلغاء', sale['voidReason']),
-          ('ملاحظة', sale['note']),
+          (_l.reportSaleOrderType, _orderType(sale['orderType'])),
+          (_l.reportSaleStatus, _status(sale['status'])),
+          if (sale['status'] == 'void')
+            (_l.reportSaleVoidReason, sale['voidReason']),
+          (_l.reportSaleNote, sale['note']),
         ]),
         ReportSection(
-          'أصناف البيع',
-          ['الصنف', 'الوحدة', 'الكمية', 'سعر البيع · د.ع', 'المجموع · د.ع'],
+          _l.reportSaleItemsSection,
+          [
+            _l.reportSaleColItem,
+            _l.reportSaleColUnit,
+            _l.reportSaleColQty,
+            _l.reportSaleColPrice,
+            _l.reportSaleColTotal,
+          ],
           [
             for (final line
                 in (sale['lines']! as List).cast<Map<String, Object?>>())
@@ -404,15 +441,19 @@ final class RestaurantReportComposer {
           ],
         ),
         _facts([
-          ('المجموع قبل الخصم', _saleSubtotal(sale)),
-          ('الخصم', sale['discount']),
-          ('إجمالي البيع', total),
-          ('النقد المستلم', sale['paid']),
-          ('الباقي للزبون', _sum([_n(sale['paid']), -total])),
+          (_l.reportSaleSubtotal, _saleSubtotal(sale)),
+          (_l.reportSaleDiscount, sale['discount']),
+          (_l.reportSaleTotal, total),
+          (_l.reportSaleCashReceived, sale['paid']),
+          (_l.reportSaleChange, _sum([_n(sale['paid']), -total])),
         ]),
         ReportSection(
-          'المرتجعات المسجلة',
-          ['التاريخ', 'السبب', 'المبلغ المرتجع · د.ع'],
+          _l.reportSaleReturnsSection,
+          [
+            _l.reportSaleColReturnDate,
+            _l.reportSaleColReturnReason,
+            _l.reportSaleColReturnAmount,
+          ],
           [
             for (final r in refunds)
               [_text(r['date']), _text(r['reason']), _text(r['amount'])],
@@ -420,7 +461,7 @@ final class RestaurantReportComposer {
         ),
         _facts([
           (
-            'المتبقي بعد المرتجعات',
+            _l.reportSaleRemainingAfterReturns,
             _sum([total, -_sum(refunds.map((r) => _n(r['amount'])))]),
           ),
         ]),
@@ -443,41 +484,54 @@ final class RestaurantReportComposer {
     );
     return _report(
       RestaurantReportKind.sales,
-      'ملخص المبيعات',
+      _l.reportSalesSummaryTitle,
       '${filter.from}-${filter.to}',
       '${filter.from} — ${filter.to}',
       [
         _facts([
-          ('الحالة', filter.status),
-          ('نوع الطلب', filter.orderType),
-          ('البحث', filter.query),
-          ('المبيعات بعد الخصم', result.completedTotal),
-          ('مرتجعات الفترة', result.refunded),
-          ('صافي التحصيل، ليس صافي الربح', result.netMovement),
+          (
+            _l.reportSaleStatus,
+            filter.status.isEmpty ? _l.commonAll : _status(filter.status),
+          ),
+          (
+            _l.reportSaleOrderType,
+            filter.orderType.isEmpty
+                ? _l.commonAll
+                : _orderType(filter.orderType),
+          ),
+          (_l.reportSalesSearch, filter.query),
+          (_l.reportSalesAfterDiscount, result.completedTotal),
+          (_l.reportSalesPeriodReturns, result.refunded),
+          (_l.reportSalesNetCollectionNote, result.netMovement),
         ]),
         ReportSection(
-          'المبيعات',
+          _l.reportSalesTableTitle,
           [
-            'الفاتورة',
-            'التاريخ / الوقت',
-            'نوع الطلب',
-            'الحالة',
-            'الإجمالي · د.ع',
+            _l.reportSalesColInvoice,
+            _l.reportSalesColDateTime,
+            _l.reportSalesColOrderType,
+            _l.reportSalesColStatus,
+            _l.reportSalesColTotal,
           ],
           [
             for (final s in rows)
               [
                 _text(s['number']),
                 '${s['date']} · ${s['createdAt']}',
-                _text(s['orderType']),
-                s['status'] == 'void' ? 'ملغاة' : 'مكتملة',
+                _orderType(s['orderType']),
+                _status(s['status']),
                 _text(_saleTotal(s)),
               ],
           ],
         ),
         ReportSection(
-          'مرتجعات الفترة',
-          ['الفاتورة', 'التاريخ', 'السبب', 'المبلغ · د.ع'],
+          _l.reportSalesReturnsTableTitle,
+          [
+            _l.reportSalesColInvoice,
+            _l.commonDate,
+            _l.commonReason,
+            _l.commonAmountIqd,
+          ],
           [
             for (final r in result.returns)
               [
@@ -506,20 +560,36 @@ final class RestaurantReportComposer {
     );
     return _report(
       RestaurantReportKind.statement,
-      'كشف المصروفات',
+      _l.reportStatementTitle,
       '$from-$to',
       '$from — $to',
       [
         _facts([
-          ('الخانة', categoryId.isEmpty ? 'الكل' : _category(categoryId)),
-          ('المصدر', source.name),
-          ('حصة اليومي', result.dailyShare),
-          ('حصة القاصة', result.cashShare),
-          ('المجموع', result.total),
+          (
+            _l.reportStatementColCategory,
+            categoryId.isEmpty ? _l.commonAll : _category(categoryId),
+          ),
+          (
+            _l.reportStatementSource,
+            switch (source) {
+              SpendingSource.all => _l.commonAll,
+              SpendingSource.daily => _l.statementFundingDaily,
+              SpendingSource.cash => _l.statementFundingCash,
+            },
+          ),
+          (_l.statementDailyShare, result.dailyShare),
+          (_l.statementCashShare, result.cashShare),
+          (_l.reportDailyColTotal, result.total),
         ]),
         ReportSection(
-          'المصروفات المدفوعة',
-          ['التاريخ', 'الخانة', 'المبلغ · د.ع', 'المصدر الأصلي', 'التفاصيل'],
+          _l.reportStatementRowsTitle,
+          [
+            _l.reportStatementColDate,
+            _l.reportStatementColCategory,
+            _l.reportStatementColAmount,
+            _l.reportStatementColOrigin,
+            _l.reportStatementColDetails,
+          ],
           [
             for (final e in result.rows)
               [
@@ -559,31 +629,42 @@ final class RestaurantReportComposer {
       if (_within(m, from, to) && (kind.isEmpty || m['kind'] == kind)) {
         rows.add([
           date,
-          m['type'] == 'deposit' ? 'إيداع' : 'سحب',
+          _movement(m['type']),
           _text(m['amount']),
           '$balance',
-          m['kind'] == 'transfer' ? 'تحويل من اليومي' : _text(m['note']),
+          m['kind'] == 'transfer'
+              ? _l.reportCashTransferFromDaily
+              : _text(m['note']),
         ]);
       }
     }
     return _report(
       RestaurantReportKind.cash,
-      'كشف القاصة',
+      _l.reportCashTitle,
       '$from-$to',
       '$from — $to',
       [
         _facts([
-          ('افتتاح الفترة', opening),
-          ('إغلاق الفترة', closing),
-          ('نوع الحركة', kind),
-          ('ملاحظة', 'الرصيد يشمل كل المصادر حتى لو كانت الحركات مصفاة.'),
+          (_l.reportCashOpening, opening),
+          (_l.reportCashClosing, closing),
+          (
+            _l.reportCashKindFilter,
+            switch (kind) {
+              'cash' => _l.reportCashKindManual,
+              'transfer' => _l.reportCashTransferFromDaily,
+              'expense' => _l.reportCashKindExpense,
+              'supplier-payment' => _l.reportCashKindSupplierPayment,
+              _ => _l.commonAll,
+            },
+          ),
+          (_l.commonNote, _l.reportCashNote),
         ]),
-        ReportSection('حركات القاصة', [
-          'التاريخ',
-          'الحركة',
-          'المبلغ · د.ع',
-          'الرصيد بعدها',
-          'التفاصيل',
+        ReportSection(_l.reportCashTableTitle, [
+          _l.commonDate,
+          _l.reportDailyColMovement,
+          _l.commonAmountIqd,
+          _l.reportCashColBalanceAfter,
+          _l.reportDailyColDetails,
         ], rows),
       ],
     );
@@ -599,24 +680,32 @@ final class RestaurantReportComposer {
         .firstWhere((e) => e.type == 'payment' && e.id == id);
     return _report(
       RestaurantReportKind.payment,
-      'وصل تسديد',
+      _l.reportPaymentTitle,
       id,
       _text(p['date']),
       [
         _facts([
-          ('المورد', supplier['name']),
+          (_l.reportInvoiceSupplier, supplier['name']),
           (
-            'المرجع',
+            _l.reportPaymentReference,
             hasInvoice
-                ? 'قائمة ${_find('invoices', invoiceId)['number']}'
-                : 'تسديد ديون',
+                ? _l.reportPaymentInvoiceRef(
+                    _text(_find('invoices', invoiceId)['number']),
+                  )
+                : _l.reportPaymentDebtRef,
           ),
-          ('المبلغ المسدد', p['amount']),
-          ('للقائمة', p['invoiceAmount'] ?? (hasInvoice ? p['amount'] : 0)),
-          ('للديون', p['debtAmount'] ?? (hasInvoice ? 0 : p['amount'])),
-          ('الرصيد بعد هذه الدفعة', ledger.balance),
-          ('مصدر الدفع', _fundingText(p)),
-          ('ملاحظة', p['note']),
+          (_l.reportPaymentAmountPaid, p['amount']),
+          (
+            _l.reportInvoiceColForInvoice,
+            p['invoiceAmount'] ?? (hasInvoice ? p['amount'] : 0),
+          ),
+          (
+            _l.reportInvoiceColForDebt,
+            p['debtAmount'] ?? (hasInvoice ? 0 : p['amount']),
+          ),
+          (_l.reportPaymentBalanceAfter, ledger.balance),
+          (_l.reportPaymentFundingSource, _fundingText(p)),
+          (_l.commonNote, p['note']),
         ]),
       ],
     );

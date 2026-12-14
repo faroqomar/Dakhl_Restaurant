@@ -33,6 +33,7 @@ void main() {
     ShellViewModel? shell;
     await tester.pumpWidget(
       DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
         operations: session,
         preferencesStore: MemoryPreferencesStore(),
         onShellReady: (value) => shell = value,

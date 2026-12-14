@@ -160,6 +160,7 @@ final class _QaHostState extends State<_QaHost> {
           if (!_cleaned)
             Positioned.fill(
               child: DakhlRestaurantApp(
+                initialLocale: const Locale('ar'),
                 key: ValueKey('${_showTarget ? 'target' : 'origin'}-$_epoch'),
                 preferencesStore: fixture.preferences,
                 accounts: _showTarget ? fixture.target : fixture.origin,

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
+
 import '../catalog/catalog_formatters.dart';
 import '../ui/components.dart';
 import '../ui/dialogs.dart';
@@ -14,8 +16,9 @@ Future<bool?> showSaleReturnDialog(
   final key = GlobalKey<_SaleReturnFormState>();
   return showDakhlDialog<bool>(
     context: context,
-    title: 'مرتجع فاتورة ${model.selected?['number'] ?? ''}',
-    subtitle: 'رد نقدي من اليومي مع حفظ الفاتورة الأصلية.',
+    title: l10nOf(context)
+        .saleReturnDialogTitle('${model.selected?['number'] ?? ''}'),
+    subtitle: l10nOf(context).saleReturnDialogSubtitle,
     body: _SaleReturnForm(key: key, model: model),
     actions: const [],
     canDismiss: () async => await key.currentState?.canDismiss() ?? true,
@@ -83,12 +86,12 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
     if (!_dirty) return true;
     return await showDakhlDialog<bool>(
           context: context,
-          title: 'إهمال التغييرات؟',
-          body: const Text('المرتجع لم يُحفظ بعد؛ إغلاقه لا يغيّر الفاتورة.'),
+          title: l10nOf(context).saleReturnDiscardTitle,
+          body: Text(l10nOf(context).saleReturnDiscardBody),
           actions: [
             Builder(
               builder: (ctx) => DakhlButton(
-                label: 'إهمال التغييرات',
+                label: l10nOf(context).holdOrderDiscardButton,
                 kind: DakhlButtonKind.danger,
                 onPressed: () => Navigator.of(ctx).pop(true),
               ),
@@ -125,7 +128,7 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
       }
     } on Object {
       if (mounted) {
-        setState(() => _error = 'تحقق من التاريخ والسبب والكميات قبل الحفظ.');
+        setState(() => _error = l10nOf(context).saleReturnInputError);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -133,16 +136,16 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
   }
 
   String _returnError(String? code) => switch (code) {
-    'cash_confirmation_required' => 'أكد رد المبلغ الظاهر للزبون قبل الحفظ.',
-    'cross_cutover_source_has_no_post_cutover_journal' =>
-      'لا يوجد قيد أصلي مؤهل لهذه الفاتورة؛ لم يُسجّل مرتجع.',
+    'cash_confirmation_required' => l10nOf(context).saleReturnErrCashConfirm,
+    'cross_cutover_source_has_no_post_cutover_journal' => l10nOf(
+      context,
+    ).saleReturnErrNoJournal,
     'cutover_gated' ||
-    'return_unavailable' => 'تسجيل المرتجع غير متاح لهذا الحساب حالياً.',
-    'commit_unknown' =>
-      'تعذّر تأكيد الحفظ. أعد التحقق؛ لا تكرر رد النقد للزبون.',
-    'stale_authority_fence' || 'account_lineage_mismatch' =>
-      'تغيّرت الحسابات؛ أعد فتح الفاتورة من الحساب الحالي.',
-    _ => 'تعذّر حفظ المرتجع؛ بقيت مدخلاتك. تحقق من الكميات والتاريخ والسبب.',
+    'return_unavailable' => l10nOf(context).saleReturnUnavailable,
+    'commit_unknown' => l10nOf(context).saleReturnErrCommitUnknown,
+    'stale_authority_fence' ||
+    'account_lineage_mismatch' => l10nOf(context).saleReturnErrStale,
+    _ => l10nOf(context).saleReturnErrGeneric,
   };
   @override
   Widget build(BuildContext context) {
@@ -153,7 +156,7 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
     try {
       quote = _quote();
     } on Object {
-      previewError = 'تحقق من الكميات المتاحة؛ لا يمكن إرجاع أكثر من المباع.';
+      previewError = l10nOf(context).saleReturnPreviewError;
     }
     final validDate = model.validReturnDate(_date.text, _today);
     final canSubmit =
@@ -167,19 +170,20 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'اختار الكمية المرتجعة. المبلغ محسوب بسعر البيع وبعد حصة الخصم؛ الفاتورة الأصلية تبقى محفوظة.',
-        ),
+        Text(l10nOf(context).saleReturnIntro),
         for (final line in model.returnAvailability.where(
           (line) => _quantities.containsKey(line.productId),
         )) ...[
           const SizedBox(height: 16),
           Text(line.name, style: const TextStyle(fontWeight: FontWeight.bold)),
           Text(
-            'متاح للإرجاع ${CatalogFormatters.formatQuantity(line.remainingUnits)} ${line.unit}',
+            l10nOf(context).saleReturnAvailable(
+              CatalogFormatters.formatQuantity(line.remainingUnits),
+              line.unit,
+            ),
           ),
           DakhlField(
-            label: 'كمية ${line.name}',
+            label: l10nOf(context).saleReturnQtyLabel(line.name),
             controller: _quantities[line.productId],
             enabled: !blocked,
             kind: DakhlFieldKind.quantity,
@@ -202,7 +206,9 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
               ),
               Expanded(
                 child: Text(
-                  line.tracked ? 'إعادة للمخزن' : 'إعادة للمخزن · غير متتبّع',
+                  line.tracked
+                      ? l10nOf(context).saleReturnRestock
+                      : l10nOf(context).saleReturnRestockUntracked,
                 ),
               ),
             ],
@@ -210,16 +216,14 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
           const Divider(),
         ],
         DakhlField(
-          label: 'تاريخ المرتجع',
+          label: l10nOf(context).saleReturnDateLabel,
           controller: _date,
           enabled: !blocked,
           onChanged: (_) => _edited(),
-          errorText: validDate
-              ? null
-              : 'اختر تاريخاً من تاريخ البيع حتى اليوم.',
+          errorText: validDate ? null : l10nOf(context).saleReturnDateError,
         ),
         DakhlField(
-          label: 'سبب المرتجع',
+          label: l10nOf(context).saleReturnReasonLabel,
           controller: _reason,
           enabled: !blocked,
           maxLines: 2,
@@ -231,11 +235,13 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
             message:
                 previewError ??
                 (quote == null
-                    ? 'حدد كمية حتى يظهر المبلغ.'
-                    : 'المبلغ المطلوب رده: ${CatalogFormatters.formatPrice(quote.amount.toInt())} د.ع'),
+                    ? l10nOf(context).saleReturnEnterQtyPrompt
+                    : l10nOf(context).saleReturnRefundAmount(
+                        CatalogFormatters.formatPrice(quote.amount.toInt()),
+                      )),
           ),
         ),
-        const Text('الرد من نقد اليومي بتاريخ المرتجع، ولا يخصم من القاصة.'),
+        Text(l10nOf(context).saleReturnDailyCashNote),
         Row(
           children: [
             Checkbox(
@@ -248,20 +254,18 @@ class _SaleReturnFormState extends State<_SaleReturnForm> {
                       _dirty = true;
                     }),
             ),
-            const Expanded(
-              child: Text('أؤكد رد المبلغ الظاهر للزبون من نقد اليومي'),
-            ),
+            Expanded(child: Text(l10nOf(context).saleReturnConfirmCheckbox)),
           ],
         ),
         if (_error != null)
           DakhlStatus(message: _error!, kind: DakhlStatusKind.error),
         if (model.operations == null)
-          const Text('تسجيل المرتجع غير متاح لهذا الحساب حالياً.'),
+          Text(l10nOf(context).saleReturnUnavailable),
         const SizedBox(height: 16),
         DakhlButton(
           label: model.pendingReturn
-              ? 'إعادة التحقق من المرتجع'
-              : 'تسجيل المرتجع ورد المبلغ',
+              ? l10nOf(context).saleReturnReverify
+              : l10nOf(context).saleReturnSubmit,
           kind: DakhlButtonKind.primary,
           busy: _saving,
           onPressed: _saving || model.busy || !canSubmit ? null : _submit,

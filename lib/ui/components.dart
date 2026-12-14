@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import 'theme.dart';
 import 'icons.dart';
 
@@ -31,6 +32,11 @@ class DakhlButton extends StatelessWidget {
   final AlignmentGeometry alignment;
   @override
   Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    // Arabic keeps the frozen Phase 01 button text; LTR uses the theme label.
+    final labelStyle = l10n.isRtl
+        ? const TextStyle(fontFamily: 'Amiri', fontSize: 16, height: 1.5)
+        : Theme.of(context).textTheme.labelLarge?.copyWith(inherit: true);
     final primary = kind == DakhlButtonKind.primary;
     final danger = kind == DakhlButtonKind.danger;
     final foreground = primary
@@ -39,7 +45,7 @@ class DakhlButton extends StatelessWidget {
         ? DakhlTokens.red
         : DakhlTokens.ink;
     return Semantics(
-      label: busy ? 'جارٍ $label' : null,
+      label: busy ? l10n.commonWorkingPrefix(label) : null,
       liveRegion: busy,
       child: _FocusOutline(
         child: TextButton(
@@ -85,9 +91,7 @@ class DakhlButton extends StatelessWidget {
             overlayColor: WidgetStatePropertyAll(
               DakhlTokens.ink.withValues(alpha: .06),
             ),
-            textStyle: const WidgetStatePropertyAll(
-              TextStyle(fontFamily: 'Amiri', fontSize: 16, height: 1.5),
-            ),
+            textStyle: WidgetStatePropertyAll(labelStyle),
           ),
           child: Wrap(
             alignment: WrapAlignment.center,
@@ -95,11 +99,11 @@ class DakhlButton extends StatelessWidget {
             spacing: 9,
             children: [
               if (busy)
-                const SizedBox.square(
+                SizedBox.square(
                   dimension: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    semanticsLabel: 'جارٍ الحفظ',
+                    semanticsLabel: l10n.commonSavingIndicator,
                   ),
                 )
               else if (icon != null)
@@ -260,8 +264,10 @@ class _DakhlFieldState extends State<DakhlField> {
               focusNode: widget.focusNode,
               autofocus: widget.autofocus,
               maxLines: widget.maxLines,
-              textDirection: numeric ? TextDirection.ltr : TextDirection.rtl,
-              textAlign: TextAlign.right,
+              textDirection: numeric ? TextDirection.ltr : null,
+              textAlign: Directionality.of(context) == TextDirection.rtl
+                  ? TextAlign.right
+                  : TextAlign.left,
               keyboardType:
                   kind == DakhlFieldKind.money ||
                       kind == DakhlFieldKind.quantity
@@ -432,12 +438,15 @@ class DakhlStatus extends StatelessWidget {
               children: [
                 if (onRetry != null)
                   DakhlButton(
-                    label: 'إعادة المحاولة',
+                    label: l10nOf(context).actionRetry,
                     onPressed: onRetry,
                     kind: DakhlButtonKind.primary,
                   ),
                 if (onCancel != null)
-                  DakhlButton(label: 'إلغاء', onPressed: onCancel),
+                  DakhlButton(
+                    label: l10nOf(context).actionCancel,
+                    onPressed: onCancel,
+                  ),
               ],
             ),
         ],
@@ -451,6 +460,7 @@ void showDakhlToast(
   String message, {
   bool error = false,
 }) {
+  final l10n = l10nOf(context);
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Semantics(
@@ -459,7 +469,7 @@ void showDakhlToast(
       ),
       backgroundColor: error ? DakhlTokens.red : DakhlTokens.green,
       action: SnackBarAction(
-        label: 'إغلاق',
+        label: l10n.actionClose,
         onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
       ),
     ),
@@ -467,69 +477,70 @@ void showDakhlToast(
 }
 
 class DakhlEmptyState extends StatelessWidget {
-  const DakhlEmptyState({
-    super.key,
-    this.title = 'لا توجد بيانات للعرض',
-    this.message = 'ستظهر البيانات هنا عند توفرها.',
-    this.onRetry,
-  });
-  final String title, message;
+  const DakhlEmptyState({super.key, this.title, this.message, this.onRetry});
+  final String? title, message;
   final VoidCallback? onRetry;
   @override
-  Widget build(BuildContext context) => DakhlPanel(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.titleLarge,
-          textAlign: TextAlign.center,
-        ),
-        Text(message, textAlign: TextAlign.center),
-        if (onRetry != null) ...[
-          const SizedBox(height: 16),
-          DakhlButton(label: 'إعادة المحاولة', onPressed: onRetry),
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    return DakhlPanel(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            title ?? l10n.commonEmptyTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+          Text(message ?? l10n.commonEmptyMessage, textAlign: TextAlign.center),
+          if (onRetry != null) ...[
+            const SizedBox(height: 16),
+            DakhlButton(label: l10n.actionRetry, onPressed: onRetry),
+          ],
         ],
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /// Static reduced-motion loading shell; no decorative perpetual animation.
 class DakhlLoadingState extends StatelessWidget {
-  const DakhlLoadingState({super.key, this.message = 'جارٍ التحميل...'});
-  final String message;
+  const DakhlLoadingState({super.key, this.message});
+  final String? message;
   @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    label: message,
-    child: ExcludeSemantics(
-      child: DakhlPanel(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(message),
-            const SizedBox(height: 12),
-            for (final factor in [1.0, .9, .8])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: FractionallySizedBox(
-                  widthFactor: factor,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Container(
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: DakhlTokens.soft,
-                      borderRadius: BorderRadius.circular(5),
+  Widget build(BuildContext context) {
+    final effectiveMessage = message ?? l10nOf(context).commonLoading;
+    return Semantics(
+      liveRegion: true,
+      label: effectiveMessage,
+      child: ExcludeSemantics(
+        child: DakhlPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(effectiveMessage),
+              const SizedBox(height: 12),
+              for (final factor in [1.0, .9, .8])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: FractionallySizedBox(
+                    widthFactor: factor,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Container(
+                      height: 10,
+                      decoration: BoxDecoration(
+                        color: DakhlTokens.soft,
+                        borderRadius: BorderRadius.circular(5),
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class DakhlFilterBar extends StatelessWidget {
@@ -574,20 +585,23 @@ class DakhlPagination extends StatelessWidget {
   final String caption;
   final VoidCallback? onPrevious, onNext;
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'صفحات النتائج',
-    child: Wrap(
-      spacing: 12,
-      runSpacing: 8,
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        DakhlButton(label: 'السابق', onPressed: onPrevious),
-        Text(caption),
-        DakhlButton(label: 'التالي', onPressed: onNext),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    return Semantics(
+      label: l10n.commonPaginationLabel,
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          DakhlButton(label: l10n.actionPrevious, onPressed: onPrevious),
+          Text(caption),
+          DakhlButton(label: l10n.actionNext, onPressed: onNext),
+        ],
+      ),
+    );
+  }
 }
 
 /// Rows are presentation strings; caller supplies ordering/filtering/pagination.
@@ -795,7 +809,7 @@ class _DakhlQuantityControlState extends State<DakhlQuantityControl> {
         textDirection: TextDirection.ltr,
         child: Row(
           children: [
-            _step('تقليل ${widget.label}', '−', -1),
+            _step(l10nOf(context).commonDecrease(widget.label), '−', -1),
             Expanded(
               child: Semantics(
                 label: widget.label,
@@ -817,7 +831,7 @@ class _DakhlQuantityControlState extends State<DakhlQuantityControl> {
                 ),
               ),
             ),
-            _step('زيادة ${widget.label}', '+', 1),
+            _step(l10nOf(context).commonIncrease(widget.label), '+', 1),
           ],
         ),
       ),
