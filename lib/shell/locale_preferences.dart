@@ -53,8 +53,10 @@ final class LocalePreferences {
     return LocalePreferences(languageCode: value['languageCode'] as String);
   }
 
-  String encode() =>
-      jsonEncode({'schemaVersion': schemaVersion, 'languageCode': languageCode});
+  String encode() => jsonEncode({
+    'schemaVersion': schemaVersion,
+    'languageCode': languageCode,
+  });
 
   @override
   bool operator ==(Object other) =>

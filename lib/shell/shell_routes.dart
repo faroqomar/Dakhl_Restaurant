@@ -62,7 +62,11 @@ abstract final class ShellRoutes {
       group: 'Purchasing & Suppliers',
     ),
     ShellDestination(id: 'cash', label: 'Cashbox', group: 'Accounts'),
-    ShellDestination(id: 'categories', label: 'Categories', group: 'Management'),
+    ShellDestination(
+      id: 'categories',
+      label: 'Categories',
+      group: 'Management',
+    ),
     ShellDestination(
       id: 'settings',
       label: 'Settings',

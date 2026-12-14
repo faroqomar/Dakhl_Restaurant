@@ -82,7 +82,9 @@ final class LocaleViewModel extends ChangeNotifier {
       _notify();
       if (keepSessionChoice &&
           _acknowledged?.languageCode != _locale.languageCode) {
-        await _enqueueSave(LocalePreferences(languageCode: _locale.languageCode));
+        await _enqueueSave(
+          LocalePreferences(languageCode: _locale.languageCode),
+        );
       }
       return;
     }
