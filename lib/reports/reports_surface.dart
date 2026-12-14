@@ -491,11 +491,15 @@ class _DayReviewState extends State<_DayReview> {
   Widget build(BuildContext context) {
     final l = l10nOf(context);
     final day = widget.model.reviewDay(widget.date);
-    final cash = DailyCashQueries(widget.model.account).statement(
-      from: widget.date,
-      to: widget.date,
-      source: SpendingSource.cash,
-    );
+    final cash =
+        DailyCashQueries(
+          widget.model.account,
+          labels: paymentNoteLabels(l),
+        ).statement(
+          from: widget.date,
+          to: widget.date,
+          source: SpendingSource.cash,
+        );
     final refunds = ExactMath.binary64IntegerSum(
       (widget.model.account.toJson()['saleReturns']! as List)
           .cast<Map<String, Object?>>()
