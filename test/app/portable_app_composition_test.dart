@@ -38,6 +38,7 @@ void main() {
       ShellViewModel? shell;
       await tester.pumpWidget(
         DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
           preferencesStore: MemoryPreferencesStore(),
           operations: session,
           portableDataSurface: const Text('Complete-envelope files'),
@@ -131,6 +132,7 @@ void main() {
       ShellViewModel? shell;
       await tester.pumpWidget(
         DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
           preferencesStore: MemoryPreferencesStore(),
           accounts: accounts,
           onShellReady: (value) => shell = value,
@@ -216,6 +218,7 @@ void main() {
         ShellViewModel? shell;
         await tester.pumpWidget(
           DakhlRestaurantApp(
+            initialLocale: const Locale('ar'),
             preferencesStore: MemoryPreferencesStore(),
             accounts: accounts,
             operations: session,

@@ -3,6 +3,7 @@ import 'package:madar_application/madar_application.dart';
 
 import '../accounts/account_document.dart';
 import '../catalog/catalog_formatters.dart';
+import '../l10n/l10n.dart';
 import '../ui/components.dart';
 import '../reports/reports_view_model.dart';
 import '../reports/saved_report_pdf_viewer.dart';
@@ -58,6 +59,14 @@ class PartiesSurface extends StatefulWidget {
 }
 
 class _PartiesSurfaceState extends State<PartiesSurface> {
+  String _fundingSourceLabel(Object? source) => switch (source) {
+    'daily' => _l.partiesSourceDaily,
+    'cash' => _l.partiesSourceCash,
+    'shared' => _l.partiesSourceShared,
+    _ => '$source',
+  };
+  AppLocalizations get _l => l10nOf(context);
+
   late PartiesSurfaceController _model;
   final _query = TextEditingController(),
       _from = TextEditingController(),
@@ -145,10 +154,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           .toList();
       widget.onInitialPaymentHandled?.call(id);
       if (matches.length != 1 || _model.busy || _model.needsReadback) {
-        setState(
-          () => _feedback =
-              'تعذّر فتح التسديد المحفوظ؛ أعد التحقق من مصدر الحركة.',
-        );
+        setState(() => _feedback = _l.partiesPaymentOpenError);
         return;
       }
       await _paymentEditor(matches.single);
@@ -248,7 +254,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     required Future<CapabilityResult<void>> Function() save,
     required bool Function() enabled,
     bool Function()? unresolved,
-    String saveLabel = 'حفظ',
+    String? saveLabel,
     bool wide = false,
   }) async {
     bool dirty = false, saving = false;
@@ -286,8 +292,8 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                 if (error != null) DakhlStatus(message: error!),
                 DakhlButton(
                   label: unresolved?.call() == true
-                      ? 'إعادة التحقق من الحفظ'
-                      : saveLabel,
+                      ? _l.partiesReverifySave
+                      : saveLabel ?? _l.actionSave,
                   kind: DakhlButtonKind.primary,
                   busy: saving,
                   onPressed:
@@ -316,12 +322,17 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                                 ? outcome.code
                                 : 'unavailable';
                             error = switch (code) {
-                              'unmapped_financial_gap' => 'الحساب المقابل للدين لم يُعتمد بعد؛ لم تتغيّر الحسابات.',
-                              'supplier_opening_underfunds_settlement' => 'الدين بعد التعديل لا يغطي الدفعات المحفوظة؛ لم تتغيّر الحسابات.',
-                              'unmapped_supplier_opening_equity' => 'حساب الرصيد الافتتاحي لم يُعتمد بعد؛ لم تتغيّر الحسابات.',
-                              'invalid_supplier_opening_history' => 'تعذر التحقق من تعديلات الدين الافتتاحي. السجلات الحالية محفوظة.',
-                              'cross_cutover_source_has_no_post_cutover_journal' => 'هذا السجل السابق لا يملك قيداً أصلياً متحققاً منه؛ التصحيح غير متاح.',
-                              _ => CatalogFormatters.errorMessage(code),
+                              'unmapped_financial_gap' =>
+                                _l.partiesErrUnmappedGap,
+                              'supplier_opening_underfunds_settlement' =>
+                                _l.partiesErrOpeningUnderfunds,
+                              'unmapped_supplier_opening_equity' =>
+                                _l.partiesErrUnmappedOpeningEquity,
+                              'invalid_supplier_opening_history' =>
+                                _l.partiesErrInvalidOpeningHistory,
+                              'cross_cutover_source_has_no_post_cutover_journal' =>
+                                _l.partiesErrCrossCutover,
+                              _ => CatalogFormatters.errorMessage(code, _l),
                             };
                             update();
                           }
@@ -337,12 +348,12 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         if (!dirty) return true;
         final discard = await showDakhlDialog<bool>(
           context: context,
-          title: 'إهمال التغييرات؟',
-          body: const Text('تغييراتك لم تُحفظ بعد.'),
+          title: _l.saleReturnDiscardTitle,
+          body: Text(_l.partiesUnsavedChangesBody),
           actions: [
             Builder(
               builder: (ctx) => DakhlButton(
-                label: 'إهمال التغييرات',
+                label: _l.holdOrderDiscardButton,
                 kind: DakhlButtonKind.danger,
                 onPressed: () => Navigator.of(ctx).pop(true),
               ),
@@ -408,7 +419,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     final openingAllowed = openingOwner?.canWrite == true;
 
     await _editor(
-      title: id == null ? 'إضافة مورد' : 'تعديل المورد',
+      title: id == null ? _l.partiesAddSupplierButton : _l.partiesEditSupplier,
       enabled: () => !_model.busy,
       unresolved: () =>
           owner.repository.hasUnknownWrite ||
@@ -417,7 +428,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DakhlField(
-            label: 'اسم المورد',
+            label: _l.partiesSupplierNameLabel,
             initialValue: draft.name,
             enabled: !blocked,
             onChanged: (v) {
@@ -426,7 +437,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlField(
-            label: 'الهاتف',
+            label: _l.partiesPhoneLabel,
             initialValue: draft.phone,
             enabled: !blocked,
             onChanged: (v) {
@@ -435,7 +446,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlSelect<String>(
-            label: 'خانة المصروف',
+            label: _l.partiesExpenseCategoryLabel,
             value: draft.categoryId,
             enabled: !blocked,
             items: [
@@ -453,7 +464,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlField(
-            label: 'ملاحظات',
+            label: _l.partiesNotesLabel,
             initialValue: draft.note,
             maxLines: 3,
             enabled: !blocked,
@@ -471,10 +482,10 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       draft.archived = v ?? false;
                       touch();
                     },
-              title: const Text('إيقاف اختيار المورد بالقوائم الجديدة'),
+              title: Text(_l.partiesDisableSupplier),
             ),
           DakhlField(
-            label: 'الديون السابقة عند تسجيل المورد',
+            label: _l.partiesOpeningDebtLabel,
             kind: DakhlFieldKind.money,
             initialValue: openingText,
             enabled: openingAllowed && !blocked,
@@ -485,7 +496,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           ),
           if (openingAllowed) ...[
             DakhlField(
-              label: 'سبب تعديل الدين الافتتاحي',
+              label: _l.partiesOpeningReasonLabel,
               initialValue: openingReason,
               enabled: !blocked,
               onChanged: (value) {
@@ -493,16 +504,10 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                 touch();
               },
             ),
-            const Text(
-              'تعديل الدين الافتتاحي لا يغيّر النقد أو سجل المصروفات المدفوعة. يلزم سبب للتعديل.',
-            ),
-            const Text(
-              'تُصحّح أرصدة الافتتاح بتعديل موثّق، ولا يشملها التراجع السريع.',
-            ),
+            Text(_l.partiesOpeningDebtHint),
+            Text(_l.partiesOpeningAuditHint),
           ] else
-            const Text(
-              'تغيير الدين الافتتاحي يتطلب مسار الأرصدة الافتتاحية المتحقّق منها. هذا النموذج يحفظ بيانات المورد فقط.',
-            ),
+            Text(_l.partiesOpeningPathRequired),
         ],
       ),
       save: () async {
@@ -575,17 +580,19 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         ? owner.newMaterial(id: CatalogFormatters.generateId('material'))
         : owner.editMaterial(id);
     if (draft == null) return;
-    if (draft.unit.isEmpty) draft.unit = 'قطعة';
+    if (draft.unit.isEmpty) draft.unit = CatalogFormatters.canonicalUnit;
     var carton = '${draft.priceCarton}', piece = '${draft.pricePiece}';
     await _editor(
-      title: id == null ? 'إضافة مادة مشتركة' : 'تعديل مادة مشتركة',
+      title: id == null
+          ? _l.partiesMaterialAddTitle
+          : _l.partiesMaterialEditTitle,
       enabled: () => !_model.busy,
       unresolved: () => owner.repository.hasUnknownWrite,
       fields: (set, touch, blocked) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DakhlField(
-            label: 'اسم المادة',
+            label: _l.partiesMaterialNameLabel,
             initialValue: draft.name,
             enabled: !blocked,
             onChanged: (v) {
@@ -594,16 +601,16 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlField(
-            label: 'وحدة القياس',
-            initialValue: draft.unit,
+            label: _l.partiesMaterialUnitLabel,
+            initialValue: CatalogFormatters.displayUnit(draft.unit, _l),
             enabled: !blocked,
             onChanged: (v) {
-              draft.unit = v;
+              draft.unit = CatalogFormatters.storedUnit(v, _l);
               touch();
             },
           ),
           DakhlField(
-            label: 'سعر الكارتون · د.ع',
+            label: _l.partiesCartonPriceLabel,
             initialValue: carton,
             enabled: !blocked,
             kind: DakhlFieldKind.money,
@@ -613,7 +620,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlField(
-            label: 'سعر القطعة · د.ع',
+            label: _l.partiesPiecePriceLabel,
             initialValue: piece,
             enabled: !blocked,
             kind: DakhlFieldKind.money,
@@ -631,11 +638,9 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       draft.archived = v ?? false;
                       touch();
                     },
-              title: const Text('إيقاف اختيار المادة بالفواتير الجديدة'),
+              title: Text(_l.partiesDisableMaterial),
             ),
-          const Text(
-            'تعديل السعر الافتراضي لا يغيّر أي فاتورة محفوظة؛ كل فاتورة تحتفظ بأسعارها وقت تسجيلها.',
-          ),
+          Text(_l.partiesMaterialDefaultPriceHint),
         ],
       ),
       save: () async {
@@ -725,7 +730,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     );
     String linePreview(InvoiceLineForm line) {
       try {
-        return '${_model.lineTotal(line)} د.ع';
+        return _l.partiesAmountIqd('${_model.lineTotal(line)}');
       } on Object {
         return '—';
       }
@@ -740,9 +745,13 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     }
 
     await _editor(
-      title: original == null ? 'قائمة جديدة' : 'تفاصيل وتعديل القائمة',
+      title: original == null
+          ? _l.partiesNewInvoice
+          : _l.partiesInvoiceDetailsEditButton,
       wide: true,
-      saveLabel: original == null ? 'حفظ القائمة والتسديد' : 'حفظ القائمة',
+      saveLabel: original == null
+          ? _l.partiesInvoiceSaveWithPay
+          : _l.partiesInvoiceSave,
       enabled: () =>
           !_model.busy &&
           (original == null ? _model.postingEnabled : _model.canEditInvoice),
@@ -751,7 +760,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DakhlSelect<String>(
-            label: 'المورد',
+            label: _l.partiesSupplierLabel,
             value: supplier,
             enabled: !blocked && original == null,
             items: [
@@ -774,7 +783,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               SizedBox(
                 width: 220,
                 child: DakhlField(
-                  label: 'رقم القائمة',
+                  label: _l.partiesInvoiceNumberLabel,
                   initialValue: number,
                   enabled: !blocked,
                   onChanged: (v) {
@@ -786,7 +795,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               SizedBox(
                 width: 220,
                 child: DakhlField(
-                  label: 'تاريخ القائمة',
+                  label: _l.partiesInvoiceDateLabel,
                   initialValue: date,
                   enabled: !blocked,
                   onChanged: (v) {
@@ -797,7 +806,10 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               ),
             ],
           ),
-          Text('مواد القائمة', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            _l.partiesInvoiceLinesTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           for (final entry in lines.indexed) ...[
             DakhlPanel(
               key: ValueKey(entry.$2.id),
@@ -805,7 +817,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   DakhlSelect<String>(
-                    label: 'مادة محفوظة',
+                    label: _l.partiesSavedMaterialLabel,
                     value:
                         _model.materials.any((m) => m.id == entry.$2.materialId)
                         ? entry.$2.materialId
@@ -830,7 +842,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                   ),
                   DakhlField(
                     key: ValueKey('name-${entry.$2.id}'),
-                    label: 'اسم المادة',
+                    label: _l.partiesMaterialNameLabel,
                     value: entry.$2.name,
                     enabled: !blocked,
                     onChanged: (v) {
@@ -849,11 +861,11 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                     },
                   ),
                   DakhlField(
-                    label: 'وحدة القياس',
-                    value: entry.$2.unit,
+                    label: _l.partiesMaterialUnitLabel,
+                    value: CatalogFormatters.displayUnit(entry.$2.unit, _l),
                     enabled: !blocked,
                     onChanged: (v) {
-                      entry.$2.unit = v;
+                      entry.$2.unit = CatalogFormatters.storedUnit(v, _l);
                       touch();
                     },
                   ),
@@ -864,7 +876,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       SizedBox(
                         width: 180,
                         child: DakhlField(
-                          label: 'الكمية قطعة',
+                          label: _l.partiesQtyPiecesLabel,
                           initialValue: entry.$2.pieces,
                           enabled: !blocked,
                           kind: DakhlFieldKind.quantity,
@@ -878,7 +890,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         width: 180,
                         child: DakhlField(
                           key: ValueKey('price-${entry.$2.id}'),
-                          label: 'سعر القطعة · د.ع',
+                          label: _l.partiesPiecePriceLabel,
                           value: entry.$2.piecePrice,
                           enabled: !blocked,
                           kind: DakhlFieldKind.money,
@@ -893,11 +905,11 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                   Material(
                     color: Colors.transparent,
                     child: ExpansionTile(
-                      title: const Text('كارتون / وحدة القياس'),
+                      title: Text(_l.partiesCartonSectionTitle),
                       initiallyExpanded: entry.$2.cartons != '0',
                       children: [
                         DakhlField(
-                          label: 'الكمية كارتون',
+                          label: _l.partiesQtyCartonsLabel,
                           initialValue: entry.$2.cartons,
                           enabled: !blocked,
                           kind: DakhlFieldKind.quantity,
@@ -907,7 +919,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                           },
                         ),
                         DakhlField(
-                          label: 'سعر الكارتون · د.ع',
+                          label: _l.partiesCartonPriceLabel,
                           value: entry.$2.cartonPrice,
                           enabled: !blocked,
                           kind: DakhlFieldKind.money,
@@ -919,9 +931,9 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       ],
                     ),
                   ),
-                  Text('المبلغ الكلي: ${linePreview(entry.$2)}'),
+                  Text(_l.partiesLineTotal(linePreview(entry.$2))),
                   DakhlButton(
-                    label: 'إزالة المادة',
+                    label: _l.partiesRemoveLineButton,
                     onPressed: blocked
                         ? null
                         : () {
@@ -935,7 +947,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             const SizedBox(height: 10),
           ],
           DakhlButton(
-            label: 'إضافة مادة',
+            label: _l.partiesAddMaterialButton,
             onPressed: blocked || lines.length >= 200
                 ? null
                 : () {
@@ -943,16 +955,14 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                     touch();
                   },
           ),
-          const Text(
-            'الكمية تقبل كسوراً حتى 3 خانات؛ مبلغ المادة يقرّب لأقرب دينار.',
-          ),
+          Text(_l.partiesFractionHint),
           Text(
-            'مجموع القائمة: ${preview()} د.ع',
+            _l.partiesInvoiceTotal(preview()),
             style: Theme.of(context).textTheme.titleLarge,
           ),
           if (original == null) ...[
             DakhlField(
-              label: 'التسديد الآن · صفر إذا آجل',
+              label: _l.partiesPayNowLabel,
               initialValue: paid,
               enabled: !blocked,
               kind: DakhlFieldKind.money,
@@ -962,13 +972,22 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               },
             ),
             DakhlSelect<String>(
-              label: 'مصدر التسديد',
+              label: _l.partiesPaymentSourceLabel,
               value: source,
               enabled: !blocked,
-              items: const [
-                DropdownMenuItem(value: 'daily', child: Text('اليومي')),
-                DropdownMenuItem(value: 'cash', child: Text('القاصة')),
-                DropdownMenuItem(value: 'shared', child: Text('مشترك')),
+              items: [
+                DropdownMenuItem(
+                  value: 'daily',
+                  child: Text(_l.partiesSourceDaily),
+                ),
+                DropdownMenuItem(
+                  value: 'cash',
+                  child: Text(_l.partiesSourceCash),
+                ),
+                DropdownMenuItem(
+                  value: 'shared',
+                  child: Text(_l.partiesSourceShared),
+                ),
               ],
               onChanged: (v) {
                 if (v != null) {
@@ -979,7 +998,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             ),
             if (source == 'shared') ...[
               DakhlField(
-                label: 'من اليومي',
+                label: _l.partiesFromDailyLabel,
                 initialValue: daily,
                 enabled: !blocked,
                 onChanged: (v) {
@@ -988,7 +1007,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                 },
               ),
               DakhlField(
-                label: 'من القاصة',
+                label: _l.partiesFromCashLabel,
                 initialValue: cash,
                 enabled: !blocked,
                 onChanged: (v) {
@@ -998,9 +1017,9 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               ),
             ],
           ] else
-            const Text('التسديدات المسجّلة تتعدّل من كشف الحساب أو التسديدات.'),
+            Text(_l.partiesEditPaymentsElsewhereNote),
           DakhlField(
-            label: 'ملاحظات',
+            label: _l.partiesNotesLabel,
             initialValue: note,
             enabled: !blocked,
             maxLines: 3,
@@ -1011,7 +1030,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           ),
           if (original != null)
             DakhlField(
-              label: 'سبب التصحيح',
+              label: _l.commonCorrectionReason,
               initialValue: reason,
               enabled: !blocked,
               onChanged: (v) {
@@ -1021,9 +1040,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             ),
           if (original == null && !_model.postingEnabled ||
               original != null && !_model.canEditInvoice)
-            const Text(
-              'الحفظ المالي غير متاح حالياً؛ البيانات المحفوظة تبقى دون تغيير.',
-            ),
+            Text(_l.partiesPostingUnavailableNote),
         ],
       ),
       save: () => _model.saveInvoice(capture()),
@@ -1087,27 +1104,36 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           final row = (candidate.toJson()['payments']! as List)
               .cast<Map<String, Object?>>()
               .last;
-          allocation =
-              '\nمن القائمة: ${row['invoiceAmount']} د.ع · من الديون: ${row['debtAmount']} د.ع';
+          allocation = _l.partiesPaymentAllocationExisting(
+            '${row['invoiceAmount']}',
+            '${row['debtAmount']}',
+          );
         } on Object {
-          allocation = '\nأدخل مبلغاً ومصدر دفع صالحين ضمن المتاح.';
+          allocation = _l.partiesPaymentAllocationInvalid;
         }
-        return 'المتبقي من القائمة: $due د.ع · الديون المتاحة: $debt د.ع\nأقصى مبلغ متاح للتسديد: ${due + debt} د.ع$allocation';
+        return _l.partiesPaymentAvailability(
+          '$due',
+          '$debt',
+          '${due + debt}',
+          allocation,
+        );
       } on Object {
-        return 'أدخل تاريخاً صحيحاً لعرض المبلغ المتاح.';
+        return _l.partiesPaymentEnterDatePrompt;
       }
     }
 
     await _editor(
-      title: original == null ? 'تسجيل تسديد' : 'تعديل التسديد',
-      saveLabel: 'حفظ التسديد',
+      title: original == null
+          ? _l.partiesRecordPaymentButton
+          : _l.partiesEditPaymentButton,
+      saveLabel: _l.partiesPaymentSaveButton,
       enabled: () => !_model.busy && _model.postingEnabled,
       unresolved: () => _model.needsReadback,
       fields: (set, touch, blocked) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DakhlSelect<String>(
-            label: 'المورد',
+            label: _l.partiesSupplierLabel,
             value: supplier,
             enabled: !blocked,
             items: [
@@ -1126,11 +1152,11 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlSelect<String>(
-            label: 'القائمة / الديون',
+            label: _l.partiesInvoiceOrDebtLabel,
             value: invoice,
             enabled: !blocked,
             items: [
-              const DropdownMenuItem(value: '', child: Text('الديون')),
+              DropdownMenuItem(value: '', child: Text(_l.partiesDebtOption)),
               for (final i
                   in _model
                       .rows('invoices')
@@ -1152,7 +1178,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           ),
           DakhlStatus(message: availability()),
           DakhlField(
-            label: 'مبلغ التسديد',
+            label: _l.partiesPaymentAmountLabel,
             initialValue: amount,
             enabled: !blocked,
             kind: DakhlFieldKind.money,
@@ -1162,7 +1188,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlField(
-            label: 'تاريخ التسديد',
+            label: _l.partiesPaymentDateLabel,
             initialValue: date,
             enabled: !blocked,
             onChanged: (v) {
@@ -1171,7 +1197,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlSelect<String>(
-            label: 'خانة المصروف عند التسديد',
+            label: _l.partiesPaymentCategoryLabel,
             value: category,
             enabled: !blocked,
             items: [
@@ -1189,13 +1215,22 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlSelect<String>(
-            label: 'مصدر التسديد',
+            label: _l.partiesPaymentSourceLabel,
             value: source,
             enabled: !blocked,
-            items: const [
-              DropdownMenuItem(value: 'daily', child: Text('اليومي')),
-              DropdownMenuItem(value: 'cash', child: Text('القاصة')),
-              DropdownMenuItem(value: 'shared', child: Text('مشترك')),
+            items: [
+              DropdownMenuItem(
+                value: 'daily',
+                child: Text(_l.partiesSourceDaily),
+              ),
+              DropdownMenuItem(
+                value: 'cash',
+                child: Text(_l.partiesSourceCash),
+              ),
+              DropdownMenuItem(
+                value: 'shared',
+                child: Text(_l.partiesSourceShared),
+              ),
             ],
             onChanged: (v) {
               if (v != null) {
@@ -1206,7 +1241,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           ),
           if (source == 'shared') ...[
             DakhlField(
-              label: 'من اليومي',
+              label: _l.partiesFromDailyLabel,
               initialValue: daily,
               enabled: !blocked,
               onChanged: (v) {
@@ -1215,7 +1250,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               },
             ),
             DakhlField(
-              label: 'من القاصة',
+              label: _l.partiesFromCashLabel,
               initialValue: cash,
               enabled: !blocked,
               onChanged: (v) {
@@ -1225,7 +1260,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             ),
           ],
           DakhlField(
-            label: 'ملاحظات',
+            label: _l.partiesNotesLabel,
             initialValue: note,
             enabled: !blocked,
             maxLines: 3,
@@ -1236,7 +1271,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           ),
           if (original != null)
             DakhlField(
-              label: 'سبب التصحيح',
+              label: _l.commonCorrectionReason,
               initialValue: reason,
               enabled: !blocked,
               onChanged: (v) {
@@ -1244,10 +1279,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                 touch();
               },
             ),
-          if (!_model.postingEnabled)
-            const Text(
-              'الحفظ المالي غير متاح حالياً؛ التسديد المحفوظ يبقى دون تغيير.',
-            ),
+          if (!_model.postingEnabled) Text(_l.partiesPaymentLockedNote),
         ],
       ),
       save: () => original == null
@@ -1285,8 +1317,10 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     if (_model.busy || _model.needsReadback) return;
     var reason = '';
     await _editor(
-      title: invoice ? 'حذف القائمة' : 'حذف التسديد',
-      saveLabel: 'تأكيد الحذف',
+      title: invoice
+          ? _l.partiesDeleteInvoiceButton
+          : _l.partiesDeletePaymentButton,
+      saveLabel: _l.actionConfirmDelete,
       enabled: () => _model.postingEnabled && !_model.busy,
       unresolved: () => _model.needsReadback,
       fields: (set, touch, blocked) => Column(
@@ -1294,11 +1328,11 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         children: [
           Text(
             invoice
-                ? 'لا يمكن حذف قائمة لها تسديدات مرتبطة؛ احذف أو عدّل التسديد أولاً.'
-                : 'الحذف يعيد مبلغ التسديد إلى مصدره ويحفظ أثر التصحيح.',
+                ? _l.partiesDeleteInvoiceBlockedNote
+                : _l.partiesDeletePaymentEffectNote,
           ),
           DakhlField(
-            label: 'سبب التصحيح',
+            label: _l.commonCorrectionReason,
             initialValue: reason,
             enabled: !blocked,
             onChanged: (v) {
@@ -1328,7 +1362,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     });
     try {
       final account = _model.account!;
-      final key = '$kind:$id';
+      final key = '$kind:$id:${_l.localeName}';
       if (_reportKey != key ||
           !identical(_reportSource, account) ||
           _delivery.bytes == null) {
@@ -1337,13 +1371,14 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           compareText:
               widget.compareText ??
               (a, b) => throw const FormatException('collation_unavailable'),
+          l10n: _l,
         );
         final report = kind == 'invoice'
             ? composer.invoice(id)
             : composer.payment(id);
         final generated = await _delivery.generate(report);
         if (generated is! CapabilitySuccess<void>) {
-          _feedback = 'تعذّر إنشاء PDF. أعد المحاولة.';
+          _feedback = _l.saleHistoryPdfCreateFailed;
           return;
         }
         _reportKey = key;
@@ -1363,15 +1398,15 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
       _feedback = switch (result) {
         CapabilitySuccess() =>
           action == 'save'
-              ? 'تم حفظ PDF.'
+              ? _l.salePaidPdfSaved
               : action == 'open'
-              ? 'تم فتح عرض PDF.'
-              : 'تم تسليم PDF.',
-        CapabilityCancelled() => 'أُلغي التصدير؛ لم تتغير الحسابات.',
-        CapabilityFailure() => 'تعذّر التصدير. أعد المحاولة بالنسخة نفسها.',
+              ? _l.salePaidPdfOpened
+              : _l.partiesPdfDelivered,
+        CapabilityCancelled() => _l.partiesExportCancelled,
+        CapabilityFailure() => _l.partiesExportFailed,
       };
     } on Object {
-      _feedback = 'تصدير هذا المستند غير متاح حالياً.';
+      _feedback = _l.partiesExportUnavailable;
     } finally {
       if (mounted) setState(() => _reportBusy = false);
     }
@@ -1384,7 +1419,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     if (!mounted) return;
     setState(
       () => _error = result is DurableCommandFailure
-          ? CatalogFormatters.errorMessage(result.code)
+          ? CatalogFormatters.errorMessage(result.code, _l)
           : null,
     );
   }
@@ -1392,10 +1427,10 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
   @override
   Widget build(BuildContext context) {
     if (_model.account == null) {
-      return const Center(
+      return Center(
         child: DakhlEmptyState(
-          title: 'لا توجد حسابات محفوظة',
-          message: 'افتح الحسابات لعرض الموردين والمشتريات.',
+          title: _l.partiesNoAccountsTitle,
+          message: _l.partiesNoAccountsMessage,
         ),
       );
     }
@@ -1404,12 +1439,12 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         invoices = widget.routeId == 'invoices';
     final materialChoices = invoices ? _materialChoices() : const <String>[];
     final title = material
-        ? 'المواد والأسعار'
+        ? _l.navMaterials
         : payments
-        ? 'التسديدات'
+        ? _l.navPayments
         : invoices
-        ? 'قوائم المشتريات'
-        : 'الموردون';
+        ? _l.partiesPurchaseInvoicesTitle
+        : _l.navSuppliers;
     return SingleChildScrollView(
       padding: EdgeInsets.all(
         DakhlTokens.gutter(MediaQuery.sizeOf(context).width),
@@ -1427,7 +1462,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'الموردون / $title',
+                    _l.partiesBreadcrumb(title),
                     style: const TextStyle(color: DakhlTokens.muted),
                   ),
                   Text(
@@ -1438,12 +1473,12 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               ),
               DakhlButton(
                 label: material
-                    ? 'إضافة مادة'
+                    ? _l.partiesAddMaterialButton
                     : payments
-                    ? 'تسجيل تسديد'
+                    ? _l.partiesRecordPaymentButton
                     : invoices
-                    ? 'إضافة فاتورة'
-                    : 'إضافة مورد',
+                    ? _l.partiesAddInvoiceButton
+                    : _l.partiesAddSupplierButton,
                 kind: DakhlButtonKind.primary,
                 onPressed: _model.busy || _model.needsReadback
                     ? null
@@ -1466,7 +1501,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           if (_feedback != null) DakhlStatus(message: _feedback!),
           if (_model.needsReadback)
             DakhlButton(
-              label: 'إعادة التحقق من العملية السابقة',
+              label: _l.partiesReverifyLastOp,
               onPressed: _model.busy ? null : _retryFinancial,
             ),
           DakhlPanel(
@@ -1481,8 +1516,8 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       width: 260,
                       child: DakhlField(
                         label: material
-                            ? 'بحث المواد'
-                            : 'بحث المورد أو الملاحظة',
+                            ? _l.partiesSearchMaterials
+                            : _l.partiesSearchSupplierOrNote,
                         controller: _query,
                         onChanged: (_) => setState(() => _page = 1),
                       ),
@@ -1491,19 +1526,19 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       SizedBox(
                         width: 260,
                         child: materialChoices == null
-                            ? const DakhlStatus(
-                                message: 'ترتيب أسماء المواد غير متاح حالياً.',
+                            ? DakhlStatus(
+                                message: _l.partiesMaterialSortingUnavailable,
                               )
                             : DakhlSelect<String>(
-                                label: 'المادة في القوائم',
+                                label: _l.partiesMaterialFilterLabel,
                                 value:
                                     materialChoices.contains(_selectedMaterial)
                                     ? _selectedMaterial
                                     : '',
                                 items: [
-                                  const DropdownMenuItem(
+                                  DropdownMenuItem(
                                     value: '',
-                                    child: Text('كل المواد'),
+                                    child: Text(_l.partiesAllMaterials),
                                   ),
                                   for (final name in materialChoices)
                                     DropdownMenuItem(
@@ -1522,12 +1557,12 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       SizedBox(
                         width: 240,
                         child: DakhlSelect<String>(
-                          label: 'المورد في القوائم',
+                          label: _l.partiesSupplierFilterLabel,
                           value: _invoiceSupplier,
                           items: [
-                            const DropdownMenuItem(
+                            DropdownMenuItem(
                               value: '',
-                              child: Text('كل الموردين'),
+                              child: Text(_l.partiesAllSuppliers),
                             ),
                             for (final supplier in _model.suppliers)
                               DropdownMenuItem(
@@ -1547,14 +1582,20 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         (!material && _tab == 'ledger')) ...[
                       SizedBox(
                         width: 180,
-                        child: DakhlField(label: 'من تاريخ', controller: _from),
+                        child: DakhlField(
+                          label: _l.commonFromDate,
+                          controller: _from,
+                        ),
                       ),
                       SizedBox(
                         width: 180,
-                        child: DakhlField(label: 'إلى تاريخ', controller: _to),
+                        child: DakhlField(
+                          label: _l.commonToDate,
+                          controller: _to,
+                        ),
                       ),
                       DakhlButton(
-                        label: 'تطبيق التصفية',
+                        label: _l.actionApplyFilter,
                         onPressed: () {
                           try {
                             if (_from.text.isNotEmpty) {
@@ -1576,9 +1617,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                               _error = null;
                             });
                           } on Object {
-                            setState(
-                              () => _error = 'تحقق من التواريخ المدخلة.',
-                            );
+                            setState(() => _error = _l.partiesInvalidDates);
                           }
                         },
                       ),
@@ -1592,7 +1631,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                               onChanged: (v) =>
                                   setState(() => _archived = v ?? false),
                             ),
-                            const Expanded(child: Text('عرض الموقوفة')),
+                            Expanded(child: Text(_l.partiesShowArchived)),
                           ],
                         ),
                       ),
@@ -1617,24 +1656,33 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
   Widget _materials() => Column(
     children: [
       for (final m in _model.materials.where(
-        (m) => (_archived || !m.archived) && _matches('${m.name} ${m.unit}'),
+        (m) =>
+            (_archived || !m.archived) &&
+            _matches(
+              '${m.name} ${m.unit} ${CatalogFormatters.displayUnit(m.unit, _l)}',
+            ),
       ))
         ListTile(
           title: Text(m.name),
           subtitle: Text(
-            '${m.unit} · كارتون ${CatalogFormatters.formatPrice(m.priceCarton)} / قطعة ${CatalogFormatters.formatPrice(m.pricePiece)} د.ع${m.archived ? ' · موقوفة' : ''}',
+            _l.partiesMaterialRateLine(
+              CatalogFormatters.displayUnit(m.unit, _l),
+              CatalogFormatters.formatPrice(m.priceCarton),
+              CatalogFormatters.formatPrice(m.pricePiece),
+              m.archived ? _l.partiesArchivedSuffix : '',
+            ),
           ),
           trailing: DakhlButton(
-            label: 'تعديل المادة',
+            label: _l.partiesEditMaterial,
             onPressed: widget.metadata == null
                 ? null
                 : () => _materialEditor(m.id),
           ),
         ),
       if (_model.materials.isEmpty)
-        const DakhlEmptyState(
-          title: 'لا توجد مواد محفوظة',
-          message: 'أضف مادة وأسعارها الافتراضية لاستخدامها مع الموردين.',
+        DakhlEmptyState(
+          title: _l.partiesNoMaterialsTitle,
+          message: _l.partiesNoMaterialsMessage,
         ),
     ],
   );
@@ -1644,9 +1692,9 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         .where((s) => s.id == supplierId)
         .firstOrNull;
     if (selected == null) {
-      return const DakhlEmptyState(
-        title: 'لا يوجد موردون',
-        message: 'أضف مورداً لبدء قوائم المشتريات.',
+      return DakhlEmptyState(
+        title: _l.partiesNoSuppliersTitle,
+        message: _l.partiesNoSuppliersMessage,
       );
     }
     final ledger = _tab == 'ledger' ? _model.ledger(selected.id) : null;
@@ -1654,7 +1702,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         DakhlSelect<String>(
-          label: 'اختار المورد',
+          label: _l.partiesChooseSupplier,
           value: supplierId,
           items: [
             for (final s in _model.suppliers.where(
@@ -1672,7 +1720,9 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         Text(selected.note),
         _openingHistory(selected.id),
         Text(
-          'الرصيد الحالي عليك: ${_money(_model.supplierBalance(selected.id))} د.ع',
+          _l.partiesCurrentBalanceOwed(
+            _money(_model.supplierBalance(selected.id)),
+          ),
           style: Theme.of(context).textTheme.titleLarge,
         ),
         Wrap(
@@ -1680,17 +1730,17 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           runSpacing: 8,
           children: [
             DakhlButton(
-              label: 'تعديل المورد',
+              label: _l.partiesEditSupplier,
               onPressed: widget.metadata == null
                   ? null
                   : () => _supplierEditor(selected.id),
             ),
             DakhlButton(
-              label: 'قائمة جديدة',
+              label: _l.partiesNewInvoice,
               onPressed: () => _invoiceEditor(),
             ),
             DakhlButton(
-              label: 'التسديدات',
+              label: _l.navPayments,
               onPressed: () => widget.onNavigate?.call('payments'),
             ),
           ],
@@ -1700,10 +1750,10 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           spacing: 8,
           children: [
             for (final tab in [
-              ('invoices', 'القوائم'),
-              ('debts', 'الديون'),
-              ('materials', 'كتالوج المواد المشترك'),
-              ('ledger', 'كشف الحساب'),
+              ('invoices', _l.partiesTabInvoices),
+              ('debts', _l.partiesDebtOption),
+              ('materials', _l.partiesTabMaterials),
+              ('ledger', _l.partiesTabLedger),
             ])
               DakhlButton(
                 label: tab.$2,
@@ -1720,9 +1770,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         if (_tab == 'debts') _debts(selected.id),
         if (_tab == 'ledger') ...[
           if (ledger == null)
-            const DakhlStatus(
-              message: 'كشف الحساب المرتّب غير متاح حالياً. بياناتك محفوظة.',
-            ),
+            DakhlStatus(message: _l.partiesLedgerSortingUnavailable),
           if (ledger != null)
             for (final row in ledger.reversed.where(
               (row) =>
@@ -1736,15 +1784,21 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'الرصيد السابق ${_money(row.before)} · الرصيد ${_money(row.balance)}',
+                      _l.partiesLedgerRowBalances(
+                        _money(row.before),
+                        _money(row.balance),
+                      ),
                     ),
                     Text(
-                      '${row.type == 'payment' ? '−' : '+'} ${_money(row.amount)} د.ع',
+                      _l.partiesLedgerSignedAmount(
+                        row.type == 'payment' ? '−' : '+',
+                        _money(row.amount),
+                      ),
                     ),
                   ],
                 ),
                 trailing: IconButton(
-                  tooltip: 'تعديل الحركة',
+                  tooltip: _l.dailyCashEditMovementTooltip,
                   icon: const Icon(Icons.edit_outlined),
                   onPressed: () {
                     final source = _model
@@ -1779,7 +1833,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         children: [
           if (owner.needsReadback)
             DakhlButton(
-              label: 'إعادة التحقق من تعديل الدين الافتتاحي',
+              label: _l.partiesReverifyOpening,
               onPressed: owner.busy
                   ? null
                   : () async {
@@ -1796,12 +1850,19 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             Material(
               color: Colors.transparent,
               child: ExpansionTile(
-                title: const Text('تعديلات الدين الافتتاحي'),
+                title: Text(_l.partiesOpeningAdjustmentsTitle),
                 children: [
                   for (final entry in entries)
                     ListTile(
                       title: Text(
-                        'من ${CatalogFormatters.formatPrice(entry.beforeAmount.toInt())} إلى ${CatalogFormatters.formatPrice(entry.afterAmount.toInt())} د.ع',
+                        _l.partiesOpeningAdjustmentRange(
+                          CatalogFormatters.formatPrice(
+                            entry.beforeAmount.toInt(),
+                          ),
+                          CatalogFormatters.formatPrice(
+                            entry.afterAmount.toInt(),
+                          ),
+                        ),
                       ),
                       subtitle: Text(
                         '${entry.cutoverDate} · ${entry.reason.trim()}',
@@ -1813,50 +1874,46 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         ],
       );
     } on Object {
-      return const DakhlStatus(
-        message: 'تعذر التحقق من سجل تعديلات الدين الافتتاحي. السجلات الحالية محفوظة.',
-      );
+      return DakhlStatus(message: _l.partiesOpeningHistoryError);
     }
   }
 
   Widget _debts(String id) {
     final rows = _financialRows('debts', supplierId: id);
     if (rows == null) {
-      return const DakhlStatus(
-        message: 'ترتيب الديون غير متاح حالياً. بياناتك محفوظة.',
-      );
+      return DakhlStatus(message: _l.partiesDebtsSortingUnavailable);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.additionalDebts?.acceptedCounterAccountId == null)
-          const DakhlStatus(
-            message: 'حفظ الديون الإضافية يتطلب حساباً مقابلاً معتمداً. السجلات الحالية محفوظة.',
-          ),
+          DakhlStatus(message: _l.partiesAdditionalDebtMappingNote),
         DakhlButton(
-          label: 'إضافة دين',
+          label: _l.partiesAddDebtButton,
           onPressed: () => _debtEditor(supplierId: id),
         ),
         if (widget.additionalDebts?.needsReadback == true)
           DakhlButton(
-            label: 'إعادة التحقق من الدين السابق',
+            label: _l.partiesReverifyDebtButton,
             onPressed: widget.additionalDebts!.busy ? null : _retryDebt,
           ),
         for (final d in rows)
           _financialCard(
             title: Text('${d['date']} · ${d['note']}'),
             subtitle: Text(
-              '${CatalogFormatters.formatPrice(d['amount']! as int)} د.ع',
+              _l.partiesAmountIqd(
+                CatalogFormatters.formatPrice(d['amount']! as int),
+              ),
             ),
             trailing: Wrap(
               spacing: 8,
               children: [
                 DakhlButton(
-                  label: 'تعديل الدين',
+                  label: _l.partiesEditDebtButton,
                   onPressed: () => _debtEditor(original: d),
                 ),
                 DakhlButton(
-                  label: 'حذف الدين',
+                  label: _l.partiesDeleteDebtButton,
                   kind: DakhlButtonKind.danger,
                   onPressed: () => _debtEditor(original: d, deleting: true),
                 ),
@@ -1887,8 +1944,8 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     if (!mounted) return;
     setState(
       () => _feedback = result is CapabilitySuccess<void>
-          ? 'تم التحقق من حفظ الدين.'
-          : 'تعذّر التحقق؛ أعد المحاولة بالعملية نفسها.',
+          ? _l.partiesDebtVerified
+          : _l.partiesDebtRetryPrompt,
     );
   }
 
@@ -1914,23 +1971,22 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         owner.acceptedCounterAccountId?.trim().isNotEmpty == true;
     await _editor(
       title: deleting
-          ? 'حذف الدين'
+          ? _l.partiesDeleteDebtButton
           : original == null
-          ? 'إضافة دين'
-          : 'تعديل الدين',
+          ? _l.partiesAddDebtButton
+          : _l.partiesEditDebtButton,
       enabled: () => allowed && !owner.busy,
       unresolved: () => owner?.needsReadback ?? false,
-      saveLabel: deleting ? 'تأكيد حذف الدين' : 'حفظ الدين',
+      saveLabel: deleting
+          ? _l.partiesDebtDeleteConfirm
+          : _l.partiesDebtSaveButton,
       fields: (set, touch, blocked) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(_model.supplierName(selected)),
-          if (!allowed)
-            const DakhlStatus(
-              message: 'الحفظ غير متاح قبل اعتماد الحساب المقابل للدين. لا تتغيّر حساباتك من هذه المعاينة.',
-            ),
+          if (!allowed) DakhlStatus(message: _l.partiesDebtUnmappedPreview),
           DakhlField(
-            label: 'تاريخ الدين',
+            label: _l.partiesDebtDateLabel,
             initialValue: date,
             enabled: !blocked && !deleting,
             onChanged: (v) {
@@ -1939,7 +1995,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlField(
-            label: 'مبلغ الدين',
+            label: _l.partiesDebtAmountLabel,
             initialValue: amount,
             enabled: !blocked && !deleting,
             onChanged: (v) {
@@ -1948,7 +2004,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
             },
           ),
           DakhlField(
-            label: 'ملاحظة الدين',
+            label: _l.partiesDebtNoteLabel,
             initialValue: note,
             enabled: !blocked && !deleting,
             onChanged: (v) {
@@ -1958,7 +2014,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
           ),
           if (original != null)
             DakhlField(
-              label: 'سبب التصحيح',
+              label: _l.commonCorrectionReason,
               initialValue: reason,
               enabled: !blocked,
               onChanged: (v) {
@@ -2038,16 +2094,14 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
   Widget _invoices({String? supplierId}) {
     final rows = _financialRows('invoices', supplierId: supplierId);
     if (rows == null) {
-      return const DakhlStatus(
-        message: 'ترتيب قوائم المشتريات غير متاح حالياً. بياناتك محفوظة.',
-      );
+      return DakhlStatus(message: _l.partiesInvoicesSortingUnavailable);
     }
     return Column(
       children: [
         if (rows.isEmpty)
-          const DakhlEmptyState(
-            title: 'لا توجد قوائم',
-            message: 'أضف قائمة للمورد أو غيّر التصفية.',
+          DakhlEmptyState(
+            title: _l.partiesNoInvoicesTitle,
+            message: _l.partiesNoInvoicesMessage,
           ),
         if (supplierId == null) _purchaseAnalysis(rows),
         for (final row
@@ -2062,12 +2116,17 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '${row['date']} · القيمة ${_money(_model.invoiceTotal(row))} · المسدّد ${_money(_model.invoicePaid(row['id']! as String))} · المتبقي ${_money(_model.invoiceDue(row['id']! as String))} د.ع',
+                  _l.partiesInvoiceRowSummary(
+                    '${row['date']}',
+                    _money(_model.invoiceTotal(row)),
+                    _money(_model.invoicePaid(row['id']! as String)),
+                    _money(_model.invoiceDue(row['id']! as String)),
+                  ),
                 ),
                 Material(
                   type: MaterialType.transparency,
                   child: ExpansionTile(
-                    title: const Text('بنود القائمة المحفوظة'),
+                    title: Text(_l.partiesSavedInvoiceLines),
                     initiallyExpanded: _selectedMaterial.isNotEmpty,
                     children: [
                       for (final line
@@ -2086,12 +2145,21 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         ListTile(
                           title: Text('${line['name']} · ${line['unit']}'),
                           subtitle: Text(
-                            'كارتون ${line['quantityCartons'] ?? 0} · كمية الوحدة ${line['quantityPieces'] ?? line['quantity'] ?? 0}\nسعر الكارتون ${line['priceCarton'] ?? 0} / الوحدة ${line['pricePiece'] ?? line['price'] ?? 0}',
+                            _l.partiesInvoiceLineDetail(
+                              '${line['quantityCartons'] ?? 0}',
+                              '${line['quantityPieces'] ?? line['quantity'] ?? 0}',
+                              '${line['priceCarton'] ?? 0}',
+                              '${line['pricePiece'] ?? line['price'] ?? 0}',
+                            ),
                           ),
                           trailing: Text(
-                            '${_money(_model.queries.invoiceTotal({
-                              'lines': [line],
-                            }))} د.ع',
+                            _l.partiesAmountIqd(
+                              _money(
+                                _model.queries.invoiceTotal({
+                                  'lines': [line],
+                                }),
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -2109,7 +2177,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       : () => _saveReport('invoice', row['id']! as String),
                 ),
                 DakhlButton(
-                  label: 'فتح PDF',
+                  label: _l.actionOpenPdf,
                   onPressed: _reportBusy
                       ? null
                       : () => _saveReport(
@@ -2119,7 +2187,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         ),
                 ),
                 DakhlButton(
-                  label: 'مشاركة PDF',
+                  label: _l.actionSharePdf,
                   onPressed: _reportBusy
                       ? null
                       : () => _saveReport(
@@ -2129,7 +2197,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         ),
                 ),
                 DakhlButton(
-                  label: 'طباعة PDF',
+                  label: _l.actionPrintPdf,
                   onPressed: _reportBusy
                       ? null
                       : () => _saveReport(
@@ -2139,11 +2207,11 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         ),
                 ),
                 DakhlButton(
-                  label: 'تفاصيل وتعديل القائمة',
+                  label: _l.partiesInvoiceDetailsEditButton,
                   onPressed: () => _invoiceEditor(row),
                 ),
                 DakhlButton(
-                  label: 'حذف القائمة',
+                  label: _l.partiesDeleteInvoiceButton,
                   kind: DakhlButtonKind.danger,
                   onPressed: _model.postingEnabled
                       ? () => _deleteFinancial(row, invoice: true)
@@ -2170,34 +2238,43 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
         visibleInvoiceIds: visible.map((r) => r['id']! as String).toSet(),
       );
     } on Object {
-      return const DakhlStatus(
-        message: 'تحليل المشتريات المرتّب غير متاح حالياً. بياناتك محفوظة.',
-      );
+      return DakhlStatus(message: _l.partiesAnalysisSortingUnavailable);
     }
     String delta(int value) =>
         '${value >= 0 ? '+' : ''}${CatalogFormatters.formatPrice(value)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('تحليل المشتريات', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          _l.partiesAnalysisTitle,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         for (final unit in analysis.units)
           Text(
-            '${unit.name} · ${unit.unit}: ${CatalogFormatters.formatQuantity(unit.cartons)} كارتون · ${CatalogFormatters.formatQuantity(unit.pieces)} ${unit.unit}',
+            _l.partiesAnalysisUnitLine(
+              unit.name,
+              CatalogFormatters.displayUnit(unit.unit, _l),
+              CatalogFormatters.formatQuantity(unit.cartons),
+              CatalogFormatters.formatQuantity(unit.pieces),
+            ),
           ),
         Text(
-          'المبلغ الكلي ${_money(analysis.amount)} د.ع · عدد الفواتير ${analysis.invoiceCount}',
+          _l.partiesAnalysisTotalsLine(
+            _money(analysis.amount),
+            analysis.invoiceCount,
+          ),
         ),
         Material(
           type: MaterialType.transparency,
           child: ExpansionTile(
-            title: const Text('تغيّر الأسعار'),
+            title: Text(_l.partiesPriceChangesTitle),
             children: [
               if (analysis.changes.length > 25)
                 Wrap(
                   spacing: 8,
                   children: [
                     DakhlButton(
-                      label: 'الأسعار السابقة',
+                      label: _l.partiesPriorPrices,
                       onPressed: _pricePage <= 1
                           ? null
                           : () => setState(() => _pricePage--),
@@ -2206,17 +2283,14 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                       '$_pricePage / ${(analysis.changes.length / 25).ceil()}',
                     ),
                     DakhlButton(
-                      label: 'الأسعار التالية',
+                      label: _l.partiesNextPrices,
                       onPressed: _pricePage * 25 >= analysis.changes.length
                           ? null
                           : () => setState(() => _pricePage++),
                     ),
                   ],
                 ),
-              if (analysis.changes.isEmpty)
-                const Text(
-                  'تغيّر السعر يظهر بعد تسجيل أكثر من شراء للمادة بأسعار مختلفة.',
-                ),
+              if (analysis.changes.isEmpty) Text(_l.partiesPriceChangeHint),
               for (final change
                   in analysis.changes.skip((_pricePage - 1) * 25).take(25))
                 ListTile(
@@ -2224,7 +2298,12 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                     '${change.date} · ${_model.supplierName(change.supplierId)} · ${change.name}',
                   ),
                   subtitle: Text(
-                    'سعر الكارتون ${CatalogFormatters.formatPrice(change.cartonPrice)} · سعر القطعة ${CatalogFormatters.formatPrice(change.piecePrice)}\nالتغيّر ${delta(change.cartonDelta)} للكارتون · ${delta(change.pieceDelta)} للقطعة',
+                    _l.partiesPriceChangeDetail(
+                      CatalogFormatters.formatPrice(change.cartonPrice),
+                      CatalogFormatters.formatPrice(change.piecePrice),
+                      delta(change.cartonDelta),
+                      delta(change.pieceDelta),
+                    ),
                   ),
                 ),
             ],
@@ -2238,40 +2317,40 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
   Widget _payments() {
     final rows = _financialRows('payments');
     if (rows == null) {
-      return const DakhlStatus(
-        message: 'ترتيب التسديدات غير متاح حالياً. بياناتك محفوظة.',
-      );
+      return DakhlStatus(message: _l.partiesPaymentsSortingUnavailable);
     }
     return Column(
       children: [
         if (rows.isEmpty)
-          const DakhlEmptyState(
-            title: 'لا توجد تسديدات',
-            message: 'تظهر هنا الدفعات المحفوظة للموردين.',
+          DakhlEmptyState(
+            title: _l.partiesNoPaymentsTitle,
+            message: _l.partiesNoPaymentsMessage,
           ),
         for (final row in rows.skip((_page - 1) * 25).take(25))
           _financialCard(
             title: Text(
-              '${_model.supplierName(row['supplierId']! as String)} · ${row['invoiceId'] ?? 'الديون'}',
+              '${_model.supplierName(row['supplierId']! as String)} · ${row['invoiceId'] ?? _l.partiesDebtOption}',
             ),
             subtitle: Text(
-              '${row['date']} · ${row['note']} · ${(row['funding']! as Map)['source']}',
+              '${row['date']} · ${row['note']} · ${_fundingSourceLabel((row['funding']! as Map)['source'])}',
             ),
             trailing: Wrap(
               spacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  '${CatalogFormatters.formatPrice(row['amount']! as int)} د.ع',
+                  _l.partiesAmountIqd(
+                    CatalogFormatters.formatPrice(row['amount']! as int),
+                  ),
                 ),
                 DakhlButton(
-                  label: 'وصل PDF',
+                  label: _l.partiesPaymentReceiptPdf,
                   onPressed: _reportBusy
                       ? null
                       : () => _saveReport('payment', row['id']! as String),
                 ),
                 DakhlButton(
-                  label: 'فتح PDF',
+                  label: _l.actionOpenPdf,
                   onPressed: _reportBusy
                       ? null
                       : () => _saveReport(
@@ -2281,7 +2360,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         ),
                 ),
                 DakhlButton(
-                  label: 'مشاركة PDF',
+                  label: _l.actionSharePdf,
                   onPressed: _reportBusy
                       ? null
                       : () => _saveReport(
@@ -2291,7 +2370,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         ),
                 ),
                 DakhlButton(
-                  label: 'طباعة PDF',
+                  label: _l.actionPrintPdf,
                   onPressed: _reportBusy
                       ? null
                       : () => _saveReport(
@@ -2301,11 +2380,11 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
                         ),
                 ),
                 DakhlButton(
-                  label: 'تعديل التسديد',
+                  label: _l.partiesEditPaymentButton,
                   onPressed: () => _paymentEditor(row),
                 ),
                 DakhlButton(
-                  label: 'حذف التسديد',
+                  label: _l.partiesDeletePaymentButton,
                   kind: DakhlButtonKind.danger,
                   onPressed: _model.postingEnabled
                       ? () => _deleteFinancial(row, invoice: false)
@@ -2324,12 +2403,12 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       DakhlButton(
-        label: 'السابق',
+        label: _l.actionPrevious,
         onPressed: _page <= 1 ? null : () => setState(() => _page--),
       ),
       Text('$_page / ${(count / 25).ceil()}'),
       DakhlButton(
-        label: 'التالي',
+        label: _l.actionNext,
         onPressed: _page * 25 >= count ? null : () => setState(() => _page++),
       ),
     ],

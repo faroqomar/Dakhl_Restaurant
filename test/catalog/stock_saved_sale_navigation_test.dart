@@ -5,6 +5,7 @@ import 'package:dakhl_restaurant/sales/sale_proposal.dart';
 import 'package:dakhl_restaurant/sales/sales_history_surface.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_domain/madar_domain.dart';
@@ -72,6 +73,9 @@ void main() {
         late StateSetter rebuild;
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: DakhlTheme.light,
             home: Directionality(
               textDirection: TextDirection.rtl,
@@ -150,6 +154,9 @@ void main() {
     final handled = <String>[];
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,
@@ -192,6 +199,9 @@ void main() {
     });
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: DakhlTheme.light,
         home: Directionality(
           textDirection: TextDirection.rtl,

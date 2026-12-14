@@ -13,6 +13,7 @@ import 'package:dakhl_restaurant/catalog/product_form_dialog.dart';
 import 'package:dakhl_restaurant/catalog/stock_history_dialog.dart';
 import 'package:dakhl_restaurant/catalog/stock_movement_dialog.dart';
 import 'package:dakhl_restaurant/catalog/stock_reversal_dialog.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/shell/shell_preferences.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
 import 'package:flutter/material.dart';
@@ -92,7 +93,11 @@ void main() {
     await waitForNativeAppReadiness(
       frames: LiveNativeAppReadinessFrames(binding),
       mount: () => mountNativeAppRoot(
-        DakhlRestaurantApp(accounts: accounts, preferencesStore: preferences),
+        DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
+          accounts: accounts,
+          preferencesStore: preferences,
+        ),
       ),
       ready: () => find.byType(InventorySurface).evaluate().length == 1,
     );
@@ -210,7 +215,9 @@ void main() {
     // domain stock validator runs, preserving its stable codec error code.
     expect(catalog.errorCode, 'invalid_payload');
     expect(
-      find.text(CatalogFormatters.errorMessage('invalid_payload')),
+      find.text(
+        CatalogFormatters.errorMessage('invalid_payload', AppLocalizationsAr()),
+      ),
       findsOneWidget,
     );
     expect(records('stockEntries'), hasLength(3));
@@ -276,7 +283,12 @@ void main() {
     await _wait(
       tester,
       () => find
-          .text(CatalogFormatters.errorMessage('stale_revision'))
+          .text(
+            CatalogFormatters.errorMessage(
+              'stale_revision',
+              AppLocalizationsAr(),
+            ),
+          )
           .evaluate()
           .isNotEmpty,
     );
@@ -303,7 +315,12 @@ void main() {
     await _wait(
       tester,
       () => find
-          .text(CatalogFormatters.errorMessage('commit_unknown'))
+          .text(
+            CatalogFormatters.errorMessage(
+              'commit_unknown',
+              AppLocalizationsAr(),
+            ),
+          )
           .evaluate()
           .isNotEmpty,
     );

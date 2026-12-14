@@ -7,6 +7,7 @@ import 'package:dakhl_restaurant/ui/components.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart';
 
@@ -274,6 +275,9 @@ void main() {
       }) async {
         await tester.pumpWidget(
           MaterialApp(
+            locale: const Locale('ar'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             theme: DakhlTheme.light,
             home: Directionality(
               textDirection: TextDirection.rtl,

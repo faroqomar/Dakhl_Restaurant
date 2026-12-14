@@ -10,6 +10,7 @@ import 'package:dakhl_restaurant/accounts/portable_account_transfer_controller.d
 import 'package:dakhl_restaurant/accounts/portable_accounts_surface.dart';
 import 'package:dakhl_restaurant/accounts/portable_journal_codec.dart';
 import 'package:dakhl_restaurant/accounts/portable_journal_state.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
 
 import 'accounts_view_model_test.dart' show FixtureStore;
@@ -42,6 +43,9 @@ Widget testHarness({
   required Widget child,
   TextScaler textScaler = TextScaler.noScaling,
 }) => MaterialApp(
+  locale: const Locale('ar'),
+  supportedLocales: AppLocalizations.supportedLocales,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   theme: DakhlTheme.light,
   home: Directionality(
     textDirection: TextDirection.rtl,
@@ -147,6 +151,43 @@ void main() {
 
   tearDown(() {
     controller.dispose();
+  });
+
+  testWidgets('renders the backup surface and recovery summary in English', (
+    tester,
+  ) async {
+    store.previous = PreviousDocument(
+      snapshot: controller.snapshot,
+      identity: 'retained-copy',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: DakhlTheme.light,
+        home: Scaffold(body: PortableAccountsSurface(controller: controller)),
+      ),
+    );
+    expect(find.text('Extra Backups, Peace of Mind'), findsOneWidget);
+    expect(find.text('Backup Status'), findsOneWidget);
+    expect(find.text('1 entry'), findsOneWidget);
+    expect(find.text('Export Backup'), findsWidgets);
+    expect(find.text('Import Backup'), findsOneWidget);
+    expect(find.textContaining(RegExp('[\u0600-\u06FF]')), findsOneWidget);
+    expect(find.text('مطعم الأصالة الحالي'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('portable-previous-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Previous Backup Summary'), findsOneWidget);
+    expect(find.text('Purchase invoices'), findsOneWidget);
+    expect(find.text('Staged for Replacement'), findsOneWidget);
+    expect(
+      find.text(
+        'Previous copy is ready to review. Confirm restoration after '
+        'inspecting details.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

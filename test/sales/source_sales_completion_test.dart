@@ -11,6 +11,7 @@ import 'package:dakhl_restaurant/sales/sales_view_model.dart';
 import 'package:dakhl_restaurant/sales/ticket_workspace.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_application/madar_application.dart';
@@ -133,6 +134,9 @@ Finder field(String label) => find.descendant(
   matching: find.byType(TextFormField),
 );
 Widget frame(Widget body) => MaterialApp(
+  locale: const Locale('ar'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
   theme: DakhlTheme.light,
   home: Directionality(
     textDirection: TextDirection.rtl,
@@ -209,7 +213,10 @@ void main() {
           as Map)['restock'],
       true,
     );
-    expect(history.stateLabel(history.selected!), 'مرتجع جزئي');
+    expect(
+      history.stateLabel(history.selected!, AppLocalizationsAr()),
+      'مرتجع جزئي',
+    );
     expect(
       history.quoteReturn([
         ReturnLineRequest(
@@ -277,7 +284,10 @@ void main() {
       expect(operations.account.toJson()['sales'], original);
       expect(operations.account.toJson()['saleReturns'], hasLength(2));
       expect(history.history!.refunded, BigInt.from(2999));
-      expect(history.stateLabel(history.selected!), 'مرتجعة بالكامل');
+      expect(
+        history.stateLabel(history.selected!, AppLocalizationsAr()),
+        'مرتجعة بالكامل',
+      );
       expect(tester.takeException(), isNull);
     },
   );

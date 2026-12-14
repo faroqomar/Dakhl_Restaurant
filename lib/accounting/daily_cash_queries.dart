@@ -6,6 +6,31 @@ import '../reports/source_event_order.dart';
 
 enum SpendingSource { all, daily, cash }
 
+/// Display text used to describe derived supplier-payment rows. Kept as plain
+/// Dart so these queries stay free of Flutter; widgets build it from
+/// `AppLocalizations`. [arabic] preserves the historical presentation.
+final class PaymentNoteLabels {
+  const PaymentNoteLabels({
+    required this.defaultSupplier,
+    required this.debt,
+    required this.invoice,
+    required this.invoiceDebt,
+    required this.line,
+  });
+  final String defaultSupplier, debt;
+  final String Function(String number) invoice;
+  final String Function(String debt) invoiceDebt;
+  final String Function(String supplier, String target) line;
+
+  static final arabic = PaymentNoteLabels(
+    defaultSupplier: 'مورد',
+    debt: 'الديون',
+    invoice: (number) => 'قائمة $number',
+    invoiceDebt: (debt) => ' · ديون $debt د.ع',
+    line: (supplier, target) => 'تسديد $supplier · $target',
+  );
+}
+
 final class DailyCashSnapshot {
   const DailyCashSnapshot({
     required this.dailySpent,
@@ -37,8 +62,15 @@ final class PaidSpendingStatement {
 /// Read-only projections of codec-validated historical records. These values are
 /// cash/spending snapshots, never profit. No journal mapping or writes occur.
 final class DailyCashQueries {
-  DailyCashQueries(AccountDocument document) : _state = document.toJson();
+  /// [labels] localize derived supplier-payment notes. The Arabic default is
+  /// only for non-display callers (totals, commands, persistence checks);
+  /// every display surface must pass labels for the active language
+  /// (see `paymentNoteLabels` in `payment_note_labels_l10n.dart`).
+  DailyCashQueries(AccountDocument document, {PaymentNoteLabels? labels})
+    : _state = document.toJson(),
+      _labels = labels ?? PaymentNoteLabels.arabic;
   final Map<String, Object?> _state;
+  final PaymentNoteLabels _labels;
   static BigInt _n(Object? value) => BigInt.from(value! as int);
   static BigInt _sum(Iterable<BigInt> values) =>
       ExactMath.binary64IntegerSum(values);
@@ -73,15 +105,19 @@ final class DailyCashQueries {
         .where((s) => s['id'] == payment['supplierId']);
     final invoices = _rows('invoices')
         .where((i) => i['id'] == payment['invoiceId']);
-    final name = suppliers.isEmpty ? 'مورد' : suppliers.first['name'];
+    final name = suppliers.isEmpty
+        ? _labels.defaultSupplier
+        : '${suppliers.first['name']}';
     final debt =
         payment['debtAmount'] ??
         (payment['invoiceId'] == null ? payment['amount'] : 0);
     final target = invoices.isEmpty
-        ? 'الديون'
-        : 'قائمة ${invoices.first['number']}${debt != 0 ? ' · ديون $debt د.ع' : ''}';
+        ? _labels.debt
+        : '${_labels.invoice('${invoices.first['number']}')}'
+              '${debt != 0 ? _labels.invoiceDebt('$debt') : ''}';
     final note = payment['note'] as String? ?? '';
-    return 'تسديد $name · $target${note.isNotEmpty ? ' · $note' : ''}';
+    return '${_labels.line(name, target)}'
+        '${note.isNotEmpty ? ' · $note' : ''}';
   }
 
   static final _money = BigInt.from(1000000000000);

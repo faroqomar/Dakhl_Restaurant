@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart';
 
+import '../l10n/l10n.dart';
 import '../ui/dakhl_ui.dart';
 import 'expense_editor_controller.dart';
 
@@ -43,21 +44,20 @@ class _ExpenseEditorState extends State<_ExpenseEditor> {
 
   Future<void> _save({bool delete = false}) async {
     if (_working) return;
+    final l10n = l10nOf(context);
     if (delete) {
       final confirmed = await showDakhlDialog<bool>(
         context: context,
-        title: 'حذف المصروف؟',
-        body: const Text(
-          'سيُحذف المصروف من سجل اليوم. يبقى أثر التصحيح محفوظاً.',
-        ),
+        title: l10n.expenseDeleteTitle,
+        body: Text(l10n.expenseDeleteBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('حذف المصروف'),
+            child: Text(l10n.expenseDeleteButton),
           ),
         ],
       );
@@ -78,9 +78,7 @@ class _ExpenseEditorState extends State<_ExpenseEditor> {
     }
     setState(() {
       _working = false;
-      _error = model.pending
-          ? 'لم يتأكد الحفظ؛ أعد التحقق بنفس العملية.'
-          : 'تعذّر الحفظ. راجع التاريخ والمبلغ وتوزيع الدفع وسبب التصحيح.';
+      _error = model.pending ? l10n.expenseErrPending : l10n.expenseErrGeneric;
     });
   }
 
@@ -95,6 +93,7 @@ class _ExpenseEditorState extends State<_ExpenseEditor> {
   @override
   Widget build(BuildContext context) {
     final enabled = !_working && !model.pending;
+    final l10n = l10nOf(context);
     void changed(String _) {
       _dirty = true;
     }
@@ -119,22 +118,29 @@ class _ExpenseEditorState extends State<_ExpenseEditor> {
         if (!didPop) _close();
       },
       child: DakhlDialog(
-        title: model.original == null ? 'إضافة مصروف' : 'تعديل مصروف',
+        title: model.original == null
+            ? l10n.expenseDialogAddTitle
+            : l10n.expenseDialogEditTitle,
         onClose: enabled ? _close : null,
         body: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            field(_date, 'التاريخ YYYY-MM-DD'),
+            field(_date, l10n.expenseDateLabel),
             DropdownButtonFormField<String>(
               key: ValueKey(model.categoryId),
               initialValue: model.categoryId,
-              decoration: const InputDecoration(labelText: 'الخانة'),
+              decoration: InputDecoration(labelText: l10n.expenseCategoryLabel),
               items: [
                 for (final c in model.categories)
                   DropdownMenuItem(
                     value: c['id']! as String,
-                    child: Text(c['name']! as String),
+                    child: Text(
+                      l10n.displayCategoryName(
+                        c['id'] as String?,
+                        c['name'] as String?,
+                      ),
+                    ),
                   ),
               ],
               onChanged: enabled
@@ -161,25 +167,25 @@ class _ExpenseEditorState extends State<_ExpenseEditor> {
                         }
                       }
                     : null,
-                child: const Text('إضافة خانة'),
+                child: Text(l10n.categoriesAddButton),
               ),
             const SizedBox(height: 14),
-            field(_amount, 'المبلغ · د.ع', money: true),
+            field(_amount, l10n.commonAmountIqd, money: true),
             DropdownButtonFormField<FundingSource>(
               initialValue: model.source,
-              decoration: const InputDecoration(labelText: 'مصدر الدفع'),
-              items: const [
+              decoration: InputDecoration(labelText: l10n.expenseFundingLabel),
+              items: [
                 DropdownMenuItem(
                   value: FundingSource.daily,
-                  child: Text('من الرصيد اليومي'),
+                  child: Text(l10n.expenseFundingDaily),
                 ),
                 DropdownMenuItem(
                   value: FundingSource.cash,
-                  child: Text('من القاصة'),
+                  child: Text(l10n.expenseFundingCash),
                 ),
                 DropdownMenuItem(
                   value: FundingSource.shared,
-                  child: Text('مشترك'),
+                  child: Text(l10n.expenseFundingShared),
                 ),
               ],
               onChanged: enabled
@@ -195,15 +201,13 @@ class _ExpenseEditorState extends State<_ExpenseEditor> {
             ),
             const SizedBox(height: 14),
             if (model.source == FundingSource.shared) ...[
-              field(_daily, 'حصة اليومي · د.ع', money: true),
-              field(_cash, 'حصة القاصة · د.ع', money: true),
+              field(_daily, l10n.expenseDailyShareLabel, money: true),
+              field(_cash, l10n.expenseCashShareLabel, money: true),
             ],
-            field(_note, 'ملاحظات اختيارية'),
-            if (model.original != null) field(_reason, 'سبب التصحيح'),
-            if (!model.editable)
-              const Text(
-                'التعديل المالي يحتاج قيداً أصلياً موثّقاً؛ لم تتغيّر البيانات.',
-              ),
+            field(_note, l10n.commonNotesOptional),
+            if (model.original != null)
+              field(_reason, l10n.commonCorrectionReason),
+            if (!model.editable) Text(l10n.expenseUneditableNote),
             if (_error != null)
               Text(
                 _error!,
@@ -214,18 +218,20 @@ class _ExpenseEditorState extends State<_ExpenseEditor> {
         actions: [
           TextButton(
             onPressed: enabled ? _close : null,
-            child: const Text('إلغاء'),
+            child: Text(l10n.actionCancel),
           ),
           if (model.original != null)
             TextButton(
               onPressed: enabled && model.editable
                   ? () => _save(delete: true)
                   : null,
-              child: const Text('حذف المصروف'),
+              child: Text(l10n.expenseDeleteButton),
             ),
           FilledButton(
             onPressed: !_working && model.editable ? _save : null,
-            child: Text(model.pending ? 'إعادة التحقق' : 'حفظ المصروف'),
+            child: Text(
+              model.pending ? l10n.actionReverify : l10n.expenseSaveButton,
+            ),
           ),
         ],
       ),

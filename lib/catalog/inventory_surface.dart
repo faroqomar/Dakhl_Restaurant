@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:madar_domain/madar_domain.dart';
 
+import '../l10n/l10n.dart';
+
 import '../accounts/accounts_view_model.dart';
 import '../shell/shell_routes.dart';
 import '../shell/shell_view_model.dart';
@@ -132,27 +134,27 @@ class _InventorySurfaceState extends State<InventorySurface> {
 
     // Loading / uninitialized account state
     if (accounts != null && accounts.state == AccountsState.loading) {
-      return const Center(
-        child: DakhlLoadingState(message: 'جارٍ تحميل بيانات المخزن…'),
+      return Center(
+        child: DakhlLoadingState(message: l10nOf(context).inventoryLoading),
       );
     }
 
     // Absent or protected state
     if (accounts != null && accounts.state == AccountsState.absent) {
-      return const Center(
+      return Center(
         child: DakhlEmptyState(
-          title: 'لا توجد حسابات محفوظة',
-          message: 'افتح الإعدادات لإعداد الحسابات أو استيراد نسخة محفوظة.',
+          title: l10nOf(context).inventoryNoAccountsTitle,
+          message: l10nOf(context).inventoryNoAccountsMessage,
         ),
       );
     }
 
     final doc = accounts?.document;
     if (model == null || doc == null) {
-      return const Center(
+      return Center(
         child: DakhlEmptyState(
-          title: 'لا توجد بيانات للعرض',
-          message: 'ستظهر بيانات المخزن هنا عند توفرها.',
+          title: l10nOf(context).commonEmptyTitle,
+          message: l10nOf(context).inventoryEmptyMessage,
         ),
       );
     }
@@ -165,10 +167,10 @@ class _InventorySurfaceState extends State<InventorySurface> {
       page: model.page,
     );
     if (catalogPage == null) {
-      return const Center(
+      return Center(
         child: DakhlEmptyState(
-          title: 'لا توجد بيانات للعرض',
-          message: 'ستظهر بيانات المخزن هنا عند توفرها.',
+          title: l10nOf(context).commonEmptyTitle,
+          message: l10nOf(context).inventoryEmptyMessage,
         ),
       );
     }
@@ -200,7 +202,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                       Semantics(
                         header: true,
                         child: Text(
-                          'المخزن',
+                          l10nOf(context).inventoryTitle,
                           style: Theme.of(context).textTheme.headlineMedium
                               ?.copyWith(
                                 fontWeight: FontWeight.bold,
@@ -210,14 +212,14 @@ class _InventorySurfaceState extends State<InventorySurface> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'أصناف البيع وكمياتها. كل فاتورة محفوظة تخصم من المخزون تلقائياً.',
+                        l10nOf(context).inventorySubtitle,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: DakhlTokens.muted),
                       ),
                     ],
                   ),
                   DakhlButton(
-                    label: 'إضافة صنف',
+                    label: l10nOf(context).inventoryAddProduct,
                     icon: DakhlIconKind.plus,
                     kind: DakhlButtonKind.primary,
                     onPressed: _openCreateDialog,
@@ -251,7 +253,8 @@ class _InventorySurfaceState extends State<InventorySurface> {
                             size: 22,
                           ),
                           Text(
-                            '$lowStockCount أصناف تحتاج تزويد',
+                            l10nOf(context)
+                                .salesInventoryLowStockAlert(lowStockCount),
                             style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   fontWeight: FontWeight.w600,
@@ -265,7 +268,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                         runSpacing: 4,
                         children: [
                           DakhlButton(
-                            label: 'عرض النواقص',
+                            label: l10nOf(context).inventoryShowLowStock,
                             kind: DakhlButtonKind.quiet,
                             onPressed: () {
                               model.filter(status: InventoryStatus.low);
@@ -273,7 +276,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                           ),
                           if (widget.shell != null)
                             DakhlButton(
-                              label: 'فتح المبيعات',
+                              label: l10nOf(context).inventoryOpenSales,
                               kind: DakhlButtonKind.quiet,
                               onPressed: () {
                                 widget.shell?.navigate(ShellRoutes.sales);
@@ -294,7 +297,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                       model.group.isNotEmpty ||
                       model.status != InventoryStatus.active)
                     DakhlButton(
-                      label: 'إعادة ضبط التصفية',
+                      label: l10nOf(context).actionResetFilters,
                       kind: DakhlButtonKind.quiet,
                       onPressed: () {
                         _searchController.clear();
@@ -309,9 +312,9 @@ class _InventorySurfaceState extends State<InventorySurface> {
                 children: [
                   // Search Field
                   DakhlField(
-                    label: 'بحث الأصناف',
+                    label: l10nOf(context).inventorySearchLabel,
                     controller: _searchController,
-                    hintText: 'ابحث بالاسم أو الرمز أو المجموعة…',
+                    hintText: l10nOf(context).inventorySearchHint,
                     compact: true,
                     onChanged: (text) {
                       model.filter(query: text);
@@ -320,29 +323,29 @@ class _InventorySurfaceState extends State<InventorySurface> {
 
                   // Status Selector
                   DakhlSelect<InventoryStatus>(
-                    label: 'الحالة',
+                    label: l10nOf(context).inventoryColStatus,
                     value: model.status,
                     compact: true,
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: InventoryStatus.active,
-                        child: Text('النشطة'),
+                        child: Text(l10nOf(context).inventoryFilterActive),
                       ),
                       DropdownMenuItem(
                         value: InventoryStatus.all,
-                        child: Text('الكل'),
+                        child: Text(l10nOf(context).inventoryFilterAll),
                       ),
                       DropdownMenuItem(
                         value: InventoryStatus.low,
-                        child: Text('مخزون قليل'),
+                        child: Text(l10nOf(context).inventoryFilterLow),
                       ),
                       DropdownMenuItem(
                         value: InventoryStatus.out,
-                        child: Text('نافد'),
+                        child: Text(l10nOf(context).inventoryFilterOut),
                       ),
                       DropdownMenuItem(
                         value: InventoryStatus.archived,
-                        child: Text('الموقوفة'),
+                        child: Text(l10nOf(context).inventoryFilterArchived),
                       ),
                     ],
                     onChanged: (status) {
@@ -354,11 +357,14 @@ class _InventorySurfaceState extends State<InventorySurface> {
 
                   // Group Selector
                   DakhlSelect<String>(
-                    label: 'المجموعة',
+                    label: l10nOf(context).inventoryGroupFilterLabel,
                     value: model.group,
                     compact: true,
                     items: [
-                      const DropdownMenuItem(value: '', child: Text('الكل')),
+                      DropdownMenuItem(
+                        value: '',
+                        child: Text(l10nOf(context).inventoryFilterAll),
+                      ),
                       for (final g in groups)
                         DropdownMenuItem(value: g, child: Text(g)),
                     ],
@@ -390,7 +396,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'أضف أول صنف للمخزن',
+                        l10nOf(context).inventoryFirstProductTitle,
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
                               fontWeight: FontWeight.bold,
@@ -399,13 +405,13 @@ class _InventorySurfaceState extends State<InventorySurface> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'سجّل الاسم وسعر البيع والكمية، ويصير جاهز للبيع.',
+                        l10nOf(context).inventoryFirstProductMessage,
                         style: Theme.of(context).textTheme.bodyMedium
                             ?.copyWith(color: DakhlTokens.muted),
                       ),
                       const SizedBox(height: 20),
                       DakhlButton(
-                        label: 'إضافة صنف',
+                        label: l10nOf(context).inventoryAddProduct,
                         icon: DakhlIconKind.plus,
                         kind: DakhlButtonKind.primary,
                         onPressed: _openCreateDialog,
@@ -429,13 +435,13 @@ class _InventorySurfaceState extends State<InventorySurface> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'لا توجد أصناف مطابقة',
+                        l10nOf(context).inventoryNoMatchTitle,
                         style: Theme.of(context).textTheme.titleMedium
                             ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'جرّب تغيير عبارة البحث أو اختيار حالة تصفية أخرى.',
+                        l10nOf(context).inventoryNoMatchMessage,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(color: DakhlTokens.muted),
                       ),
@@ -475,15 +481,26 @@ class _InventorySurfaceState extends State<InventorySurface> {
                           ),
                           horizontalMargin: 16,
                           columnSpacing: 20,
-                          columns: const [
-                            DataColumn(label: Text('الصنف / الرمز')),
+                          columns: [
                             DataColumn(
-                              label: Text('سعر البيع · د.ع'),
+                              label: Text(l10nOf(context).inventoryColProduct),
+                            ),
+                            DataColumn(
+                              label: Text(l10nOf(context).inventoryColPrice),
                               numeric: true,
                             ),
-                            DataColumn(label: Text('المتوفر'), numeric: true),
-                            DataColumn(label: Text('الحالة')),
-                            DataColumn(label: Text('الإدارة')),
+                            DataColumn(
+                              label: Text(
+                                l10nOf(context).inventoryColAvailable,
+                              ),
+                              numeric: true,
+                            ),
+                            DataColumn(
+                              label: Text(l10nOf(context).inventoryColStatus),
+                            ),
+                            DataColumn(
+                              label: Text(l10nOf(context).inventoryColActions),
+                            ),
                           ],
                           rows: [
                             for (final product in catalogPage.items)
@@ -535,7 +552,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                                                   ),
                                             ),
                                             Text(
-                                              '${product.group.isNotEmpty ? product.group : 'عام'}${product.code.isNotEmpty ? ' · ${product.code}' : ''}',
+                                              '${product.group.isNotEmpty ? product.group : l10nOf(context).inventoryGeneralGroup}${product.code.isNotEmpty ? ' · ${product.code}' : ''}',
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .bodySmall
@@ -567,8 +584,8 @@ class _InventorySurfaceState extends State<InventorySurface> {
                                   DataCell(
                                     Text(
                                       product.tracked
-                                          ? '${CatalogFormatters.formatQuantity(product.availableUnits)} ${product.unit}'
-                                          : 'غير متتبّع',
+                                          ? '${CatalogFormatters.formatQuantity(product.availableUnits)} ${CatalogFormatters.displayUnit(product.unit, l10nOf(context))}'
+                                          : l10nOf(context).inventoryUntracked,
                                       textDirection: TextDirection.ltr,
                                       style: DakhlTokens.numberStyle.copyWith(
                                         color: product.tracked && product.low
@@ -585,7 +602,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                                   // Status Badge
                                   DataCell(
                                     DakhlBadge(
-                                      product.statusLabel,
+                                      product.statusLabel(l10nOf(context)),
                                       error: product.low || product.archived,
                                     ),
                                   ),
@@ -596,7 +613,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         DakhlButton(
-                                          label: 'تعديل',
+                                          label: l10nOf(context).actionEdit,
                                           kind: DakhlButtonKind.quiet,
                                           onPressed: () =>
                                               _openEditDialog(product.id),
@@ -604,7 +621,8 @@ class _InventorySurfaceState extends State<InventorySurface> {
                                         if (product.tracked) ...[
                                           const SizedBox(width: 4),
                                           DakhlButton(
-                                            label: 'تزويد / تسوية',
+                                            label: l10nOf(context)
+                                                .inventoryMovementButton,
                                             kind: DakhlButtonKind.quiet,
                                             onPressed: () =>
                                                 _openStockMovementDialog(
@@ -613,7 +631,8 @@ class _InventorySurfaceState extends State<InventorySurface> {
                                           ),
                                           const SizedBox(width: 4),
                                           DakhlButton(
-                                            label: 'الحركة',
+                                            label: l10nOf(context)
+                                                .inventoryHistoryButton,
                                             kind: DakhlButtonKind.quiet,
                                             onPressed: () =>
                                                 _openStockHistoryDialog(
@@ -638,8 +657,11 @@ class _InventorySurfaceState extends State<InventorySurface> {
               // Pagination Controls
               if (catalogPage.pageCount > 1) ...[
                 DakhlPagination(
-                  caption:
-                      'صفحة ${catalogPage.page} من ${catalogPage.pageCount} (إجمالي ${catalogPage.total} صنف)',
+                  caption: l10nOf(context).inventoryPaginationCaption(
+                    catalogPage.page,
+                    catalogPage.pageCount,
+                    catalogPage.total,
+                  ),
                   onPrevious: catalogPage.page > 1
                       ? () => model.selectPage(catalogPage.page - 1)
                       : null,
@@ -652,7 +674,7 @@ class _InventorySurfaceState extends State<InventorySurface> {
 
               // Footer notice from approved design
               Text(
-                'المخزن يتتبّع أصناف البيع بوحدتها المحددة. مواد وفواتير الموردين مستقلة؛ استلام شراء أو تحويل مكوّنات إلى وجبات يُسجّل هنا كتزويد بالكمية الفعلية.',
+                l10nOf(context).inventoryFooterNote,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: DakhlTokens.muted, height: 1.5),
               ),
@@ -715,7 +737,7 @@ class _ProductCardNarrow extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${product.group.isNotEmpty ? product.group : 'عام'}${product.code.isNotEmpty ? ' · ${product.code}' : ''}',
+                      '${product.group.isNotEmpty ? product.group : l10nOf(context).inventoryGeneralGroup}${product.code.isNotEmpty ? ' · ${product.code}' : ''}',
                       style: Theme.of(context).textTheme.bodySmall
                           ?.copyWith(color: DakhlTokens.muted),
                     ),
@@ -723,7 +745,7 @@ class _ProductCardNarrow extends StatelessWidget {
                 ),
               ),
               DakhlBadge(
-                product.statusLabel,
+                product.statusLabel(l10nOf(context)),
                 error: product.low || product.archived,
               ),
             ],
@@ -736,7 +758,9 @@ class _ProductCardNarrow extends StatelessWidget {
             runSpacing: 4,
             children: [
               Text(
-                'السعر: ${CatalogFormatters.formatPrice(product.price)} د.ع',
+                l10nOf(context).inventoryCardPrice(
+                  CatalogFormatters.formatPrice(product.price),
+                ),
                 style: DakhlTokens.numberStyle.copyWith(
                   fontWeight: FontWeight.w600,
                   fontSize: 14,
@@ -744,8 +768,16 @@ class _ProductCardNarrow extends StatelessWidget {
               ),
               Text(
                 product.tracked
-                    ? 'المتوفر: ${CatalogFormatters.formatQuantity(product.availableUnits)} ${product.unit}'
-                    : 'غير متتبّع',
+                    ? l10nOf(context).inventoryCardAvailable(
+                        CatalogFormatters.formatQuantity(
+                          product.availableUnits,
+                        ),
+                        CatalogFormatters.displayUnit(
+                          product.unit,
+                          l10nOf(context),
+                        ),
+                      )
+                    : l10nOf(context).inventoryUntracked,
                 style: DakhlTokens.numberStyle.copyWith(
                   color: product.tracked && product.low
                       ? DakhlTokens.red
@@ -764,18 +796,18 @@ class _ProductCardNarrow extends StatelessWidget {
             alignment: WrapAlignment.end,
             children: [
               DakhlButton(
-                label: 'تعديل',
+                label: l10nOf(context).actionEdit,
                 kind: DakhlButtonKind.quiet,
                 onPressed: onEdit,
               ),
               if (product.tracked) ...[
                 DakhlButton(
-                  label: 'تزويد / تسوية',
+                  label: l10nOf(context).inventoryMovementButton,
                   kind: DakhlButtonKind.quiet,
                   onPressed: onStock,
                 ),
                 DakhlButton(
-                  label: 'الحركة',
+                  label: l10nOf(context).inventoryHistoryButton,
                   kind: DakhlButtonKind.quiet,
                   onPressed: onHistory,
                 ),

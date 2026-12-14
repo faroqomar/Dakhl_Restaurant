@@ -88,7 +88,12 @@ void main() {
       jsonDecode(payload.value!.payload).keys,
       unorderedEquals(['schemaVersion', 'lastRouteId', 'shortcuts']),
     );
-    await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+    await tester.pumpWidget(
+      DakhlRestaurantApp(
+        initialLocale: const Locale('ar'),
+        preferencesStore: store,
+      ),
+    );
     await tester.pumpAndSettle();
     expect(
       tester

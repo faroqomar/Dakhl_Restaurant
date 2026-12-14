@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
 import '../ui/dakhl_ui.dart';
 
 enum DailyRegisterField { remaining, balance, total }
@@ -60,10 +61,10 @@ class _DailyRegisterEditorState extends State<_DailyRegisterEditor> {
   bool _working = false, _dirty = false;
   String? _error;
   bool get _pending => widget.needsReadback();
-  String get _title => switch (widget.field) {
-    DailyRegisterField.remaining => 'الرصيد المتبقي',
-    DailyRegisterField.balance => 'الرصيد الكلي',
-    DailyRegisterField.total => 'مجموع المصاريف',
+  String _title(AppLocalizations l10n) => switch (widget.field) {
+    DailyRegisterField.remaining => l10n.registerRemainingTitle,
+    DailyRegisterField.balance => l10n.registerBalanceTitle,
+    DailyRegisterField.total => l10n.registerTotalTitle,
   };
   Future<void> _close() async {
     if (_working || _pending) return;
@@ -74,6 +75,7 @@ class _DailyRegisterEditorState extends State<_DailyRegisterEditor> {
 
   Future<void> _save({bool clear = false}) async {
     if (_working) return;
+    final l10n = l10nOf(context);
     setState(() => _working = true);
     try {
       final result = await widget.commit(
@@ -89,11 +91,11 @@ class _DailyRegisterEditorState extends State<_DailyRegisterEditor> {
       }
       setState(
         () => _error = _pending
-            ? 'لم يتأكد الحفظ؛ أعد التحقق قبل أي تغيير.'
-            : 'تعذّر الحفظ. راجع المبلغ وسبب التصحيح ثم أعد المحاولة.',
+            ? l10n.registerErrPending
+            : l10n.registerErrGeneric,
       );
     } on Object {
-      if (mounted) setState(() => _error = 'تعذّر إكمال الحفظ. بقيت مدخلاتك.');
+      if (mounted) setState(() => _error = l10n.registerErrComplete);
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -109,14 +111,15 @@ class _DailyRegisterEditorState extends State<_DailyRegisterEditor> {
   @override
   Widget build(BuildContext context) {
     final enabled = !_working && !_pending;
+    final l10n = l10nOf(context);
     return PopScope<void>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _close();
       },
       child: DakhlDialog(
-        title: _title,
-        subtitle: 'سجل يوم ${widget.date}',
+        title: _title(l10n),
+        subtitle: l10n.registerSubtitle(widget.date),
         onClose: enabled ? _close : null,
         body: Column(
           mainAxisSize: MainAxisSize.min,
@@ -124,7 +127,7 @@ class _DailyRegisterEditorState extends State<_DailyRegisterEditor> {
           children: [
             if (widget.field == DailyRegisterField.total)
               CheckboxListTile(
-                title: const Text('اعتماد مجموع الخانات تلقائياً'),
+                title: Text(l10n.registerAutomaticLabel),
                 value: _automatic,
                 onChanged: enabled
                     ? (value) => setState(() {
@@ -141,10 +144,10 @@ class _DailyRegisterEditorState extends State<_DailyRegisterEditor> {
               keyboardType: const TextInputType.numberWithOptions(signed: true),
               decoration: InputDecoration(
                 labelText: widget.field == DailyRegisterField.remaining
-                    ? 'المبلغ المتبقي · د.ع'
+                    ? l10n.registerRemainingAmountLabel
                     : widget.field == DailyRegisterField.total
-                    ? 'المجموع اليدوي · د.ع'
-                    : 'الرصيد الكلي لليومي · د.ع',
+                    ? l10n.registerManualTotalLabel
+                    : l10n.registerBalanceAmountLabel,
               ),
               onChanged: (_) => _dirty = true,
             ),
@@ -153,14 +156,16 @@ class _DailyRegisterEditorState extends State<_DailyRegisterEditor> {
               TextField(
                 controller: _reason,
                 enabled: enabled,
-                decoration: const InputDecoration(labelText: 'سبب التصحيح'),
+                decoration: InputDecoration(
+                  labelText: l10n.commonCorrectionReason,
+                ),
                 onChanged: (_) => _dirty = true,
               ),
             const SizedBox(height: 16),
             Text(switch (widget.field) {
-              DailyRegisterField.remaining => 'سجّل الباقي الفعلي بعد المصاريف المسجّلة حالياً. التغييرات اللاحقة في المصاريف والمبيعات والتحويلات تعدّل الباقي تلقائياً.',
-              DailyRegisterField.balance => 'يبقى الرصيد المسجّل ثابتاً بعد الإيداع، ولا يغيّر أي حساب آخر.',
-              DailyRegisterField.total => 'المجموع اليدوي يبقى ثابتاً حتى تغيّره أو ترجع للحساب التلقائي.',
+              DailyRegisterField.remaining => l10n.registerRemainingHelp,
+              DailyRegisterField.balance => l10n.registerBalanceHelp,
+              DailyRegisterField.total => l10n.registerTotalHelp,
             }),
             if (_error != null)
               Text(
@@ -172,16 +177,18 @@ class _DailyRegisterEditorState extends State<_DailyRegisterEditor> {
         actions: [
           TextButton(
             onPressed: enabled ? _close : null,
-            child: const Text('إلغاء'),
+            child: Text(l10n.actionCancel),
           ),
           if (widget.field == DailyRegisterField.balance && widget.canClear)
             TextButton(
               onPressed: enabled ? () => _save(clear: true) : null,
-              child: const Text('إزالة الرصيد المسجّل'),
+              child: Text(l10n.registerClearBalanceButton),
             ),
           FilledButton(
             onPressed: _working ? null : _save,
-            child: Text(_pending ? 'إعادة التحقق' : 'حفظ التغيير'),
+            child: Text(
+              _pending ? l10n.actionReverify : l10n.registerSaveButton,
+            ),
           ),
         ],
       ),

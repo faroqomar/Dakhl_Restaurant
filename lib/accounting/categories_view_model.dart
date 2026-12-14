@@ -5,6 +5,7 @@ import 'package:madar_application/madar_application.dart';
 
 import '../accounts/account_document.dart';
 import '../accounts/accounts_repository.dart';
+import '../accounts/core_categories.dart';
 import '../accounts/legacy_account_codec.dart';
 
 /// Supported primary vs additional categorization.
@@ -144,12 +145,7 @@ final class CategoriesViewModel extends ChangeNotifier {
 
   final AccountsRepository repository;
 
-  static const Map<String, String> coreBuiltIns = {
-    'samoon': 'الصمون',
-    'bread': 'الخبز',
-    'falafel': 'الفلافل',
-    'market': 'الأسواق',
-  };
+  static const Map<String, String> coreBuiltIns = coreCategoryNames;
 
   static bool isCoreBuiltIn(String id) => coreBuiltIns.containsKey(id);
 

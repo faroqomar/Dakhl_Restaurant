@@ -4,6 +4,7 @@ import 'package:madar_domain/madar_domain.dart' hide PaidSpendingStatement;
 
 import '../accounts/account_document.dart';
 import '../catalog/catalog_formatters.dart';
+import '../l10n/l10n.dart';
 import '../reports/restaurant_report.dart';
 import '../reports/reports_view_model.dart';
 import '../ui/dakhl_ui.dart';
@@ -15,6 +16,7 @@ import 'cash_adjustment_editor.dart';
 import 'daily_transfer_editor.dart';
 import 'daily_transfer_editor_controller.dart';
 import 'expense_editor_controller.dart';
+import 'payment_note_labels_l10n.dart';
 
 /// Approved daily/cash reference content backed by saved account records.
 /// Standalone external cash adjustments still require their accepted mapping;
@@ -65,14 +67,18 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
   String _from = '', _to = '', _type = '';
   int _page = 0;
   static const _pageSize = 25;
+  AppLocalizations get _l10n => l10nOf(context);
   DailyCashQueries get _queries => DailyCashQueries(
     widget.controller?.spending.account ??
         widget.readAccount?.call() ??
         widget.document,
+    labels: paymentNoteLabels(_l10n),
   );
   String _money(BigInt? amount) => amount == null
       ? '—'
-      : '${CatalogFormatters.formatPrice(amount.toInt())} د.ع';
+      : _l10n.accountingAmountIqd(
+          CatalogFormatters.formatPrice(amount.toInt()),
+        );
   @override
   void initState() {
     super.initState();
@@ -136,20 +142,14 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
       if (result is CapabilitySuccess<void>) {
         final saved = await delivery.save();
         if (mounted && saved is CapabilityFailure<void>) {
-          showDakhlToast(
-            context,
-            'تعذّر تصدير التقرير؛ بقي التقرير لإعادة المحاولة.',
-          );
+          showDakhlToast(context, _l10n.dailyReportExportRetryToast);
         }
       } else {
-        showDakhlToast(context, 'تعذّر تجهيز التقرير.');
+        showDakhlToast(context, _l10n.dailyReportPrepareFailedToast);
       }
     } on Object {
       if (mounted) {
-        showDakhlToast(
-          context,
-          'التقرير غير متاح الآن؛ ترتيب السجلات يحتاج خدمة مقارنة معتمدة.',
-        );
+        showDakhlToast(context, _l10n.dailyReportCollationFailedToast);
       }
     }
   }
@@ -164,7 +164,7 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
       (item) => (item as Map)['id'] == id,
     );
     if (id is! String || matches.length != 1) {
-      showDakhlToast(context, 'تعذّر العثور على التسديد المحفوظ لهذه الحركة.');
+      showDakhlToast(context, _l10n.dailyPaymentNotFoundToast);
       return;
     }
     if (widget.onOpenPayment != null) {
@@ -220,6 +220,7 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, layout) {
+      final l10n = l10nOf(context);
       final day = _queries.day(_date);
       final expenses = _queries.expenses(_date);
       final document =
@@ -228,10 +229,10 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
           widget.document;
       final categories = (document.toJson()['categories'] as List)
           .cast<Map<String, Object?>>();
-      String category(Object? id) =>
-          categories.where((c) => c['id'] == id).firstOrNull?['name']
-              as String? ??
-          'خانة';
+      String category(Object? id) => l10n.displayCategoryName(
+        id as String?,
+        categories.where((c) => c['id'] == id).firstOrNull?['name'] as String?,
+      );
       BigInt amount(Object? value) => BigInt.from(value as int? ?? 0);
       final dailyExpenses = expenses
           .where(
@@ -302,7 +303,7 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
           children: [
             Text(title, style: Theme.of(context).textTheme.titleLarge),
             const Divider(),
-            if (rows.isEmpty) const Text('لا توجد مصاريف لهذا اليوم.'),
+            if (rows.isEmpty) Text(l10n.dailyNoExpensesForDay),
             for (final row in rows)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -324,7 +325,7 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                     ),
                     Text(row['note'] as String? ?? ''),
                     IconButton(
-                      tooltip: 'تعديل المصروف',
+                      tooltip: l10n.dailyEditExpenseTooltip,
                       onPressed: row['kind'] == 'supplier-payment'
                           ? (widget.onOpenPayment == null &&
                                     widget.onPayments == null
@@ -343,20 +344,24 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
       );
       final primary = expensesPanel(
         dailyExpenses.skip(page * _pageSize).take(_pageSize).toList(),
-        'مصاريف الرصيد اليومي',
+        l10n.dailyDailyExpensesPanelTitle,
       );
       final secondary = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          expensesPanel(cashExpenses, 'مصاريف القاصة', cashShare: true),
+          expensesPanel(
+            cashExpenses,
+            l10n.dailyCashboxExpensesPanelTitle,
+            cashShare: true,
+          ),
           const SizedBox(height: 16),
           DakhlPanel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                metric('مجموع مصاريف القاصة', cashTotal),
+                metric(l10n.dailyCashboxExpensesTotalMetric, cashTotal),
                 const Divider(),
-                metric('الرصيد المتبقي من اليومي', day.remaining),
+                metric(l10n.dailyRemainingCashMetric, day.remaining),
                 OutlinedButton(
                   onPressed: widget.onRegisterEdit == null
                       ? null
@@ -364,14 +369,14 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                           DailyRegisterField.remaining,
                           _date,
                         ),
-                  child: const Text('تسجيل الرصيد المتبقي'),
+                  child: Text(l10n.dailyRecordRemainingButton),
                 ),
-                const Text('التحويل للقاصة ينخصم من هذا الرصيد.'),
+                Text(l10n.dailyTransferRemainingNote),
                 FilledButton(
                   onPressed: widget.controller?.postingEnabled == true
                       ? _transfer
                       : null,
-                  child: const Text('تحويل من رصيد اليوم'),
+                  child: Text(l10n.dailyTransferToCashboxButton),
                 ),
               ],
             ),
@@ -382,19 +387,23 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'تتبّع الدجاج',
+                  l10n.dailyChickenTitle,
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                const Text('أعداد فقط · خارج مجموع المصاريف'),
-                Text('الدجاج المصروف: ${savedDay?['chickenUsed'] ?? '—'}'),
-                Text('الدجاج المتبقي: ${savedDay?['chickenLeft'] ?? '—'}'),
+                Text(l10n.dailyChickenSubtitle),
+                Text(
+                  l10n.dailyChickenUsed('${savedDay?['chickenUsed'] ?? '—'}'),
+                ),
+                Text(
+                  l10n.dailyChickenLeft('${savedDay?['chickenLeft'] ?? '—'}'),
+                ),
                 if (widget.onChickenEdit != null)
                   OutlinedButton(
                     onPressed: () async {
                       await widget.onChickenEdit!(_date);
                       _changed();
                     },
-                    child: const Text('تعديل الأعداد'),
+                    child: Text(l10n.dailyChickenEditButton),
                   ),
               ],
             ),
@@ -412,7 +421,7 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
               runSpacing: 12,
               children: [
                 Text(
-                  widget.cash ? 'القاصة' : 'المصاريف اليومية',
+                  widget.cash ? l10n.dailyCashTitle : l10n.dailyExpensesTitle,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
                 Wrap(
@@ -421,27 +430,27 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                   children: [
                     if (!widget.cash) ...[
                       IconButton(
-                        tooltip: 'اليوم السابق',
+                        tooltip: l10n.dailyPrevDayTooltip,
                         onPressed: () => _shift(-1),
-                        icon: const Icon(Icons.chevron_right),
+                        icon: const Icon(Icons.chevron_left),
                       ),
                       OutlinedButton(onPressed: _pickDate, child: Text(_date)),
                       OutlinedButton(
                         onPressed: widget.onDateCorrection == null
                             ? null
                             : () => widget.onDateCorrection!(_date),
-                        child: const Text('تصحيح التاريخ'),
+                        child: Text(l10n.dailyFixDateButton),
                       ),
                       IconButton(
-                        tooltip: 'اليوم التالي',
+                        tooltip: l10n.dailyNextDayTooltip,
                         onPressed: () => _shift(1),
-                        icon: const Icon(Icons.chevron_left),
+                        icon: const Icon(Icons.chevron_right),
                       ),
                       OutlinedButton(
                         onPressed: widget.onReview == null
                             ? null
                             : () => widget.onReview!(_date),
-                        child: const Text('مراجعة اليوم'),
+                        child: Text(l10n.dailyReviewDayButton),
                       ),
                     ],
                     OutlinedButton(
@@ -450,13 +459,13 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                               widget.delivery != null
                           ? _pdf
                           : null,
-                      child: const Text('تصدير PDF'),
+                      child: Text(l10n.actionExportPdf),
                     ),
                     if (widget.cash)
                       FilledButton.icon(
                         onPressed: () => _cashAdjustment(),
                         icon: const Icon(Icons.add),
-                        label: const Text('إيداع أو سحب مباشر'),
+                        label: Text(l10n.dailyCashDirectButton),
                       ),
                     if (!widget.cash)
                       FilledButton.icon(
@@ -464,12 +473,12 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                             ? () => _editExpense()
                             : null,
                         icon: const Icon(Icons.add),
-                        label: const Text('إضافة مصروف'),
+                        label: Text(l10n.dailyAddExpenseButton),
                       ),
                     if (widget.onCategories != null)
                       OutlinedButton(
                         onPressed: widget.onCategories,
-                        child: const Text('الخانات'),
+                        child: Text(l10n.dailyCategoriesButton),
                       ),
                   ],
                 ),
@@ -478,12 +487,10 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
             const SizedBox(height: 20),
             if (widget.cash) ...[
               Text(
-                'رصيد القاصة: ${_money(_queries.cashBalance)}',
+                l10n.dailyCashBalanceHeading(_money(_queries.cashBalance)),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
-              const Text(
-                'الإيداع والسحب الخارجي يحتاجان حساباً مقابلاً معتمداً قبل الترحيل.',
-              ),
+              Text(l10n.dailyCashExternalMappingNote),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 12,
@@ -492,8 +499,8 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                   SizedBox(
                     width: 180,
                     child: TextFormField(
-                      decoration: const InputDecoration(
-                        labelText: 'من تاريخ YYYY-MM-DD',
+                      decoration: InputDecoration(
+                        labelText: l10n.dailyCashFromDateLabel,
                       ),
                       onChanged: (value) {
                         try {
@@ -517,8 +524,8 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                   SizedBox(
                     width: 180,
                     child: TextFormField(
-                      decoration: const InputDecoration(
-                        labelText: 'إلى تاريخ YYYY-MM-DD',
+                      decoration: InputDecoration(
+                        labelText: l10n.dailyCashToDateLabel,
                       ),
                       onChanged: (value) {
                         try {
@@ -541,10 +548,16 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                   ),
                   DropdownButton<String>(
                     value: _type,
-                    items: const [
-                      DropdownMenuItem(value: '', child: Text('الكل')),
-                      DropdownMenuItem(value: 'deposit', child: Text('إيداع')),
-                      DropdownMenuItem(value: 'withdrawal', child: Text('سحب')),
+                    items: [
+                      DropdownMenuItem(value: '', child: Text(l10n.commonAll)),
+                      DropdownMenuItem(
+                        value: 'deposit',
+                        child: Text(l10n.dailyCashTypeDeposit),
+                      ),
+                      DropdownMenuItem(
+                        value: 'withdrawal',
+                        child: Text(l10n.dailyCashTypeWithdrawal),
+                      ),
                     ],
                     onChanged: (value) => setState(() {
                       _type = value ?? '';
@@ -559,23 +572,26 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (orderingUnavailable)
-                      const DakhlStatus(
-                        message: 'ترتيب حركات القاصة غير متاح حالياً. بيانات الحساب محفوظة.',
-                      ),
+                      DakhlStatus(message: l10n.dailyCashOrderingUnavailable),
                     if (!orderingUnavailable && movements.isEmpty)
-                      const Text('لا توجد حركات تطابق التصفية.'),
+                      Text(l10n.dailyCashNoMovements),
                     for (final row
                         in movements.skip(page * _pageSize).take(_pageSize))
                       ListTile(
                         title: Text(
-                          '${row['type'] == 'deposit' ? 'إيداع' : 'سحب'} · ${_money(amount(row['amount']))}',
+                          l10n.dailyCashMovementTitle(
+                            row['type'] == 'deposit'
+                                ? l10n.dailyCashTypeDeposit
+                                : l10n.dailyCashTypeWithdrawal,
+                            _money(amount(row['amount'])),
+                          ),
                         ),
                         subtitle: Text(
-                          '${row['date']} · ${row['note'] ?? ''}\nالرصيد بعد الحركة: ${_money(balances[(row['kind']! as String, row['id']! as String)])}',
+                          '${row['date']} · ${row['note'] ?? ''}\n${l10n.dailyCashBalanceAfter(_money(balances[(row['kind']! as String, row['id']! as String)]))}',
                         ),
                         trailing: row['kind'] == 'transfer'
                             ? IconButton(
-                                tooltip: 'تعديل التحويل',
+                                tooltip: l10n.dailyCashEditTransferTooltip,
                                 onPressed: widget.controller == null
                                     ? null
                                     : () {
@@ -595,13 +611,13 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                               )
                             : row['kind'] == 'cash'
                             ? IconButton(
-                                tooltip: 'تعديل الحركة',
+                                tooltip: l10n.dailyCashEditMovementTooltip,
                                 onPressed: () => _cashAdjustment(row),
                                 icon: const Icon(Icons.edit_outlined),
                               )
                             : row['kind'] == 'supplier-payment'
                             ? IconButton(
-                                tooltip: 'فتح التسديد',
+                                tooltip: l10n.dailyCashOpenPaymentTooltip,
                                 onPressed:
                                     widget.onOpenPayment == null &&
                                         widget.onPayments == null
@@ -611,7 +627,7 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                               )
                             : row['kind'] == 'expense'
                             ? IconButton(
-                                tooltip: 'فتح المصروف',
+                                tooltip: l10n.dailyCashOpenExpenseTooltip,
                                 onPressed: widget.controller == null
                                     ? null
                                     : () {
@@ -632,15 +648,15 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                 ),
               ),
             ] else ...[
-              Text('صافي التحصيل لليوم بعد المرتجعات: ${_money(day.netSales)}'),
+              Text(l10n.dailyNetSalesLine(_money(day.netSales))),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 32,
                 runSpacing: 12,
                 children: [
-                  metric('مصروف اليومي', day.dailySpent),
-                  metric('الرصيد الكلي اليومي', day.recordedBalance),
-                  metric('مجموع مصروف اليومي', day.total),
+                  metric(l10n.dailyMetricDailySpent, day.dailySpent),
+                  metric(l10n.dailyMetricTotalBalance, day.recordedBalance),
+                  metric(l10n.dailyMetricExpensesTotal, day.total),
                 ],
               ),
               Wrap(
@@ -653,7 +669,7 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                             DailyRegisterField.balance,
                             _date,
                           ),
-                    child: const Text('تعديل الرصيد الكلي'),
+                    child: Text(l10n.dailyEditTotalBalanceButton),
                   ),
                   OutlinedButton(
                     onPressed: widget.onRegisterEdit == null
@@ -662,7 +678,7 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
                             DailyRegisterField.total,
                             _date,
                           ),
-                    child: const Text('تعديل مجموع المصاريف'),
+                    child: Text(l10n.dailyEditExpensesTotalButton),
                   ),
                 ],
               ),
@@ -689,19 +705,19 @@ class _DailyCashSurfaceState extends State<DailyCashSurface> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 IconButton(
-                  tooltip: 'الصفحة السابقة',
+                  tooltip: l10n.commonPreviousPage,
                   onPressed: page > 0
                       ? () => setState(() => _page = page - 1)
                       : null,
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const Icon(Icons.chevron_left),
                 ),
                 Text('${page + 1} / $pageCount'),
                 IconButton(
-                  tooltip: 'الصفحة التالية',
+                  tooltip: l10n.commonNextPage,
                   onPressed: page + 1 < pageCount
                       ? () => setState(() => _page = page + 1)
                       : null,
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const Icon(Icons.chevron_right),
                 ),
               ],
             ),

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart';
@@ -23,8 +25,8 @@ Future<bool?> showProductCreateDialog(
   final formKey = GlobalKey<_ProductFormDialogState>();
   return showDakhlDialog<bool>(
     context: context,
-    title: 'إضافة صنف',
-    subtitle: 'سعر البيع والكمية مستقلّان عن مواد الموردين.',
+    title: l10nOf(context).productDialogAddTitle,
+    subtitle: l10nOf(context).productDialogSubtitle,
     wide: true,
     canDismiss: () async =>
         await formKey.currentState?._confirmDismiss() ?? false,
@@ -48,8 +50,8 @@ Future<bool?> showProductEditDialog(
   final formKey = GlobalKey<_ProductFormDialogState>();
   return showDakhlDialog<bool>(
     context: context,
-    title: 'تعديل الصنف',
-    subtitle: 'سعر البيع والكمية مستقلّان عن مواد الموردين.',
+    title: l10nOf(context).productDialogEditTitle,
+    subtitle: l10nOf(context).productDialogSubtitle,
     wide: true,
     canDismiss: () async =>
         await formKey.currentState?._confirmDismiss() ?? false,
@@ -101,6 +103,24 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   bool _dirty = false;
   String? _formError;
 
+  bool _unitInitialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_unitInitialized) {
+      _unitInitialized = true;
+      // The stored unit is canonical Arabic; show the default unit in the
+      // active language and map it back to canonical on save.
+      _unitController.text = _isNew
+          ? l10nOf(context).commonPiece
+          : CatalogFormatters.displayUnit(
+              _controller.draft.unit,
+              l10nOf(context),
+            );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -112,12 +132,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       _controller = ProductPhotoDraftController.forNew(
         viewModel: widget.viewModel,
         id: generatedId,
-        unit: 'قطعة',
         trackStock: true,
       );
       _nameController = TextEditingController();
       _codeController = TextEditingController();
-      _unitController = TextEditingController(text: 'قطعة');
+      // Prefilled with the localized default unit in didChangeDependencies;
+      // localizations are not available during initState.
+      _unitController = TextEditingController();
       _groupController = TextEditingController();
       _priceController = TextEditingController(text: '0');
       _minStockController = TextEditingController(text: '0');
@@ -136,7 +157,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       final draft = _controller.draft;
       _nameController = TextEditingController(text: draft.name);
       _codeController = TextEditingController(text: draft.code);
-      _unitController = TextEditingController(text: draft.unit);
+      // Filled with the localized unit in didChangeDependencies.
+      _unitController = TextEditingController();
       _groupController = TextEditingController(text: draft.group);
       _priceController = TextEditingController(text: draft.price.toString());
       _minStockController = TextEditingController(
@@ -211,7 +233,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(
-        () => _formError = CatalogFormatters.errorMessage('required_name'),
+        () => _formError = CatalogFormatters.errorMessage(
+          'required_name',
+          l10nOf(context),
+        ),
       );
       return;
     }
@@ -234,13 +259,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       setState(
         () => _formError =
             error is DomainValidationException && error.code == 'invalid_sign'
-            ? 'سعر البيع لا يمكن أن يكون سالباً.'
-            : 'أدخل سعر بيع صحيحاً ضمن الحدود المسموحة.',
+            ? l10nOf(context).productErrNegativePrice
+            : l10nOf(context).productErrInvalidPrice,
       );
       return;
     }
     if (price < 0) {
-      setState(() => _formError = 'سعر البيع لا يمكن أن يكون سالباً.');
+      setState(() => _formError = l10nOf(context).productErrNegativePrice);
       return;
     }
     try {
@@ -251,9 +276,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       );
       minStock = num.parse(ExactDecimal.fromUnits(minimumUnits, 3).toString());
     } catch (_) {
-      setState(
-        () => _formError = 'أدخل حداً أدنى صحيحاً للمخزون ضمن الحدود المسموحة.',
-      );
+      setState(() => _formError = l10nOf(context).productErrInvalidMinStock);
       return;
     }
 
@@ -265,9 +288,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     draft.price = price;
     draft.archived = _archived;
     if (!_hasHistory) {
-      draft.unit = _unitController.text.trim().isEmpty
-          ? 'قطعة'
-          : _unitController.text.trim();
+      final unit = _unitController.text.trim();
+      draft.unit = unit.isEmpty
+          ? CatalogFormatters.canonicalUnit
+          : CatalogFormatters.storedUnit(unit, l10nOf(context));
       draft.trackStock = _trackStock;
     }
     draft.minStock = _trackStock ? minStock : 0;
@@ -286,6 +310,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
           setState(
             () => _formError = CatalogFormatters.errorMessage(
               'invalid_stock_quantity',
+              l10nOf(context),
             ),
           );
           return;
@@ -298,7 +323,9 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               _openingDateController.text,
             );
           } on Object {
-            setState(() => _formError = 'تاريخ الكمية الافتتاحية غير صالح.');
+            setState(
+              () => _formError = l10nOf(context).productErrInvalidOpeningDate,
+            );
             return;
           }
 
@@ -309,7 +336,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
             effectiveDate: effectiveDate,
             kind: StockEntryKind.opening,
             createdAt: CatalogFormatters.currentIsoTimestamp(),
-            note: 'كمية افتتاحية',
+            // Persisted canonically; localized only when displayed.
+            note: CatalogFormatters.canonicalOpeningNote,
           );
         }
       }
@@ -327,7 +355,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       case CapabilitySuccess<AccountDocument>(:final value):
         if (!identical(widget.viewModel.repository.document, value)) {
           setState(
-            () => _formError = CatalogFormatters.errorMessage('stale_revision'),
+            () => _formError = CatalogFormatters.errorMessage(
+              'stale_revision',
+              l10nOf(context),
+            ),
           );
           return;
         }
@@ -335,10 +366,17 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         if (mounted) Navigator.of(context).pop(true);
       case CapabilityFailure(:final code):
         if (mounted) {
-          setState(() => _formError = CatalogFormatters.errorMessage(code));
+          setState(
+            () => _formError = CatalogFormatters.errorMessage(
+              code,
+              l10nOf(context),
+            ),
+          );
         }
       case CapabilityCancelled():
-        if (mounted) setState(() => _formError = 'تم إلغاء عملية الحفظ.');
+        if (mounted) {
+          setState(() => _formError = l10nOf(context).productErrCancelled);
+        }
     }
   }
 
@@ -366,7 +404,10 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
       case CapabilitySuccess<AccountDocument>(:final value):
         if (!identical(widget.viewModel.repository.document, value)) {
           setState(
-            () => _formError = CatalogFormatters.errorMessage('stale_revision'),
+            () => _formError = CatalogFormatters.errorMessage(
+              'stale_revision',
+              l10nOf(context),
+            ),
           );
           return;
         }
@@ -383,10 +424,19 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
         setState(() => _archived = next);
       case CapabilityFailure(:final code):
         if (mounted) {
-          setState(() => _formError = CatalogFormatters.errorMessage(code));
+          setState(
+            () => _formError = CatalogFormatters.errorMessage(
+              code,
+              l10nOf(context),
+            ),
+          );
         }
       case CapabilityCancelled():
-        if (mounted) setState(() => _formError = 'تم إلغاء العملية.');
+        if (mounted) {
+          setState(
+            () => _formError = l10nOf(context).productErrOperationCancelled,
+          );
+        }
     }
   }
 
@@ -418,14 +468,14 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 // Product Name & Barcode
                 if (stacked) ...[
                   DakhlField(
-                    label: 'اسم الصنف',
+                    label: l10nOf(context).productNameLabel,
                     controller: _nameController,
                     onChanged: (_) => _markDirty(),
                     enabled: !isBusy,
                     autofocus: true,
                   ),
                   DakhlField(
-                    label: 'رمز الصنف / الباركود (اختياري)',
+                    label: l10nOf(context).productCodeLabel,
                     controller: _codeController,
                     onChanged: (_) => _markDirty(),
                     enabled: !isBusy,
@@ -437,7 +487,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       Expanded(
                         flex: 2,
                         child: DakhlField(
-                          label: 'اسم الصنف',
+                          label: l10nOf(context).productNameLabel,
                           controller: _nameController,
                           onChanged: (_) => _markDirty(),
                           enabled: !isBusy,
@@ -447,7 +497,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       const SizedBox(width: 14),
                       Expanded(
                         child: DakhlField(
-                          label: 'رمز الصنف / الباركود (اختياري)',
+                          label: l10nOf(context).productCodeLabel,
                           controller: _codeController,
                           onChanged: (_) => _markDirty(),
                           enabled: !isBusy,
@@ -459,22 +509,22 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 // Unit, Group & Price
                 if (stacked) ...[
                   DakhlField(
-                    label: 'الوحدة',
+                    label: l10nOf(context).productUnitLabel,
                     controller: _unitController,
                     onChanged: (_) => _markDirty(),
                     enabled: !isBusy && !_hasHistory,
                     helperText: _hasHistory
-                        ? 'الوحدة ثابتة لوجود حركات سابقة'
+                        ? l10nOf(context).productUnitLockedHelper
                         : null,
                   ),
                   DakhlField(
-                    label: 'المجموعة (اختياري)',
+                    label: l10nOf(context).productGroupLabel,
                     controller: _groupController,
                     onChanged: (_) => _markDirty(),
                     enabled: !isBusy,
                   ),
                   DakhlField(
-                    label: 'سعر البيع بالدينار · د.ع',
+                    label: l10nOf(context).productPriceLabel,
                     controller: _priceController,
                     kind: DakhlFieldKind.money,
                     onChanged: (_) => _markDirty(),
@@ -486,19 +536,19 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     children: [
                       Expanded(
                         child: DakhlField(
-                          label: 'الوحدة',
+                          label: l10nOf(context).productUnitLabel,
                           controller: _unitController,
                           onChanged: (_) => _markDirty(),
                           enabled: !isBusy && !_hasHistory,
                           helperText: _hasHistory
-                              ? 'الوحدة ثابتة لوجود حركات سابقة'
+                              ? l10nOf(context).productUnitLockedHelper
                               : null,
                         ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: DakhlField(
-                          label: 'المجموعة (اختياري)',
+                          label: l10nOf(context).productGroupLabel,
                           controller: _groupController,
                           onChanged: (_) => _markDirty(),
                           enabled: !isBusy,
@@ -507,7 +557,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       const SizedBox(width: 14),
                       Expanded(
                         child: DakhlField(
-                          label: 'سعر البيع بالدينار · د.ع',
+                          label: l10nOf(context).productPriceLabel,
                           controller: _priceController,
                           kind: DakhlFieldKind.money,
                           onChanged: (_) => _markDirty(),
@@ -523,7 +573,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 Semantics(
                   header: true,
                   child: Text(
-                    'صورة مرجعية للصنف',
+                    l10nOf(context).productPhotoSectionTitle,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
                   ),
@@ -531,8 +581,13 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                 const SizedBox(height: 4),
                 Text(
                   preview.hasPhoto
-                      ? 'الصورة المختارة: ${preview.label}'
-                      : 'بدون صورة مرجعية',
+                      ? l10nOf(context).productPhotoSelected(
+                          ProductPhotoReference.labelFor(
+                            preview.key,
+                            l10nOf(context),
+                          ),
+                        )
+                      : l10nOf(context).productPhotoNone,
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: DakhlTokens.muted),
                 ),
@@ -590,14 +645,14 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'تتبّع كمية هذا الصنف',
+                                  l10nOf(context).productTrackStockLabel,
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(fontWeight: FontWeight.w600),
                                 ),
                                 Text(
                                   _hasHistory
-                                      ? 'التتبّع ثابت لوجود حركات أو مبيعات مسجلة.'
-                                      : 'ألغِ التتبّع للوجبات التي لا تبيعها بكمية مخزنية محددة. بعد تسجيل حركة تبقى طريقة التتبّع ثابتة.',
+                                      ? l10nOf(context).productTrackStockLocked
+                                      : l10nOf(context).productTrackStockHint,
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
                                         color: DakhlTokens.muted,
@@ -615,21 +670,21 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                         if (_isNew) ...[
                           if (stacked) ...[
                             DakhlField(
-                              label: 'الكمية الافتتاحية',
+                              label: l10nOf(context).productOpeningQtyLabel,
                               controller: _openingQtyController,
                               kind: DakhlFieldKind.quantity,
                               onChanged: (_) => _markDirty(),
                               enabled: !isBusy,
                             ),
                             DakhlField(
-                              label: 'تاريخ الكمية',
+                              label: l10nOf(context).productOpeningDateLabel,
                               controller: _openingDateController,
                               kind: DakhlFieldKind.date,
                               onChanged: (_) => _markDirty(),
                               enabled: !isBusy,
                             ),
                             DakhlField(
-                              label: 'تنبيه عند وصول الكمية إلى (الحد الأدنى)',
+                              label: l10nOf(context).productMinStockAlertLabel,
                               controller: _minStockController,
                               kind: DakhlFieldKind.quantity,
                               onChanged: (_) => _markDirty(),
@@ -641,7 +696,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                               children: [
                                 Expanded(
                                   child: DakhlField(
-                                    label: 'الكمية الافتتاحية',
+                                    label: l10nOf(context)
+                                        .productOpeningQtyLabel,
                                     controller: _openingQtyController,
                                     kind: DakhlFieldKind.quantity,
                                     onChanged: (_) => _markDirty(),
@@ -651,7 +707,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: DakhlField(
-                                    label: 'تاريخ الكمية',
+                                    label: l10nOf(context)
+                                        .productOpeningDateLabel,
                                     controller: _openingDateController,
                                     kind: DakhlFieldKind.date,
                                     onChanged: (_) => _markDirty(),
@@ -661,7 +718,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                                 const SizedBox(width: 14),
                                 Expanded(
                                   child: DakhlField(
-                                    label: 'الحد الأدنى للمخزون',
+                                    label: l10nOf(context).productMinStockLabel,
                                     controller: _minStockController,
                                     kind: DakhlFieldKind.quantity,
                                     onChanged: (_) => _markDirty(),
@@ -672,7 +729,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                             ),
                         ] else ...[
                           DakhlField(
-                            label: 'تنبيه عند وصول الكمية إلى (الحد الأدنى للمخزون)',
+                            label: l10nOf(context).productMinStockLongLabel,
                             controller: _minStockController,
                             kind: DakhlFieldKind.quantity,
                             onChanged: (_) => _markDirty(),
@@ -692,8 +749,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                     children: [
                       DakhlButton(
                         label: _archived
-                            ? 'استعادة الصنف للبيع'
-                            : 'إيقاف الصنف مؤقتاً',
+                            ? l10nOf(context).productRestoreAction
+                            : l10nOf(context).productDisableAction,
                         kind: _archived
                             ? DakhlButtonKind.primary
                             : DakhlButtonKind.danger,
@@ -703,8 +760,8 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                       Expanded(
                         child: Text(
                           _archived
-                              ? 'الصنف موقوف حالياً ولا يظهر في شاشة البيع.'
-                              : 'إيقاف الصنف يخفيه من المبيعات مع الاحتفاظ بكافة سجلاته.',
+                              ? l10nOf(context).productDisabledHint
+                              : l10nOf(context).productActiveHint,
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: DakhlTokens.muted),
                         ),
@@ -723,7 +780,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                   alignment: WrapAlignment.end,
                   children: [
                     DakhlButton(
-                      label: 'إلغاء',
+                      label: l10nOf(context).actionCancel,
                       kind: DakhlButtonKind.secondary,
                       onPressed: isBusy
                           ? null
@@ -735,7 +792,7 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
                             },
                     ),
                     DakhlButton(
-                      label: 'حفظ التغيير',
+                      label: l10nOf(context).registerSaveButton,
                       kind: DakhlButtonKind.primary,
                       busy: isBusy,
                       onPressed: isBusy ? null : _handleSave,
@@ -767,10 +824,10 @@ class _PhotoReferenceThumbnail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final assetPath = ProductPhotoReference.assetPaths[photoKey];
-    final label = ProductPhotoReference.labels[photoKey] ?? photoKey;
+    final label = ProductPhotoReference.labelFor(photoKey, l10nOf(context));
 
     return Semantics(
-      label: 'اختيار صورة $label',
+      label: l10nOf(context).productChoosePhotoTooltip(label),
       selected: isSelected,
       button: true,
       enabled: enabled,
@@ -834,7 +891,7 @@ class _NoPhotoThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'بدون صورة',
+    label: l10nOf(context).productNoPhoto,
     selected: isSelected,
     button: true,
     enabled: enabled,
@@ -855,7 +912,7 @@ class _NoPhotoThumbnail extends StatelessWidget {
         alignment: Alignment.center,
         child: ExcludeSemantics(
           child: Text(
-            'بدون\nصورة',
+            l10nOf(context).productNoPhotoStacked,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               fontSize: 11,

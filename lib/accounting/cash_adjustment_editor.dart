@@ -3,6 +3,7 @@ import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart';
 
 import '../catalog/catalog_formatters.dart';
+import '../l10n/l10n.dart';
 import '../ui/components.dart';
 import '../ui/dialogs.dart';
 import 'journal_command_host.dart';
@@ -18,10 +19,13 @@ Future<bool?> showCashAdjustmentEditor(
   ValueChanged<bool>? onPendingInputChanged,
 }) {
   final key = GlobalKey<_CashAdjustmentFormState>();
+  final l10n = l10nOf(context);
   return showDakhlDialog<bool>(
     context: context,
-    title: source == null ? 'حركة مباشرة للقاصة' : 'تعديل حركة القاصة',
-    subtitle: 'إيداع أو سحب مباشر بتاريخ وملاحظة.',
+    title: source == null
+        ? l10n.cashAdjustmentAddTitle
+        : l10n.cashAdjustmentEditTitle,
+    subtitle: l10n.cashAdjustmentSubtitle,
     body: _CashAdjustmentForm(
       key: key,
       model: model,
@@ -128,15 +132,16 @@ class _CashAdjustmentFormState extends State<_CashAdjustmentForm> {
   Future<void> _save({bool deleting = false}) async {
     final model = _model;
     if (model == null || _busy || !_mapped) return;
+    final l10n = l10nOf(context);
     if (deleting && !_unknown) {
       final confirmed = await showDakhlDialog<bool>(
         context: context,
-        title: 'حذف حركة القاصة؟',
-        body: const Text('يُحفظ سبب الحذف ويُعكس أثر الحركة الأصلية.'),
+        title: l10n.cashAdjustmentDeleteTitle,
+        body: Text(l10n.cashAdjustmentDeleteBody),
         actions: [
           Builder(
             builder: (ctx) => DakhlButton(
-              label: 'حذف الحركة',
+              label: l10n.cashAdjustmentDeleteButton,
               kind: DakhlButtonKind.danger,
               onPressed: () => Navigator.of(ctx).pop(true),
             ),
@@ -208,11 +213,11 @@ class _CashAdjustmentFormState extends State<_CashAdjustmentForm> {
       } else {
         if (!model.needsReadback) _captured = null;
         _error = model.needsReadback
-            ? 'تعذّر تأكيد الحفظ. أعد التحقق من الحركة نفسها قبل أي محاولة أخرى.'
-            : 'لم تُحفظ الحركة. تحقق من البيانات وأهلية الحركة الأصلية ثم أعد المحاولة.';
+            ? l10n.cashAdjustmentErrPending
+            : l10n.cashAdjustmentErrFailed;
       }
     } on Object {
-      _error = 'تعذّر إعداد الحركة. تحقق من التاريخ والمبلغ وسبب التصحيح.';
+      _error = l10n.cashAdjustmentErrPrepare;
       if (!(model.needsReadback)) _captured = null;
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -230,92 +235,97 @@ class _CashAdjustmentFormState extends State<_CashAdjustmentForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (!_mapped)
-        const DakhlStatus(
-          message: 'الحفظ غير متاح حتى تحديد المعالجة المحاسبية المعتمدة لهذه الحركة.',
+  Widget build(BuildContext context) {
+    final l10n = l10nOf(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!_mapped) DakhlStatus(message: l10n.cashAdjustmentUnmapped),
+        if (widget.source != null && !_eligible)
+          DakhlStatus(message: l10n.cashAdjustmentIneligible),
+        DakhlSelect<String>(
+          label: l10n.cashAdjustmentTypeLabel,
+          enabled: !_blocked,
+          value: ['deposit', 'withdrawal'].contains(_type) ? _type : null,
+          items: [
+            DropdownMenuItem(
+              value: 'deposit',
+              child: Text(l10n.dailyCashTypeDeposit),
+            ),
+            DropdownMenuItem(
+              value: 'withdrawal',
+              child: Text(l10n.dailyCashTypeWithdrawal),
+            ),
+          ],
+          onChanged: (v) {
+            if (v != null) {
+              _type = v;
+              _edit(v);
+            }
+          },
         ),
-      if (widget.source != null && !_eligible)
-        const DakhlStatus(
-          message:
-              'لا يوجد قيد أصلي مؤهل لتصحيح هذه الحركة. بياناتها محفوظة للعرض.',
-        ),
-      DakhlSelect<String>(
-        label: 'الحركة',
-        enabled: !_blocked,
-        value: ['deposit', 'withdrawal'].contains(_type) ? _type : null,
-        items: const [
-          DropdownMenuItem(value: 'deposit', child: Text('إيداع')),
-          DropdownMenuItem(value: 'withdrawal', child: Text('سحب')),
-        ],
-        onChanged: (v) {
-          if (v != null) {
-            _type = v;
-            _edit(v);
-          }
-        },
-      ),
-      DakhlField(
-        label: 'المبلغ · د.ع',
-        controller: _amount,
-        kind: DakhlFieldKind.money,
-        enabled: !_blocked,
-        onChanged: _edit,
-      ),
-      DakhlField(
-        label: 'التاريخ',
-        kind: DakhlFieldKind.date,
-        controller: _date,
-        enabled: !_blocked,
-        onChanged: _edit,
-      ),
-      DakhlField(
-        label: 'ملاحظة',
-        controller: _note,
-        enabled: !_blocked,
-        onChanged: _edit,
-        maxLines: 2,
-      ),
-      if (widget.source != null)
         DakhlField(
-          label: 'سبب التصحيح',
-          controller: _reason,
+          label: l10n.commonAmountIqd,
+          controller: _amount,
+          kind: DakhlFieldKind.money,
           enabled: !_blocked,
           onChanged: _edit,
         ),
-      if (_error != null) DakhlStatus(message: _error!),
-      DakhlButton(
-        label: _unknown ? 'إعادة التحقق من الحركة' : 'حفظ الحركة',
-        kind: DakhlButtonKind.primary,
-        busy: _busy,
-        onPressed:
-            _busy ||
-                !_mapped ||
-                (_model?.externallyBlocked ?? false) ||
-                (_model?.busy ?? false) ||
-                (_unknown
-                    ? false
-                    : !(_model?.postingEnabled ?? false) ||
-                          !_eligible ||
-                          !_valid)
-            ? null
-            : () => _save(),
-      ),
-      if (widget.source != null)
-        DakhlButton(
-          label: 'حذف الحركة',
-          kind: DakhlButtonKind.danger,
-          onPressed:
-              _blocked ||
-                  !_mapped ||
-                  !_eligible ||
-                  !(_model?.postingEnabled ?? false) ||
-                  _reason.text.trim().isEmpty
-              ? null
-              : () => _save(deleting: true),
+        DakhlField(
+          label: l10n.commonDate,
+          kind: DakhlFieldKind.date,
+          controller: _date,
+          enabled: !_blocked,
+          onChanged: _edit,
         ),
-    ],
-  );
+        DakhlField(
+          label: l10n.commonNote,
+          controller: _note,
+          enabled: !_blocked,
+          onChanged: _edit,
+          maxLines: 2,
+        ),
+        if (widget.source != null)
+          DakhlField(
+            label: l10n.commonCorrectionReason,
+            controller: _reason,
+            enabled: !_blocked,
+            onChanged: _edit,
+          ),
+        if (_error != null) DakhlStatus(message: _error!),
+        DakhlButton(
+          label: _unknown
+              ? l10n.cashAdjustmentReverifyButton
+              : l10n.cashAdjustmentSaveButton,
+          kind: DakhlButtonKind.primary,
+          busy: _busy,
+          onPressed:
+              _busy ||
+                  !_mapped ||
+                  (_model?.externallyBlocked ?? false) ||
+                  (_model?.busy ?? false) ||
+                  (_unknown
+                      ? false
+                      : !(_model?.postingEnabled ?? false) ||
+                            !_eligible ||
+                            !_valid)
+              ? null
+              : () => _save(),
+        ),
+        if (widget.source != null)
+          DakhlButton(
+            label: l10n.cashAdjustmentDeleteButton,
+            kind: DakhlButtonKind.danger,
+            onPressed:
+                _blocked ||
+                    !_mapped ||
+                    !_eligible ||
+                    !(_model?.postingEnabled ?? false) ||
+                    _reason.text.trim().isEmpty
+                ? null
+                : () => _save(deleting: true),
+          ),
+      ],
+    );
+  }
 }

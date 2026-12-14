@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../l10n/l10n.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:madar_application/madar_application.dart';
@@ -158,12 +160,14 @@ class _SalesSurfaceState extends State<SalesSurface> {
   Future<CapabilityResult<void>> _quantity(String id, String value) =>
       widget.session?.setQuantity(id, value) ??
       widget.model!.setQuantity(id, value);
-  Future<bool> _flush() async {
+
+  /// [l10n] is captured by the caller before any async gap.
+  Future<bool> _flush(AppLocalizations l10n) async {
     _debounce?.cancel();
     if (_detailsDirty) {
       final result = await _updateDetails();
       if (result is! CapabilitySuccess<void>) {
-        _error = _message(result);
+        _error = _message(l10n, result);
         return false;
       }
       _detailsDirty = false;
@@ -171,7 +175,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
     for (final entry in _quantities.entries.toList()) {
       final result = await _quantity(entry.key, entry.value);
       if (result is! CapabilitySuccess<void>) {
-        _error = _message(result);
+        _error = _message(l10n, result);
         return false;
       }
       _quantities.remove(entry.key);
@@ -182,36 +186,42 @@ class _SalesSurfaceState extends State<SalesSurface> {
 
   Future<void> _run(Future<CapabilityResult<void>> Function() action) async {
     if (_busy) return;
+    final l10n = l10nOf(context);
     setState(() {
       _working = true;
       _error = null;
     });
     try {
-      if (!await _flush() || !mounted) return;
+      if (!await _flush(l10n) || !mounted) return;
       final result = await action();
-      if (result is! CapabilitySuccess<void>) _error = _message(result);
+      if (result is! CapabilitySuccess<void>) _error = _message(l10n, result);
     } on Object {
-      _error = 'تعذّر تأكيد الحفظ. بقيت مدخلاتك؛ أعد المحاولة.';
+      _error = l10n.salesSaveFailedKeepInput;
     } finally {
       if (mounted) setState(() => _working = false);
     }
   }
 
-  String _message(CapabilityResult<dynamic> result) =>
-      _salesError(result is CapabilityFailure ? result.code : 'unavailable');
-  String _salesError(String? code) => switch (code) {
-    'archived_product' => 'احذف الصنف الموقوف من الطلب حتى تكمل.',
-    'insufficient_stock' =>
-      'كمية الطلب أكثر من المتوفر بتاريخ البيع؛ عدّل الكمية.',
-    'held_limit' => 'وصلت إلى الحد الأقصى للطلبات المعلقة (40).',
-    'invalid_order_type' => 'اختار نوع طلب متاحاً قبل تأكيد البيع.',
-    'finalized_ticket' => 'هذه الفاتورة محفوظة؛ افتحها من سجل المبيعات.',
-    'commit_unknown' => 'تعذّر تأكيد الحفظ؛ أعد التحقق قبل تكرار العملية.',
-    _ => CatalogFormatters.errorMessage(code),
+  // Both take a caller-captured [AppLocalizations] so they never read
+  // `context` after an async gap.
+  String _message(AppLocalizations l10n, CapabilityResult<dynamic> result) =>
+      _salesError(
+        l10n,
+        result is CapabilityFailure ? result.code : 'unavailable',
+      );
+  String _salesError(AppLocalizations l10n, String? code) => switch (code) {
+    'archived_product' => l10n.salesErrArchivedProduct,
+    'insufficient_stock' => l10n.salesErrInsufficientStock,
+    'held_limit' => l10n.salesErrHeldLimit,
+    'invalid_order_type' => l10n.salesErrInvalidOrderType,
+    'finalized_ticket' => l10n.salesErrFinalizedTicket,
+    'commit_unknown' => l10n.salesErrCommitUnknown,
+    _ => CatalogFormatters.errorMessage(code, l10n),
   };
 
   Future<void> _reload() async {
     if (_busy || widget.session?.checkoutPending == true) return;
+    final l10n = l10nOf(context);
     setState(() => _working = true);
     try {
       final session = widget.session;
@@ -223,13 +233,15 @@ class _SalesSurfaceState extends State<SalesSurface> {
           : model!.needsReadback
           ? await model.reconcile()
           : await model.load(_ticket ?? _fresh());
-      _error = result is CapabilitySuccess<void> ? null : _message(result);
+      _error = result is CapabilitySuccess<void>
+          ? null
+          : _message(l10n, result);
       final pending = _pendingClear;
       if (result is CapabilitySuccess<void> && pending != null) {
         if (_ticket?.id == pending.id) {
           widget.onPendingInputChanged?.call(false);
         } else {
-          _error = 'لم يُؤكّد تفريغ الفاتورة؛ بقيت مدخلاتك.';
+          _error = l10n.salesClearNotConfirmed;
         }
         _pendingClear = null;
       }
@@ -242,14 +254,12 @@ class _SalesSurfaceState extends State<SalesSurface> {
     if (_editingBlocked) return;
     final confirmed = await showDakhlDialog<bool>(
       context: context,
-      title: 'تفريغ الفاتورة الحالية؟',
-      body: const Text(
-        'الأصناف غير المحفوظة ستُحذف؛ الطلبات المعلقة والفواتير المحفوظة تبقى كما هي.',
-      ),
+      title: l10nOf(context).salesClearConfirmTitle,
+      body: Text(l10nOf(context).salesClearConfirmBody),
       actions: [
         Builder(
           builder: (ctx) => DakhlButton(
-            label: 'تفريغ الفاتورة',
+            label: l10nOf(context).salesClearTicket,
             kind: DakhlButtonKind.danger,
             onPressed: () => Navigator.of(ctx).pop(true),
           ),
@@ -257,6 +267,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
       ],
     );
     if (confirmed != true || !mounted) return;
+    final l10n = l10nOf(context);
     _debounce?.cancel();
     final fresh = _fresh();
     setState(() => _working = true);
@@ -269,7 +280,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
         _error = null;
         widget.onPendingInputChanged?.call(false);
       } else {
-        _error = _message(result);
+        _error = _message(l10n, result);
         if (!_needsDraftReadback) _pendingClear = null;
       }
     } finally {
@@ -340,13 +351,13 @@ class _SalesSurfaceState extends State<SalesSurface> {
           session?.resume(
             id,
             swapId: swap,
-            swapLabel: 'طلب معلق',
+            swapLabel: heldOrderSwapLabel,
             savedAt: stamp,
           ) ??
           model!.resume(
             id,
             swapId: swap,
-            swapLabel: 'طلب معلق',
+            swapLabel: heldOrderSwapLabel,
             savedAt: stamp,
           ),
     );
@@ -355,12 +366,13 @@ class _SalesSurfaceState extends State<SalesSurface> {
   Future<void> _checkout() async {
     final session = widget.session;
     if (session == null || _busy) return;
+    final l10n = l10nOf(context);
     setState(() {
       _working = true;
       _error = null;
     });
     try {
-      if (!await _flush() || !mounted) return;
+      if (!await _flush(l10n) || !mounted) return;
       final result = session.checkoutPending
           ? await session.retryCheckout()
           : await session.checkout(
@@ -382,10 +394,10 @@ class _SalesSurfaceState extends State<SalesSurface> {
           widget.onOpenReceipt?.call(outcome.saleId);
         }
       } else {
-        _error = _message(result);
+        _error = _message(l10n, result);
       }
     } on Object {
-      _error = 'تعذّر تأكيد البيع؛ تحقق من الحالة قبل المحاولة.';
+      _error = l10n.salesCheckoutFailed;
     } finally {
       if (mounted) setState(() => _working = false);
     }
@@ -395,10 +407,10 @@ class _SalesSurfaceState extends State<SalesSurface> {
   Widget build(BuildContext context) {
     final ticket = _ticket;
     if (ticket == null) {
-      return const Center(
+      return Center(
         child: DakhlEmptyState(
-          title: 'لا توجد فاتورة مفتوحة',
-          message: 'افتح الحسابات من الإعدادات لبدء البيع.',
+          title: l10nOf(context).salesNoTicketTitle,
+          message: l10nOf(context).salesNoTicketMessage,
         ),
       );
     }
@@ -427,12 +439,12 @@ class _SalesSurfaceState extends State<SalesSurface> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'المبيعات / فاتورة جديدة',
+                      Text(
+                        l10nOf(context).salesBreadcrumb,
                         style: TextStyle(color: DakhlTokens.muted),
                       ),
                       Text(
-                        'بيع جديد',
+                        l10nOf(context).salesTitle,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                     ],
@@ -442,22 +454,22 @@ class _SalesSurfaceState extends State<SalesSurface> {
                     runSpacing: 8,
                     children: [
                       DakhlButton(
-                        label: 'الطلبات المعلقة · ${_held.length}',
+                        label: l10nOf(context).salesHeldButton(_held.length),
                         onPressed: _editingBlocked ? null : _showHeld,
                       ),
                       DakhlButton(
-                        label: 'اختصارات البيع',
+                        label: l10nOf(context).salesShortcutsHelpButton,
                         onPressed: () => showDakhlDialog<void>(
                           context: context,
-                          title: 'اختصارات البيع',
-                          body: const Text(
-                            '⌘/Ctrl + K للبحث عن صنف. ⌘/Ctrl + Enter لتأكيد البيع النقدي. تبقى المدخلات عند تعذّر الحفظ.',
-                          ),
+                          title: l10nOf(context).salesShortcutsHelpButton,
+                          body: Text(l10nOf(context).salesShortcutsHelpBody),
                           actions: const [],
                         ),
                       ),
                       DakhlButton(
-                        label: _compact ? 'عرض الصور' : 'عرض مدمج',
+                        label: _compact
+                            ? l10nOf(context).salesPhotoMode
+                            : l10nOf(context).salesCompactMode,
                         onPressed: () => setState(() => _compact = !_compact),
                       ),
                     ],
@@ -472,18 +484,21 @@ class _SalesSurfaceState extends State<SalesSurface> {
                   message:
                       _error ??
                       _salesError(
+                        l10nOf(context),
                         widget.session?.errorCode ?? widget.model?.errorCode,
                       ),
                 ),
                 if (widget.model != null || widget.session != null)
                   DakhlButton(
-                    label: 'إعادة قراءة الطلب المحفوظ',
+                    label: l10nOf(context).salesReloadOrder,
                     onPressed: _busy ? null : _reload,
                   ),
                 const SizedBox(height: 12),
               ],
               if (_busy)
-                const LinearProgressIndicator(semanticsLabel: 'جارٍ حفظ الطلب'),
+                LinearProgressIndicator(
+                  semanticsLabel: l10nOf(context).salesSavingOrder,
+                ),
               if (constraints.maxWidth <= 760 ||
                   MediaQuery.textScalerOf(context).scale(16) >= 25.6)
                 Column(
@@ -529,8 +544,10 @@ class _SalesSurfaceState extends State<SalesSurface> {
                     (widget.session?.group ?? widget.model?.group ?? '') ==
                     group,
                 child: DakhlButton(
-                  label:
-                      '${group.isEmpty ? 'كل الأصناف' : group} · ${counts[group] ?? 0}',
+                  label: l10nOf(context).salesCategoryCount(
+                    group.isEmpty ? l10nOf(context).salesAllItems : group,
+                    counts[group] ?? 0,
+                  ),
                   kind:
                       (widget.session?.group ?? widget.model?.group ?? '') ==
                           group
@@ -547,7 +564,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
         ),
         const SizedBox(height: 12),
         DakhlField(
-          label: 'ابحث باسم الصنف أو رمزه...',
+          label: l10nOf(context).salesSearchLabel,
           controller: _search,
           focusNode: widget.searchFocusNode ?? _localFocus,
           onChanged: (value) => widget.session != null
@@ -555,9 +572,9 @@ class _SalesSurfaceState extends State<SalesSurface> {
               : widget.model!.filter(query: value),
         ),
         if (catalog == null || catalog.items.isEmpty)
-          const DakhlEmptyState(
-            title: 'لا توجد أصناف',
-            message: 'جرّب تغيير البحث أو المجموعة.',
+          DakhlEmptyState(
+            title: l10nOf(context).salesNoItemsTitle,
+            message: l10nOf(context).salesNoItemsMessage,
           )
         else
           LayoutBuilder(
@@ -583,14 +600,14 @@ class _SalesSurfaceState extends State<SalesSurface> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               DakhlButton(
-                label: 'السابق',
+                label: l10nOf(context).actionPrevious,
                 onPressed: _busy || catalog.page <= 1
                     ? null
                     : () => _page(catalog.page - 1),
               ),
               Text('${catalog.page} / ${catalog.pageCount}'),
               DakhlButton(
-                label: 'التالي',
+                label: l10nOf(context).actionNext,
                 onPressed: _busy || catalog.page >= catalog.pageCount
                     ? null
                     : () => _page(catalog.page + 1),
@@ -633,7 +650,8 @@ class _SalesSurfaceState extends State<SalesSurface> {
           Text(item.group, style: Theme.of(context).textTheme.bodySmall),
           Text(item.name, style: const TextStyle(fontWeight: FontWeight.bold)),
           Text(
-            '${CatalogFormatters.formatPrice(item.price)} د.ع',
+            l10nOf(context)
+                .salesAmountIqd(CatalogFormatters.formatPrice(item.price)),
             style: const TextStyle(
               color: DakhlTokens.green,
               fontWeight: FontWeight.bold,
@@ -641,18 +659,25 @@ class _SalesSurfaceState extends State<SalesSurface> {
           ),
           if (item.tracked)
             Text(
-              'بالمخزن ${CatalogFormatters.formatQuantity(item.availableUnits)} · بالطلب ${CatalogFormatters.formatQuantity(inCart)} ${item.unit}',
+              l10nOf(context).salesInStockAndOrder(
+                CatalogFormatters.formatQuantity(item.availableUnits),
+                CatalogFormatters.formatQuantity(inCart),
+                CatalogFormatters.displayUnit(item.unit, l10nOf(context)),
+              ),
               style: Theme.of(context).textTheme.bodySmall,
             )
           else
             Text(
               inCart > BigInt.zero
-                  ? 'بالطلب ${CatalogFormatters.formatQuantity(inCart)} ${item.unit}'
-                  : item.unit,
+                  ? l10nOf(context).salesInOrder(
+                      CatalogFormatters.formatQuantity(inCart),
+                      CatalogFormatters.displayUnit(item.unit, l10nOf(context)),
+                    )
+                  : CatalogFormatters.displayUnit(item.unit, l10nOf(context)),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           DakhlButton(
-            label: 'إضافة ${item.name}',
+            label: l10nOf(context).salesAddItem(item.name),
             icon: DakhlIconKind.plus,
             kind: DakhlButtonKind.primary,
             onPressed: _editingBlocked || unavailable
@@ -680,9 +705,12 @@ class _SalesSurfaceState extends State<SalesSurface> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('تفاصيل الطلب', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            l10nOf(context).salesOrderDetailsTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const Divider(),
-          if (ticket.lines.isEmpty) const Text('اختر صنفاً لإضافته إلى الطلب.'),
+          if (ticket.lines.isEmpty) Text(l10nOf(context).salesSelectItemPrompt),
           for (final line in ticket.lines) ...[
             Text(
               products
@@ -696,7 +724,8 @@ class _SalesSurfaceState extends State<SalesSurface> {
               children: [
                 Expanded(
                   child: DakhlQuantityControl(
-                    label: 'كمية ${line.productId}',
+                    label: l10nOf(context)
+                        .salesItemQuantityLabel(line.productId),
                     showLabel: false,
                     value:
                         _quantities[line.productId] ??
@@ -711,7 +740,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'إزالة الصنف',
+                  tooltip: l10nOf(context).salesRemoveItemTooltip,
                   onPressed: _editingBlocked
                       ? null
                       : () => _run(
@@ -724,23 +753,29 @@ class _SalesSurfaceState extends State<SalesSurface> {
               ],
             ),
             Text(
-              '${CatalogFormatters.formatPrice(line.price)} د.ع / وحدة',
+              l10nOf(context)
+                  .salesPricePerUnit(CatalogFormatters.formatPrice(line.price)),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const Divider(),
           ],
           Text(
-            'المجموع: ${CatalogFormatters.formatPrice(calculation?.subtotal.toInt() ?? 0)} د.ع',
+            l10nOf(context).salesSubtotal(
+              CatalogFormatters.formatPrice(calculation?.subtotal.toInt() ?? 0),
+            ),
           ),
           const SizedBox(height: 12),
           DakhlSelect<String>(
-            label: 'نوع الطلب',
+            label: l10nOf(context).salesOrderType,
             value: _types.contains(ticket.orderType) ? ticket.orderType : null,
             compact: true,
             enabled: !_editingBlocked,
             items: [
               for (final type in _types)
-                DropdownMenuItem(value: type, child: Text(type)),
+                DropdownMenuItem(
+                  value: type,
+                  child: Text(l10nOf(context).displayOrderType(type)),
+                ),
             ],
             onChanged: (type) {
               if (type != null) {
@@ -753,14 +788,14 @@ class _SalesSurfaceState extends State<SalesSurface> {
             },
           ),
           DakhlField(
-            label: 'تاريخ البيع',
+            label: l10nOf(context).salesSaleDate,
             controller: _date,
             compact: true,
             enabled: !_editingBlocked,
             onChanged: _queueDetails,
           ),
           DakhlField(
-            label: 'خصم · د.ع',
+            label: l10nOf(context).salesDiscountIqd,
             controller: _discount,
             compact: true,
             enabled: !_editingBlocked,
@@ -768,7 +803,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
             onChanged: _queueDetails,
           ),
           DakhlField(
-            label: 'ملاحظة',
+            label: l10nOf(context).commonNote,
             controller: _note,
             compact: true,
             enabled: !_editingBlocked,
@@ -776,23 +811,25 @@ class _SalesSurfaceState extends State<SalesSurface> {
           ),
           const Divider(),
           Text(
-            '${CatalogFormatters.formatPrice(calculation?.net.toInt() ?? 0)} د.ع',
+            l10nOf(context).salesAmountIqd(
+              CatalogFormatters.formatPrice(calculation?.net.toInt() ?? 0),
+            ),
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           if (ticket.lines.isNotEmpty && _quote?.errorCode != null)
             DakhlStatus(
-              message: _salesError(_quote!.errorCode),
+              message: _salesError(l10nOf(context), _quote!.errorCode),
               kind: DakhlStatusKind.error,
             ),
           if (!posting && widget.session?.checkoutPending != true)
-            const Text(
-              'تأكيد البيع غير متاح حتى تفعيل الحسابات المالية.',
+            Text(
+              l10nOf(context).salesCheckoutGatedNote,
               style: TextStyle(color: DakhlTokens.muted),
             ),
           DakhlButton(
             label: widget.session?.checkoutPending == true
-                ? 'إعادة التحقق من البيع'
-                : 'تأكيد البيع النقدي',
+                ? l10nOf(context).salesReverifySale
+                : l10nOf(context).salesConfirmCashSale,
             kind: DakhlButtonKind.primary,
             icon: DakhlIconKind.check,
             onPressed:
@@ -808,7 +845,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
           ),
           const SizedBox(height: 8),
           DakhlButton(
-            label: 'تعليق الطلب',
+            label: l10nOf(context).salesHoldOrder,
             onPressed:
                 _editingBlocked ||
                     ticket.lines.isEmpty ||
@@ -817,7 +854,7 @@ class _SalesSurfaceState extends State<SalesSurface> {
                 : _hold,
           ),
           DakhlButton(
-            label: 'تفريغ الفاتورة',
+            label: l10nOf(context).salesClearTicket,
             onPressed:
                 _editingBlocked ||
                     ticket.lines.isEmpty &&

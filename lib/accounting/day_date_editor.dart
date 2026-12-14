@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
 import '../catalog/catalog_formatters.dart';
+import '../l10n/l10n.dart';
 import '../ui/dakhl_ui.dart';
 import 'day_date_correction_controller.dart';
 import 'day_date_correction_commands.dart';
@@ -59,6 +60,7 @@ class _DayDateEditorState extends State<_DayDateEditor> {
 
   Future<void> _save() async {
     if (_busy) return;
+    final l10n = l10nOf(context);
     setState(() => _busy = true);
     try {
       if (!_pending) {
@@ -78,15 +80,11 @@ class _DayDateEditorState extends State<_DayDateEditor> {
         await widget.onApplied();
         if (mounted) Navigator.of(context).pop();
       } else if (mounted) {
-        setState(
-          () => _error = 'تعذّر تأكيد تصحيح التاريخ. بقيت المدخلات؛ لا يمكن نقل سجل مالي بلا قيده الأصلي أو دمج يومين مسجّلين.',
-        );
+        setState(() => _error = l10n.dayDateErrConfirm);
       }
     } on Object {
       if (mounted) {
-        setState(
-          () => _error = 'راجع التواريخ وسبب التصحيح. يجب اختيار يوم مسجّل وتاريخ جديد خالٍ من التعارض.',
-        );
+        setState(() => _error = l10n.dayDateErrInput);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -105,6 +103,7 @@ class _DayDateEditorState extends State<_DayDateEditor> {
   @override
   Widget build(BuildContext context) {
     final enabled = !_busy && !_pending;
+    final l10n = l10nOf(context);
     Map<String, String>? mapping;
     try {
       mapping = _mapping;
@@ -121,8 +120,8 @@ class _DayDateEditorState extends State<_DayDateEditor> {
         if (!didPop) _close();
       },
       child: DakhlDialog(
-        title: 'تصحيح تاريخ اليوم',
-        subtitle: 'نقل سجل يوم أو فترة بالتواريخ مع حفظ أثر التصحيح.',
+        title: l10n.dayDateTitle,
+        subtitle: l10n.dayDateSubtitle,
         onClose: enabled ? _close : null,
         body: Column(
           mainAxisSize: MainAxisSize.min,
@@ -131,13 +130,11 @@ class _DayDateEditorState extends State<_DayDateEditor> {
             TextField(
               controller: _from,
               enabled: enabled,
-              decoration: const InputDecoration(
-                labelText: 'اليوم الأصلي · YYYY-MM-DD',
-              ),
+              decoration: InputDecoration(labelText: l10n.dayDateFromLabel),
               onChanged: (_) => changed(),
             ),
             CheckboxListTile(
-              title: const Text('تصحيح فترة أيام'),
+              title: Text(l10n.dayDateRangeToggle),
               value: _range,
               onChanged: enabled
                   ? (value) {
@@ -150,41 +147,40 @@ class _DayDateEditorState extends State<_DayDateEditor> {
               TextField(
                 controller: _end,
                 enabled: enabled,
-                decoration: const InputDecoration(
-                  labelText: 'نهاية الفترة · YYYY-MM-DD',
+                decoration: InputDecoration(
+                  labelText: l10n.dayDateRangeEndLabel,
                 ),
                 onChanged: (_) => changed(),
               ),
             TextField(
               controller: _to,
               enabled: enabled,
-              decoration: const InputDecoration(
-                labelText: 'التاريخ الجديد لأول يوم · YYYY-MM-DD',
-              ),
+              decoration: InputDecoration(labelText: l10n.dayDateToLabel),
               onChanged: (_) => changed(),
             ),
             const SizedBox(height: 12),
             if (mapping != null) ...[
-              const Text('معاينة نقل الأيام'),
+              Text(l10n.dayDatePreviewTitle),
               for (final entry in mapping.entries.take(20))
+                // Intentional: the row is laid out LTR (old date, then new
+                // date), but the arrow follows the reader's language — `→` in
+                // English, `←` in Arabic, matching the historical Arabic UI.
                 Text(
-                  '${entry.key} ← ${entry.value}',
+                  '${entry.key} ${l10n.isRtl ? '←' : '→'} ${entry.value}',
                   textDirection: TextDirection.ltr,
                 ),
               if (mapping.length > 20)
-                Text('ومعها ${mapping.length - 20} يوم ضمن الفترة.'),
+                Text(l10n.dayDatePreviewMore(mapping.length - 20)),
             ] else
-              const Text('اختر يوماً مسجّلاً وتاريخاً جديداً لعرض المعاينة.'),
+              Text(l10n.dayDatePreviewPrompt),
             TextField(
               controller: _reason,
               enabled: enabled,
-              decoration: const InputDecoration(labelText: 'سبب تصحيح التاريخ'),
+              decoration: InputDecoration(labelText: l10n.dayDateReasonLabel),
               onChanged: (_) => changed(),
             ),
             const SizedBox(height: 12),
-            const Text(
-              'يشمل سجل اليوم ومصاريفه والتسديدات والتحويلات والحركات المباشرة المؤهلة. تبقى تواريخ المبيعات والفواتير المستقلة كما سُجّلت.',
-            ),
+            Text(l10n.dayDateScopeNote),
             if (_error != null)
               Text(
                 _error!,
@@ -195,11 +191,13 @@ class _DayDateEditorState extends State<_DayDateEditor> {
         actions: [
           TextButton(
             onPressed: enabled ? _close : null,
-            child: const Text('إلغاء'),
+            child: Text(l10n.actionCancel),
           ),
           FilledButton(
             onPressed: _busy || (!_pending && mapping == null) ? null : _save,
-            child: Text(_pending ? 'إعادة التحقق' : 'تأكيد تصحيح التاريخ'),
+            child: Text(
+              _pending ? l10n.actionReverify : l10n.dayDateConfirmButton,
+            ),
           ),
         ],
       ),

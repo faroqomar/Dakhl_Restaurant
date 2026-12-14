@@ -6,6 +6,7 @@ import 'package:dakhl_restaurant/accounts/accounts_view_model.dart';
 import 'package:dakhl_restaurant/catalog/catalog_read_model.dart';
 import 'package:dakhl_restaurant/catalog/catalog_view_model.dart';
 import 'package:dakhl_restaurant/catalog/inventory_surface.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
 
 import '../accounts/accounts_view_model_test.dart' show FixtureStore;
@@ -243,6 +244,44 @@ void main() {
       expect(find.text('صنف اختبار 1'), findsOneWidget);
       expect(tester.takeException(), isNull); // Zero layout overflows!
 
+      catalogVm.dispose();
+      accountsVm.dispose();
+    },
+  );
+
+  testWidgets(
+    'inventory renders natural English LTR when app locale is English',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final (_, accountsVm, catalogVm) = await setupCatalog(productCount: 3);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: DakhlTheme.forLocale(const Locale('en')),
+          home: Scaffold(
+            body: InventorySurface(model: catalogVm, accounts: accountsVm),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final surface = find.byType(InventorySurface);
+      expect(Directionality.of(tester.element(surface)), TextDirection.ltr);
+      expect(
+        find.descendant(of: surface, matching: find.text('Inventory')),
+        findsWidgets,
+      );
+      expect(find.textContaining('Add Item'), findsWidgets);
+      expect(find.text('Out of Stock'), findsWidgets);
+      expect(find.text('3 items need restocking'), findsOneWidget);
+      // Stored product names and groups are data and are not translated.
+      expect(find.text('صنف اختبار 1'), findsWidgets);
+      expect(find.textContaining('مشروبات · CODE1'), findsWidgets);
+      expect(find.text('المخزن'), findsNothing);
       catalogVm.dispose();
       accountsVm.dispose();
     },

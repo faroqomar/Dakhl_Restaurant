@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
 import '../catalog/catalog_formatters.dart';
+import '../l10n/l10n.dart';
 import '../ui/dakhl_ui.dart';
 import 'daily_transfer_editor_controller.dart';
 
@@ -36,21 +37,20 @@ class _DailyTransferEditorState extends State<_DailyTransferEditor> {
 
   Future<void> _save({bool delete = false}) async {
     if (_busy) return;
+    final l10n = l10nOf(context);
     if (delete && !model.pending) {
       final confirmed = await showDakhlDialog<bool>(
         context: context,
-        title: 'حذف إيداع الرصيد؟',
-        body: const Text(
-          'يرجع المبلغ للرصيد اليومي. يبقى أثر التصحيح محفوظاً.',
-        ),
+        title: l10n.transferDeleteTitle,
+        body: Text(l10n.transferDeleteBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('تأكيد الحذف'),
+            child: Text(l10n.actionConfirmDelete),
           ),
         ],
       );
@@ -68,8 +68,8 @@ class _DailyTransferEditorState extends State<_DailyTransferEditor> {
     setState(() {
       _busy = false;
       _error = model.pending
-          ? 'لم يتأكد الحفظ؛ أعد التحقق بنفس العملية.'
-          : 'تعذّر الحفظ. راجع المبلغ المتاح وسبب التصحيح.';
+          ? l10n.transferErrPending
+          : l10n.transferErrGeneric;
     });
   }
 
@@ -83,6 +83,7 @@ class _DailyTransferEditorState extends State<_DailyTransferEditor> {
   @override
   Widget build(BuildContext context) {
     final editable = !_busy && !model.pending && model.editable;
+    final l10n = l10nOf(context);
     return PopScope<void>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -90,26 +91,34 @@ class _DailyTransferEditorState extends State<_DailyTransferEditor> {
       },
       child: DakhlDialog(
         title: model.original == null
-            ? 'تحويل من رصيد اليوم للقاصة'
-            : 'تعديل إيداع الرصيد',
+            ? l10n.transferDialogAddTitle
+            : l10n.transferDialogEditTitle,
         body: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('من رصيد يوم ${model.date}'),
+              Text(l10n.transferFromDay(model.date)),
               Text(
-                'المتبقي المتاح من اليومي: ${model.available == null ? 'غير مسجل' : '${CatalogFormatters.formatPrice(model.available!.toInt())} د.ع'}',
+                l10n.transferAvailableDaily(
+                  model.available == null
+                      ? l10n.transferAvailableNotRecorded
+                      : l10n.accountingAmountIqd(
+                          CatalogFormatters.formatPrice(
+                            model.available!.toInt(),
+                          ),
+                        ),
+                ),
               ),
-              const Text('ينضاف للقاصة وينخصم من الرصيد المتبقي بعملية واحدة.'),
+              Text(l10n.transferOneStepNote),
               const SizedBox(height: 12),
               TextField(
                 controller: _amount,
                 enabled: editable,
                 keyboardType: TextInputType.number,
                 onChanged: (_) => _dirty = true,
-                decoration: const InputDecoration(
-                  labelText: 'مبلغ الإيداع · د.ع',
+                decoration: InputDecoration(
+                  labelText: l10n.transferAmountLabel,
                 ),
               ),
               if (model.original != null) ...[
@@ -119,11 +128,12 @@ class _DailyTransferEditorState extends State<_DailyTransferEditor> {
                   enabled: editable,
                   onChanged: (_) => _dirty = true,
                   maxLength: 500,
-                  decoration: const InputDecoration(labelText: 'سبب التصحيح'),
+                  decoration: InputDecoration(
+                    labelText: l10n.commonCorrectionReason,
+                  ),
                 ),
               ],
-              if (!model.editable)
-                const Text('هذا السجل ما عنده قيد أصلي مؤهل للتصحيح.'),
+              if (!model.editable) Text(l10n.transferUneditableNote),
               if (_error != null) Text(_error!, semanticsLabel: _error),
             ],
           ),
@@ -131,21 +141,21 @@ class _DailyTransferEditorState extends State<_DailyTransferEditor> {
         actions: [
           TextButton(
             onPressed: _busy || model.pending ? null : _close,
-            child: const Text('إلغاء'),
+            child: Text(l10n.actionCancel),
           ),
           if (model.original != null)
             TextButton(
               onPressed: editable ? () => _save(delete: true) : null,
-              child: const Text('حذف الإيداع'),
+              child: Text(l10n.transferDeleteButton),
             ),
           FilledButton(
             onPressed: _busy || !model.editable ? null : _save,
             child: Text(
               model.pending
-                  ? 'إعادة التحقق'
+                  ? l10n.actionReverify
                   : model.original == null
-                  ? 'تأكيد الإيداع'
-                  : 'حفظ التعديل',
+                  ? l10n.transferConfirmButton
+                  : l10n.transferSaveEditButton,
             ),
           ),
         ],

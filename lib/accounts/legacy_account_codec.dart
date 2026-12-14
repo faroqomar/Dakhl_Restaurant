@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:madar_domain/madar_domain.dart';
 
 import 'account_document.dart';
+import 'core_categories.dart';
 
 part 'legacy_v8_timestamp.dart';
 
@@ -27,12 +28,7 @@ final class LegacyAccountCodec {
     'cash',
     'settings',
   ];
-  static const _core = {
-    'samoon': 'الصمون',
-    'bread': 'الخبز',
-    'falafel': 'الفلافل',
-    'market': 'الأسواق',
-  };
+  static const _core = coreCategoryNames;
   static final _safe = BigInt.from(9007199254740991);
   static final _moneyLimit = BigInt.from(1000000000000);
   static const _destinations = [

@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:madar_domain/madar_domain.dart';
+import 'package:dakhl_restaurant/catalog/catalog_formatters.dart';
 import 'package:dakhl_restaurant/catalog/catalog_stock_history.dart';
 import 'package:dakhl_restaurant/inventory/inventory_commands.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 
 import 'stock_movement_workflow_test.dart' as workflow;
 
@@ -73,6 +75,45 @@ void main() {
       expect(before, hasLength(3));
     },
   );
+  test(
+    'history labels render per language without altering stored notes',
+    () async {
+      final (repo, accounts, model, shell) = await workflow.setupWorkflow();
+      addTearDown(() {
+        model.dispose();
+        accounts.dispose();
+        shell.dispose();
+      });
+      await workflow.createTestProduct(
+        model,
+        id: 'p',
+        name: 'اختبار',
+        openingUnits: BigInt.from(10000),
+        asOf: today,
+      );
+      await model.postMovement(
+        InventoryMovement(
+          id: 'r',
+          productId: 'p',
+          quantityUnits: BigInt.from(1000),
+          effectiveDate: today,
+          kind: StockEntryKind.restock,
+          note: 'دفعة المطبخ',
+          createdAt: '2026-11-07T10:00:00.000Z',
+        ),
+        session: model.beginEdit(),
+      );
+      final history = model.stockHistoryAt('p', today: today);
+      final restock = history.singleWhere((e) => e.id == 'r');
+      final en = AppLocalizationsEn();
+      expect(history.first.kindLabel(en), 'Opening');
+      expect(restock.kindLabel(en), 'Restock');
+      expect(restock.kindLabel(AppLocalizationsAr()), 'تزويد');
+      // Stored notes are restaurant data and stay byte-identical.
+      expect(restock.detail(en), 'دفعة المطبخ');
+      expect(restock.detail(AppLocalizationsAr()), 'دفعة المطبخ');
+    },
+  );
 
   test(
     'history pagination preserves original running balances across 120 events',
@@ -113,6 +154,41 @@ void main() {
       expect(last.items, hasLength(20));
       expect(last.items.last.runningBalanceUnits, BigInt.from(1000));
       expect(CatalogStockHistoryPage(history, 0).page, 1);
+    },
+  );
+  test(
+    'canonical opening-stock note is stored in Arabic and localized on display',
+    () async {
+      final (repo, accounts, model, shell) = await workflow.setupWorkflow();
+      addTearDown(() {
+        model.dispose();
+        accounts.dispose();
+        shell.dispose();
+      });
+      await workflow.createTestProduct(
+        model,
+        id: 'p',
+        name: 'اختبار',
+        asOf: today,
+      );
+      await model.postMovement(
+        InventoryMovement(
+          id: 'o',
+          productId: 'p',
+          quantityUnits: BigInt.from(1000),
+          effectiveDate: today,
+          kind: StockEntryKind.restock,
+          note: CatalogFormatters.canonicalOpeningNote,
+          createdAt: '2026-11-07T10:00:00.000Z',
+        ),
+        session: model.beginEdit(),
+      );
+      final entry = model
+          .stockHistoryAt('p', today: today)
+          .singleWhere((e) => e.id == 'o');
+      expect(entry.note, 'كمية افتتاحية');
+      expect(entry.detail(AppLocalizationsEn()), 'Opening stock');
+      expect(entry.detail(AppLocalizationsAr()), 'كمية افتتاحية');
     },
   );
 }

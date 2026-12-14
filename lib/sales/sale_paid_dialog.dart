@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
+
 import '../accounts/account_document.dart';
 import '../reports/restaurant_report.dart';
 import '../reports/reports_view_model.dart';
@@ -20,6 +22,7 @@ Future<String?> showSalePaidDialog(
   final report = RestaurantReportComposer(
     account,
     compareText: (_, _) => throw const FormatException('collation_unavailable'),
+    l10n: l10nOf(context),
   ).sale(saleId);
   final delivery = ReportDeliveryController();
   bool busy = false;
@@ -30,6 +33,7 @@ Future<String?> showSalePaidDialog(
     BuildContext dialogContext,
   ) async {
     if (busy) return;
+    final l10n = l10nOf(dialogContext);
     set(() {
       busy = true;
       feedback = null;
@@ -38,7 +42,7 @@ Future<String?> showSalePaidDialog(
       if (delivery.bytes == null) {
         final generated = await delivery.generate(report);
         if (generated is! CapabilitySuccess<void>) {
-          feedback = 'تعذّر إنشاء الوصل. أعد المحاولة.';
+          feedback = l10n.salePaidGenerateFailed;
           return;
         }
       }
@@ -56,17 +60,17 @@ Future<String?> showSalePaidDialog(
       feedback = switch (result) {
         CapabilitySuccess() =>
           action == 'print'
-              ? 'تم إرسال الوصل للطباعة.'
+              ? l10n.salePaidSentToPrint
               : action == 'open'
-              ? 'تم فتح عرض PDF.'
+              ? l10n.salePaidPdfOpened
               : action == 'share'
-              ? 'تم تسليم PDF للنظام.'
-              : 'تم حفظ PDF.',
-        CapabilityCancelled() => 'أُلغي الطلب؛ البيع محفوظ ولم يتكرر.',
-        CapabilityFailure() => 'تعذّر إرسال الوصل؛ أعد المحاولة بالنسخة نفسها.',
+              ? l10n.salePaidPdfShared
+              : l10n.salePaidPdfSaved,
+        CapabilityCancelled() => l10n.salePaidCancelled,
+        CapabilityFailure() => l10n.salePaidDeliveryFailed,
       };
     } on Object {
-      feedback = 'تعذّر إرسال الوصل؛ البيع محفوظ.';
+      feedback = l10n.salePaidDeliveryError;
     } finally {
       busy = false;
       if (dialogContext.mounted) set(() {});
@@ -75,14 +79,14 @@ Future<String?> showSalePaidDialog(
 
   final result = await showDakhlDialog<String>(
     context: context,
-    title: 'تم تأكيد البيع النقدي',
+    title: l10nOf(context).salePaidTitle,
     subtitle: report.reference,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Icon(Icons.check_circle, color: DakhlTokens.green, size: 48),
-        const DakhlBadge('مدفوع نقداً'),
-        const Text('الفاتورة محفوظة، والمخزن محدّث.'),
+        DakhlBadge(l10nOf(context).salePaidBadge),
+        Text(l10nOf(context).salePaidMessage),
         for (final section in report.sections) ...[
           if (section.title.isNotEmpty)
             Text(section.title, style: Theme.of(context).textTheme.titleMedium),
@@ -110,30 +114,30 @@ Future<String?> showSalePaidDialog(
               runSpacing: 8,
               children: [
                 DakhlButton(
-                  label: 'طباعة الوصل',
+                  label: l10nOf(context).salePaidPrint,
                   busy: busy,
                   onPressed: busy ? null : () => deliver('print', set, ctx),
                 ),
                 DakhlButton(
-                  label: 'فتح PDF',
+                  label: l10nOf(context).actionOpenPdf,
                   onPressed: busy ? null : () => deliver('open', set, ctx),
                 ),
                 DakhlButton(
-                  label: 'مشاركة PDF',
+                  label: l10nOf(context).actionSharePdf,
                   onPressed: busy ? null : () => deliver('share', set, ctx),
                 ),
                 DakhlButton(
-                  label: 'حفظ PDF',
+                  label: l10nOf(context).actionSavePdf,
                   onPressed: busy ? null : () => deliver('save', set, ctx),
                 ),
                 DakhlButton(
-                  label: 'تفاصيل الوصل',
+                  label: l10nOf(context).salePaidDetails,
                   onPressed: busy || !canOpenDetails
                       ? null
                       : () => Navigator.of(ctx).pop('details'),
                 ),
                 DakhlButton(
-                  label: 'طلب جديد / إغلاق',
+                  label: l10nOf(context).salePaidNewOrderClose,
                   onPressed: busy ? null : () => Navigator.of(ctx).pop('close'),
                 ),
               ],

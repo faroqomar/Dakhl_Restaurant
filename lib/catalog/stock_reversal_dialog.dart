@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
+
 import '../accounts/account_document.dart';
 import '../shell/shell_view_model.dart';
 import '../ui/components.dart';
@@ -19,7 +21,7 @@ Future<bool?> showStockReversalDialog(
   final formKey = GlobalKey<_StockReversalDialogState>();
   return showDakhlDialog<bool>(
     context: context,
-    title: 'تصحيح حركة المخزن',
+    title: l10nOf(context).stockReversalTitle,
     subtitle: product.name,
     wide: false,
     canDismiss: () async =>
@@ -101,13 +103,16 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
     if (_busy || widget.viewModel.busy) return;
     if (_session == null) {
       setState(
-        () => _formError = CatalogFormatters.errorMessage('stale_revision'),
+        () => _formError = CatalogFormatters.errorMessage(
+          'stale_revision',
+          l10nOf(context),
+        ),
       );
       return;
     }
     final reason = _reasonController.text.trim();
     if (reason.isEmpty) {
-      setState(() => _formError = 'يرجى إدخال سبب التصحيح.');
+      setState(() => _formError = l10nOf(context).stockReversalEnterReason);
       return;
     }
 
@@ -135,7 +140,10 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
       case CapabilitySuccess<AccountDocument>(:final value):
         if (!identical(widget.viewModel.repository.document, value)) {
           setState(
-            () => _formError = CatalogFormatters.errorMessage('stale_revision'),
+            () => _formError = CatalogFormatters.errorMessage(
+              'stale_revision',
+              l10nOf(context),
+            ),
           );
           return;
         }
@@ -143,10 +151,17 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
         if (mounted) Navigator.of(context).pop(true);
       case CapabilityFailure(:final code):
         if (mounted) {
-          setState(() => _formError = CatalogFormatters.errorMessage(code));
+          setState(
+            () => _formError = CatalogFormatters.errorMessage(
+              code,
+              l10nOf(context),
+            ),
+          );
         }
       case CapabilityCancelled():
-        if (mounted) setState(() => _formError = 'تم إلغاء عملية التصحيح.');
+        if (mounted) {
+          setState(() => _formError = l10nOf(context).stockReversalCancelled);
+        }
     }
   }
 
@@ -173,20 +188,20 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
             ],
 
             Text(
-              'نعكس كمية $quantity بتاريخها الأصلي $date، مع الاحتفاظ بالحركة الأصلية. بعدها تگدر تسجل الكمية الصحيحة.',
+              l10nOf(context).stockReversalExplanation(quantity, date),
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(height: 1.6),
             ),
             const SizedBox(height: 16),
 
             DakhlField(
-              label: 'سبب التصحيح',
+              label: l10nOf(context).commonCorrectionReason,
               controller: _reasonController,
               onChanged: (_) => _markDirty(),
               enabled: !_busy,
               autofocus: true,
               maxLines: 2,
-              hintText: 'مثال: خطأ في إدخال الكمية',
+              hintText: l10nOf(context).stockReversalReasonHint,
             ),
 
             const SizedBox(height: 20),
@@ -197,7 +212,7 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
               alignment: WrapAlignment.end,
               children: [
                 DakhlButton(
-                  label: 'إلغاء',
+                  label: l10nOf(context).actionCancel,
                   kind: DakhlButtonKind.secondary,
                   onPressed: _busy
                       ? null
@@ -209,7 +224,7 @@ class _StockReversalDialogState extends State<StockReversalDialog> {
                         },
                 ),
                 DakhlButton(
-                  label: 'تسجيل التصحيح',
+                  label: l10nOf(context).stockReversalSubmit,
                   kind: DakhlButtonKind.primary,
                   busy: _busy,
                   onPressed: _busy ? null : _handleSave,

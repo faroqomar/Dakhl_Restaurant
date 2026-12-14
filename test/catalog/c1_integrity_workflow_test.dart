@@ -9,6 +9,7 @@ import 'package:dakhl_restaurant/catalog/stock_movement_dialog.dart';
 import 'package:dakhl_restaurant/catalog/stock_reversal_dialog.dart';
 import 'package:dakhl_restaurant/inventory/inventory_commands.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 
 import 'stock_movement_workflow_test.dart' as workflow;
 import 'inventory_surface_test.dart' as inventory;
@@ -88,7 +89,12 @@ void main() {
         expect(repo.document, same(before));
         expect(repo.snapshot, snapshot);
         expect(
-          find.text(CatalogFormatters.errorMessage('stale_revision')),
+          find.text(
+            CatalogFormatters.errorMessage(
+              'stale_revision',
+              AppLocalizationsAr(),
+            ),
+          ),
           findsOneWidget,
         );
       },
@@ -182,7 +188,9 @@ void main() {
     expect(repo.document, same(before));
     expect(repo.snapshot, snapshot);
     expect(
-      find.text(CatalogFormatters.errorMessage('stale_revision')),
+      find.text(
+        CatalogFormatters.errorMessage('stale_revision', AppLocalizationsAr()),
+      ),
       findsOneWidget,
     );
   });

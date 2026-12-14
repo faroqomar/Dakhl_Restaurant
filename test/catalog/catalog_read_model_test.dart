@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dakhl_restaurant/accounts/legacy_account_codec.dart';
 import 'package:dakhl_restaurant/catalog/catalog_read_model.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 
 void main() {
   const codec = LegacyAccountCodec();
@@ -108,7 +109,10 @@ void main() {
       expect(model.sales(group: 'مشروبات').total, 42);
       expect(model.groups, ['مشاوي', 'مشروبات']);
       expect(
-        model.inventory(status: InventoryStatus.all).items[3].statusLabel,
+        model
+            .inventory(status: InventoryStatus.all)
+            .items[3]
+            .statusLabel(AppLocalizationsAr()),
         'بدون تتبّع',
       );
     },

@@ -17,7 +17,7 @@ Historical status, 2026-10-29: Phase 00 technical prerequisite verified; histori
 - [Phase 00 — build, test and runtime evidence](00-build-evidence.md).
 - [Phase 00 — current implementation plan and isolation](00-implementation-plan.md).
 - [Phase 00 — initial kickoff, UX applicability and read-only plan](00-baseline-kickoff.md).
-- [Phase 00 — Penpot screenshot designs and matching wireframes](00-penpot-reference-recreation.md).
+- Phase 00 — Penpot screenshot designs and matching wireframes (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)).
 - [Historical Figma reference preparation — superseded by Penpot](00-figma-reference-preparation.md).
 
 [PLANS.md](../../PLANS.md) defines phase scope. [PHASES.md](../../PHASES.md) records live execution state and links to evidence. Read [AGENTS.md](../../AGENTS.md) for the required workflow.
@@ -34,7 +34,7 @@ Do not prefill results or approvals. Earlier Electron checks are reference evide
 
 - [Phase 01 — Step 1 scope, supplied references and readiness](01-scope-readiness.md) — historical preparation assessment; current execution status is below.
 
-- [Phase 01 — Penpot designs, structural wireframes and approval evidence](01-penpot-design-review.md) — explicitly approved by the owner on 2026-10-29; prior pending wording is historical.
+- Phase 01 — Penpot designs, structural wireframes and approval evidence (removed; recover with `git show 314769c:docs/phases/01-penpot-design-review.md`; see [decision 0023](../decisions/0023-retire-penpot.md)) — explicitly approved by the owner on 2026-10-29; prior pending wording is historical.
 
 - [Phase 01 — bounded implementation plan and isolation](01-implementation-plan.md) — owner-approved plan; last route/six shortcuts restore after restart.
 
@@ -51,7 +51,7 @@ Do not prefill results or approvals. Earlier Electron checks are reference evide
 
 - [Phase 02 — Step 1 scope, supplied references and readiness](02-scope-readiness.md) — documentation only; no implementation approval.
 
-- [Phase 02 — Penpot designs, matching wireframes and approval evidence](02-penpot-design-review.md) — historical Step1.5 package; presented six native pairs govern the subsequent owner-invoked Step3 build. Original pending watermarks remain dated history.
+- Phase 02 — Penpot designs, matching wireframes and approval evidence (removed; recover with `git show 314769c:docs/phases/02-penpot-design-review.md`; see [decision 0023](../decisions/0023-retire-penpot.md)) — historical Step1.5 package; presented six native pairs govern the subsequent owner-invoked Step3 build. Original pending watermarks remain dated history.
 
 - [Phase02 — bounded Step2 implementation plan](02-implementation-plan.md) — original plan preserved; selected for subsequent Step3 implementation, including the bounded technical ADR/PREF-01/workspace profile. No publication/merge permission.
 

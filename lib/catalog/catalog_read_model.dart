@@ -1,6 +1,7 @@
 import 'package:madar_domain/madar_domain.dart';
 
 import '../accounts/account_document.dart';
+import '../l10n/l10n.dart';
 
 String _sourceLower(String text) =>
     LegacyCase.lower(text, profile: LegacyCaseProfile.ecmascriptUnicode17);
@@ -33,15 +34,19 @@ final class CatalogProduct {
   final bool archived, tracked;
   final BigInt availableUnits, minimumUnits;
   bool get low => tracked && availableUnits <= minimumUnits;
-  String get statusLabel => archived
-      ? 'موقوف'
-      : !tracked
-      ? 'بدون تتبّع'
-      : availableUnits == BigInt.zero
-      ? 'نافد'
-      : low
-      ? 'مخزون قليل'
-      : 'متوفر';
+
+  /// Display status in the language of [t].
+  String statusLabel(AppLocalizations t) {
+    return archived
+        ? t.productStatusDisabled
+        : !tracked
+        ? t.productStatusUntracked
+        : availableUnits == BigInt.zero
+        ? t.productStatusOut
+        : low
+        ? t.productStatusLow
+        : t.productStatusInStock;
+  }
 }
 
 final class CatalogPage {

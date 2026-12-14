@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:madar_domain/madar_domain.dart';
 
+import '../l10n/l10n.dart';
+
 /// Formatting and parsing helpers for catalog and inventory presentation.
 abstract final class CatalogFormatters {
   static final BigInt maxMovementLimit = BigInt.from(1000000000000);
@@ -74,27 +76,54 @@ abstract final class CatalogFormatters {
   static String currentIsoTimestamp() =>
       DateTime.now().toUtc().toIso8601String();
 
-  static String errorMessage(String? code) => switch (code) {
-    'missing_product' => 'لم يتم العثور على الصنف.',
-    'duplicate_product' => 'رمز الصنف أو اسمه مسجل مسبقاً.',
-    'stale_revision' => 'تغيّرت البيانات المحفوظة؛ أعد القراءة قبل المتابعة.',
-    'busy' => 'عملية سابقة قيد التنفيذ؛ انتظر قليلاً.',
-    'disposed' => 'تم إغلاق النموذج.',
-    'invalid_opening_stock' => 'الكمية الافتتاحية غير صالحة للصنف الجديد.',
-    'missing_stock_entry' => 'لم يتم العثور على حركة المخزون المطلوبة.',
-    'invalid_stock_reversal' =>
-      'تعذّر عكس الحركة؛ إما أنها عكست سابقاً أو تؤدي إلى رصيد مخزني سالب.',
-    'invalid_stock_quantity' ||
-    'invalid_decimal' ||
-    'out_of_range' ||
-    'invalid_precision' ||
-    'invalid_sign' => 'الكمية المدخلة غير صالحة.',
-    'insufficient_stock' => 'الرصيد المخزني لا يكفي لتسجيل هذه الحركة.',
-    'commit_unknown' => 'تعذّر تأكيد الحفظ؛ أعد التحقق من الحسابات.',
-    'invalid_photo' => 'صورة الصنف المحددة غير مدعومة.',
-    'required_name' => 'اسم الصنف مطلوب.',
-    'required_reason' => 'سبب الحركة أو التصحيح مطلوب.',
-    'zero_quantity' => 'يجب إدخال كمية غير صفرية.',
-    _ => 'تعذّر حفظ التغيير؛ بقيت مدخلاتك، أعد المحاولة.',
-  };
+  /// Canonical stored default unit. Persisted data is language-independent:
+  /// the Arabic value is always stored and only localized for display.
+  static const String canonicalUnit = 'قطعة';
+
+  /// Canonical stored note for opening-stock movements (see [canonicalUnit]).
+  static const String canonicalOpeningNote = 'كمية افتتاحية';
+
+  /// Display text for a stored product [unit]; only the canonical default
+  /// unit is translated, user-entered units are shown unchanged.
+  static String displayUnit(String unit, AppLocalizations l10n) =>
+      unit == canonicalUnit ? l10n.commonPiece : unit;
+
+  /// Maps a unit typed in a form back to its stored form: the localized
+  /// default ([AppLocalizations.commonPiece]), ignoring surrounding spaces,
+  /// persists [canonicalUnit]; anything else is returned unchanged (callers
+  /// trim on save, so keystroke-level input is never rewritten mid-typing).
+  static String storedUnit(String input, AppLocalizations l10n) =>
+      input.trim() == l10n.commonPiece ? canonicalUnit : input;
+
+  /// Display text for a stored stock-movement [note]; only the canonical
+  /// opening-stock note is translated. A user-typed note that exactly equals
+  /// that canonical text is translated too (accepted: same meaning).
+  static String displayStockNote(String note, AppLocalizations l10n) =>
+      note == canonicalOpeningNote ? l10n.productOpeningNoteDefault : note;
+
+  /// Localized message for a catalog/inventory failure [code].
+  static String errorMessage(String? code, AppLocalizations t) {
+    return switch (code) {
+      'missing_product' => t.catalogErrMissingProduct,
+      'duplicate_product' => t.catalogErrDuplicateProduct,
+      'stale_revision' => t.catalogErrStaleRevision,
+      'busy' => t.catalogErrBusy,
+      'disposed' => t.catalogErrDisposed,
+      'invalid_opening_stock' => t.catalogErrInvalidOpening,
+      'missing_stock_entry' => t.catalogErrMissingStockEntry,
+      'invalid_stock_reversal' => t.catalogErrInvalidReversal,
+      'invalid_stock_quantity' ||
+      'invalid_decimal' ||
+      'out_of_range' ||
+      'invalid_precision' ||
+      'invalid_sign' => t.catalogErrInvalidQuantity,
+      'insufficient_stock' => t.catalogErrInsufficientStock,
+      'commit_unknown' => t.catalogErrCommitUnknown,
+      'invalid_photo' => t.catalogErrInvalidPhoto,
+      'required_name' => t.catalogErrRequiredName,
+      'required_reason' => t.catalogErrRequiredReason,
+      'zero_quantity' => t.catalogErrZeroQuantity,
+      _ => t.catalogErrGeneric,
+    };
+  }
 }

@@ -6,6 +6,7 @@ import 'package:dakhl_restaurant/accounts/legacy_account_codec.dart';
 import '../accounts/accounts_view_model_test.dart' as account_fixture;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:dakhl_restaurant/accounting/daily_metadata_controller.dart';
 import 'package:dakhl_restaurant/accounting/daily_cash_queries.dart';
@@ -23,6 +24,9 @@ void main() {
     final writes = store.writes;
     await tester.pumpWidget(
       MaterialApp(
+        locale: const Locale('ar'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => showChickenEditor(
@@ -60,6 +64,9 @@ void main() {
       final controller = DailyMetadataController(repository);
       await tester.pumpWidget(
         MaterialApp(
+          locale: const Locale('ar'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => TextButton(
               onPressed: () => showChickenEditor(

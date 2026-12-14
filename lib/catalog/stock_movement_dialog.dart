@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart';
 
+import '../l10n/l10n.dart';
+
 import '../accounts/account_document.dart';
 import '../inventory/inventory_commands.dart';
 import '../shell/shell_view_model.dart';
@@ -13,13 +15,18 @@ import 'catalog_read_model.dart';
 import 'catalog_view_model.dart';
 
 enum MovementFormKind {
-  restock('تزويد', StockEntryKind.restock),
-  adjustment('تسوية', StockEntryKind.adjustment),
-  loss('تالف أو هدر', StockEntryKind.adjustment);
+  restock(StockEntryKind.restock),
+  adjustment(StockEntryKind.adjustment),
+  loss(StockEntryKind.adjustment);
 
-  const MovementFormKind(this.label, this.entryKind);
-  final String label;
+  const MovementFormKind(this.entryKind);
   final StockEntryKind entryKind;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    MovementFormKind.restock => l10n.stockKindRestock,
+    MovementFormKind.adjustment => l10n.stockKindAdjustment,
+    MovementFormKind.loss => l10n.stockKindLoss,
+  };
 }
 
 Future<bool?> showStockMovementDialog(
@@ -32,9 +39,12 @@ Future<bool?> showStockMovementDialog(
   final formKey = GlobalKey<_StockMovementDialogState>();
   return showDakhlDialog<bool>(
     context: context,
-    title: 'تزويد أو تسوية المخزون',
-    subtitle:
-        '${product.name} · المتوفر ${CatalogFormatters.formatQuantity(product.availableUnits)} ${product.unit}',
+    title: l10nOf(context).stockMovementTitle,
+    subtitle: l10nOf(context).stockMovementSubtitle(
+      product.name,
+      CatalogFormatters.formatQuantity(product.availableUnits),
+      CatalogFormatters.displayUnit(product.unit, l10nOf(context)),
+    ),
     wide: false,
     canDismiss: () async =>
         await formKey.currentState?._confirmDismiss() ?? false,
@@ -123,13 +133,16 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
     if (_busy || widget.viewModel.busy) return;
     if (_session == null) {
       setState(
-        () => _formError = CatalogFormatters.errorMessage('stale_revision'),
+        () => _formError = CatalogFormatters.errorMessage(
+          'stale_revision',
+          l10nOf(context),
+        ),
       );
       return;
     }
     final qtyText = _quantityController.text.trim();
     if (qtyText.isEmpty) {
-      setState(() => _formError = 'يرجى إدخال كمية الحركة.');
+      setState(() => _formError = l10nOf(context).stockMovementQtyPrompt);
       return;
     }
 
@@ -139,7 +152,10 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
         parsedUnits = CatalogFormatters.parseQuantity(qtyText, signed: true);
         if (parsedUnits == BigInt.zero) {
           setState(
-            () => _formError = CatalogFormatters.errorMessage('zero_quantity'),
+            () => _formError = CatalogFormatters.errorMessage(
+              'zero_quantity',
+              l10nOf(context),
+            ),
           );
           return;
         }
@@ -147,7 +163,10 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
         parsedUnits = CatalogFormatters.parseQuantity(qtyText, positive: true);
         if (parsedUnits <= BigInt.zero) {
           setState(
-            () => _formError = CatalogFormatters.errorMessage('invalid_sign'),
+            () => _formError = CatalogFormatters.errorMessage(
+              'invalid_sign',
+              l10nOf(context),
+            ),
           );
           return;
         }
@@ -156,6 +175,7 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
       setState(
         () => _formError = CatalogFormatters.errorMessage(
           'invalid_stock_quantity',
+          l10nOf(context),
         ),
       );
       return;
@@ -165,9 +185,7 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
     try {
       effectiveDate = CatalogFormatters.parseDate(_dateController.text);
     } on Object {
-      setState(
-        () => _formError = 'تاريخ الحركة غير صالح (استخدم صيغة YYYY-MM-DD).',
-      );
+      setState(() => _formError = l10nOf(context).stockMovementInvalidDate);
       return;
     }
 
@@ -175,9 +193,7 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
     if ((_kind == MovementFormKind.adjustment ||
             _kind == MovementFormKind.loss) &&
         notes.isEmpty) {
-      setState(
-        () => _formError = 'سبب الحركة مطلوب عند التسوية أو تسجيل التالف.',
-      );
+      setState(() => _formError = l10nOf(context).stockMovementReasonRequired);
       return;
     }
 
@@ -188,6 +204,8 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
       MovementFormKind.loss => -parsedUnits,
     };
 
+    // The Arabic loss prefix is persisted record data (legacy-compatible
+    // marker), so it stays Arabic regardless of the UI language.
     final finalNote =
         _kind == MovementFormKind.loss && !notes.startsWith('تالف')
         ? 'تالف: $notes'
@@ -220,7 +238,10 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
       case CapabilitySuccess<AccountDocument>(:final value):
         if (!identical(widget.viewModel.repository.document, value)) {
           setState(
-            () => _formError = CatalogFormatters.errorMessage('stale_revision'),
+            () => _formError = CatalogFormatters.errorMessage(
+              'stale_revision',
+              l10nOf(context),
+            ),
           );
           return;
         }
@@ -228,10 +249,17 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
         if (mounted) Navigator.of(context).pop(true);
       case CapabilityFailure(:final code):
         if (mounted) {
-          setState(() => _formError = CatalogFormatters.errorMessage(code));
+          setState(
+            () => _formError = CatalogFormatters.errorMessage(
+              code,
+              l10nOf(context),
+            ),
+          );
         }
       case CapabilityCancelled():
-        if (mounted) setState(() => _formError = 'تم إلغاء عملية الحفظ.');
+        if (mounted) {
+          setState(() => _formError = l10nOf(context).productErrCancelled);
+        }
     }
   }
 
@@ -258,11 +286,14 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
 
               // Movement Kind Dropdown
               DakhlSelect<MovementFormKind>(
-                label: 'نوع الحركة',
+                label: l10nOf(context).stockMovementTypeLabel,
                 value: _kind,
                 items: [
                   for (final k in MovementFormKind.values)
-                    DropdownMenuItem(value: k, child: Text(k.label)),
+                    DropdownMenuItem(
+                      value: k,
+                      child: Text(k.label(l10nOf(context))),
+                    ),
                 ],
                 onChanged: _busy
                     ? null
@@ -278,19 +309,24 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
               if (stacked) ...[
                 DakhlField(
                   label: _kind == MovementFormKind.adjustment
-                      ? 'الكمية (موجبة للزيادة أو سالبة للنقصان)'
-                      : 'الكمية (${widget.product.unit})',
+                      ? l10nOf(context).stockMovementQtyAdjustmentLabel
+                      : l10nOf(context).stockMovementQtyUnitLabel(
+                          CatalogFormatters.displayUnit(
+                            widget.product.unit,
+                            l10nOf(context),
+                          ),
+                        ),
                   controller: _quantityController,
                   kind: DakhlFieldKind.quantity,
                   onChanged: (_) => _markDirty(),
                   enabled: !_busy,
                   autofocus: true,
                   hintText: _kind == MovementFormKind.adjustment
-                      ? '+10 أو -5'
+                      ? l10nOf(context).stockMovementQtyAdjustmentHint
                       : '10',
                 ),
                 DakhlField(
-                  label: 'التاريخ',
+                  label: l10nOf(context).stockHistoryColDate,
                   controller: _dateController,
                   kind: DakhlFieldKind.date,
                   onChanged: (_) => _markDirty(),
@@ -304,15 +340,20 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
                       flex: 3,
                       child: DakhlField(
                         label: _kind == MovementFormKind.adjustment
-                            ? 'الكمية (+ أو -)'
-                            : 'الكمية (${widget.product.unit})',
+                            ? l10nOf(context).stockMovementQtyAdjustmentShort
+                            : l10nOf(context).stockMovementQtyUnitLabel(
+                                CatalogFormatters.displayUnit(
+                                  widget.product.unit,
+                                  l10nOf(context),
+                                ),
+                              ),
                         controller: _quantityController,
                         kind: DakhlFieldKind.quantity,
                         onChanged: (_) => _markDirty(),
                         enabled: !_busy,
                         autofocus: true,
                         hintText: _kind == MovementFormKind.adjustment
-                            ? '+10 أو -5'
+                            ? l10nOf(context).stockMovementQtyAdjustmentHint
                             : '10',
                       ),
                     ),
@@ -320,7 +361,7 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
                     Expanded(
                       flex: 2,
                       child: DakhlField(
-                        label: 'التاريخ',
+                        label: l10nOf(context).stockHistoryColDate,
                         controller: _dateController,
                         kind: DakhlFieldKind.date,
                         onChanged: (_) => _markDirty(),
@@ -333,24 +374,24 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
               // Notes / Reason Field
               DakhlField(
                 label: _kind == MovementFormKind.restock
-                    ? 'ملاحظات (اختياري)'
-                    : 'سبب الحركة (مطلوب)',
+                    ? l10nOf(context).stockMovementNotesOptional
+                    : l10nOf(context).stockMovementReasonLabel,
                 controller: _notesController,
                 onChanged: (_) => _markDirty(),
                 enabled: !_busy,
                 maxLines: 2,
                 hintText: _kind == MovementFormKind.loss
-                    ? 'مثال: تلف أثناء التحضير'
+                    ? l10nOf(context).stockMovementHintLoss
                     : _kind == MovementFormKind.adjustment
-                    ? 'مثال: جرد فعلي'
-                    : 'استلام شراء أو تحويل داخلي',
+                    ? l10nOf(context).stockMovementHintAdjustment
+                    : l10nOf(context).stockMovementHintRestock,
               ),
 
               const SizedBox(height: 8),
 
               // Information Notice
               Text(
-                'هذه حركة كمية فقط؛ تسجيل قيمة الشراء أو دفع المورد يبقى في فواتير المشتريات والتسديدات.',
+                l10nOf(context).stockMovementInfoNote,
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: DakhlTokens.muted, height: 1.5),
               ),
@@ -364,7 +405,7 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
                 alignment: WrapAlignment.end,
                 children: [
                   DakhlButton(
-                    label: 'إلغاء',
+                    label: l10nOf(context).actionCancel,
                     kind: DakhlButtonKind.secondary,
                     onPressed: _busy
                         ? null
@@ -376,7 +417,7 @@ class _StockMovementDialogState extends State<StockMovementDialog> {
                           },
                   ),
                   DakhlButton(
-                    label: 'حفظ التغيير',
+                    label: l10nOf(context).registerSaveButton,
                     kind: DakhlButtonKind.primary,
                     busy: _busy,
                     onPressed: _busy ? null : _handleSave,

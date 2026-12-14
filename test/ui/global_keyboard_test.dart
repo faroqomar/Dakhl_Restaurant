@@ -58,7 +58,13 @@ void main() {
     (tester) async {
       desktop(tester);
       final store = inventory();
-      await tester.pumpWidget(DakhlRestaurantApp(preferencesStore: store));
+      await tester.pumpWidget(
+        DakhlRestaurantApp(
+          preferencesStore: store,
+          // Arabic RTL behavior is under test; English is the app default.
+          initialLocale: const Locale('ar'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(route(tester), 'inventory');
       expect(store.writes, isEmpty);
@@ -85,7 +91,10 @@ void main() {
     (tester) async {
       desktop(tester);
       await tester.pumpWidget(
-        DakhlRestaurantApp(preferencesStore: inventory()),
+        DakhlRestaurantApp(
+          preferencesStore: inventory(),
+          initialLocale: const Locale('ar'),
+        ),
       );
       await tester.pumpAndSettle();
       // No pointer or prior focused control: this is the first interaction.

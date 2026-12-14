@@ -6,7 +6,9 @@ import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart' show ExactMath;
 
 import '../accounting/daily_cash_queries.dart';
+import '../accounting/payment_note_labels_l10n.dart';
 import '../catalog/catalog_formatters.dart';
+import '../l10n/l10n.dart';
 import '../ui/components.dart';
 import '../ui/dialogs.dart';
 import '../ui/theme.dart';
@@ -14,14 +16,16 @@ import 'restaurant_report.dart';
 import 'reports_view_model.dart';
 import 'saved_report_pdf_viewer.dart';
 
-String _money(BigInt value) =>
-    '${CatalogFormatters.formatPrice(value.toInt())} د.ع';
-String _category(ReportsViewModel model, Object? id) =>
-    model.account.categories
-        .where((c) => c['id'] == id)
-        .map((c) => c['name']! as String)
-        .firstOrNull ??
-    'خانة';
+String _money(AppLocalizations l, BigInt value) =>
+    l.partiesAmountIqd(CatalogFormatters.formatPrice(value.toInt()));
+String _category(AppLocalizations l, ReportsViewModel model, Object? id) =>
+    l.displayCategoryName(
+      id as String?,
+      model.account.categories
+          .where((c) => c['id'] == id)
+          .map((c) => c['name']! as String)
+          .firstOrNull,
+    );
 
 /// Approved statement filter/ranking/detail references. Filters stage locally;
 /// generation always uses the applied saved-record query, never edited totals.
@@ -74,7 +78,7 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
     setState(() {
       _error = result is CapabilitySuccess<void>
           ? null
-          : 'اختار فترة صحيحة للتقرير.';
+          : l10nOf(context).statementInvalidPeriod;
       if (_error == null) _staged = false;
     });
     widget.onPendingChanged?.call(_staged);
@@ -117,9 +121,9 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
       keyboardType: TextInputType.datetime,
       decoration: InputDecoration(
         labelText: label,
-        hintText: 'YYYY-MM-DD',
+        hintText: l10nOf(context).commonDateYmdHint,
         suffixIcon: IconButton(
-          tooltip: 'اختيار التاريخ',
+          tooltip: l10nOf(context).actionPickDate,
           icon: const Icon(Icons.calendar_today_outlined),
           onPressed: () => _pick(input),
         ),
@@ -131,7 +135,9 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: widget.model,
     builder: (context, _) {
-      final model = widget.model, statement = model.statement;
+      final l = l10nOf(context);
+      final model = widget.model..noteLabels = paymentNoteLabels(l);
+      final statement = model.statement;
       final categories = model.account.categories;
       return SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -148,19 +154,17 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'كشف الحساب',
+                      l.statementTitle,
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
-                    const Text(
-                      'راجع مصروفاتك خلال الفترة، واختار الخانة ومصدر الدفع لمعرفة أين يذهب المبلغ.',
-                    ),
+                    Text(l.statementSubtitle),
                   ],
                 ),
                 DakhlButton(
-                  label: 'تصدير هذا العرض PDF',
+                  label: l.actionExportViewPdf,
                   onPressed: () => buildAndShowRestaurantReport(
                     context,
-                    model.statementReport,
+                    () => model.statementReport(l),
                   ),
                 ),
               ],
@@ -171,35 +175,40 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'تصفية الكشف',
+                    l.statementFilterTitle,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
-                  const Text('الترتيب يبين أعلى الخانات صرفاً ضمن اختياراتك.'),
+                  Text(l.statementFilterHint),
                   const SizedBox(height: 24),
                   Wrap(
                     spacing: 14,
                     runSpacing: 14,
                     children: [
-                      _dateField('من تاريخ', _from),
-                      _dateField('إلى تاريخ', _to),
+                      _dateField(l.commonFromDate, _from),
+                      _dateField(l.commonToDate, _to),
                       SizedBox(
                         width: 205,
                         child: DropdownButtonFormField<String>(
                           key: ValueKey('category-$_categoryId'),
                           initialValue: _categoryId,
                           isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'الخانة',
+                          decoration: InputDecoration(
+                            labelText: l.statementCategoryLabel,
                           ),
                           items: [
-                            const DropdownMenuItem(
+                            DropdownMenuItem(
                               value: '',
-                              child: Text('كل الخانات'),
+                              child: Text(l.statementAllCategories),
                             ),
                             for (final c in categories)
                               DropdownMenuItem(
                                 value: c['id']! as String,
-                                child: Text(c['name']! as String),
+                                child: Text(
+                                  l.displayCategoryName(
+                                    c['id'] as String?,
+                                    c['name'] as String?,
+                                  ),
+                                ),
                               ),
                           ],
                           onChanged: (v) {
@@ -213,21 +222,22 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                         child: DropdownButtonFormField<SpendingSource>(
                           key: ValueKey('source-$_source'),
                           initialValue: _source,
-                          decoration: const InputDecoration(
-                            labelText: 'مصدر الدفع',
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            labelText: l.statementFundingLabel,
                           ),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: SpendingSource.all,
-                              child: Text('الكل'),
+                              child: Text(l.commonAll),
                             ),
                             DropdownMenuItem(
                               value: SpendingSource.daily,
-                              child: Text('اليومي'),
+                              child: Text(l.statementFundingDaily),
                             ),
                             DropdownMenuItem(
                               value: SpendingSource.cash,
-                              child: Text('القاصة'),
+                              child: Text(l.statementFundingCash),
                             ),
                           ],
                           onChanged: (v) {
@@ -244,20 +254,20 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                     runSpacing: 8,
                     children: [
                       DakhlButton(
-                        label: 'تطبيق التصفية',
+                        label: l.actionApplyFilter,
                         kind: DakhlButtonKind.primary,
                         onPressed: _apply,
                       ),
                       DakhlButton(
-                        label: 'اليوم',
+                        label: l.saleHistoryPeriodToday,
                         onPressed: () => _preset('today'),
                       ),
                       DakhlButton(
-                        label: 'هذا الشهر',
+                        label: l.saleHistoryPeriodMonth,
                         onPressed: () => _preset('month'),
                       ),
                       DakhlButton(
-                        label: 'مسح / الكل',
+                        label: l.actionClearAll,
                         onPressed: () => _preset('all'),
                       ),
                     ],
@@ -274,25 +284,32 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                     children: [
                       _total(
                         context,
-                        'المجموع حسب الفلتر',
-                        _money(statement.total),
+                        l.statementTotalFiltered,
+                        _money(l, statement.total),
                       ),
                       _total(
                         context,
-                        'حصة اليومي',
-                        _money(statement.dailyShare),
+                        l.statementDailyShare,
+                        _money(l, statement.dailyShare),
                       ),
                       _total(
                         context,
-                        'حصة القاصة',
-                        _money(statement.cashShare),
+                        l.statementCashShare,
+                        _money(l, statement.cashShare),
                       ),
-                      _total(context, 'عدد البنود', '${statement.rows.length}'),
+                      _total(
+                        context,
+                        l.statementItemCount,
+                        '${statement.rows.length}',
+                      ),
                     ],
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'الفترة المعروضة: ${model.from.isEmpty ? 'بداية السجل' : model.from} — ${model.to.isEmpty ? 'نهاية السجل' : model.to} · التصفية تتغير بعد التطبيق',
+                    l.statementActiveRange(
+                      model.from.isEmpty ? l.statementRangeStart : model.from,
+                      model.to.isEmpty ? l.statementRangeEnd : model.to,
+                    ),
                   ),
                 ],
               ),
@@ -303,12 +320,12 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'أعلى المصاريف حسب الخانة',
+                    l.statementTopCategoriesTitle,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 16),
                   if (model.rankedCategories.isEmpty)
-                    const Text('لا توجد مصروفات ضمن هذه الفترة.'),
+                    Text(l.statementNoExpensesInRange),
                   for (final row in model.rankedCategories.indexed)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -317,8 +334,8 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                         runSpacing: 8,
                         children: [
                           Text('${row.$1 + 1}'),
-                          Text(_category(model, row.$2.key)),
-                          Text(_money(row.$2.value)),
+                          Text(_category(l, model, row.$2.key)),
+                          Text(_money(l, row.$2.value)),
                           Text(
                             statement.total == BigInt.zero
                                 ? '0%'
@@ -336,43 +353,50 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'تفاصيل الحركات',
+                    l.statementMovementsTitle,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   if (model.pageRows.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(20),
-                      child: Text('ماكو مصاريف مسجلة ضمن هذا العرض.'),
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Text(l.statementNoExpensesInView),
                     ),
                   for (final row in model.pageRows)
                     ListTile(
                       contentPadding: EdgeInsets.zero,
                       title: Text(
-                        '${row['date']} · ${_category(model, row['categoryId'])}',
+                        '${row['date']} · ${_category(l, model, row['categoryId'])}',
                       ),
                       subtitle: Text(
-                        '${row['note'] ?? ''}\n${_money(BigInt.from(row['amount']! as int))}',
+                        '${row['note'] ?? ''}\n${_money(l, BigInt.from(row['amount']! as int))}',
                       ),
                       onTap: () => showDakhlDialog<void>(
                         context: context,
-                        title: 'تفاصيل المصروف',
+                        title: l.statementExpenseDetailTitle,
                         body: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${row['date']} · ${_category(model, row['categoryId'])}',
+                              '${row['date']} · ${_category(l, model, row['categoryId'])}',
                             ),
-                            Text(_money(BigInt.from(row['amount']! as int))),
-                            Text('المبلغ الأصلي: ${row['originalAmount']} د.ع'),
+                            Text(_money(l, BigInt.from(row['amount']! as int))),
                             Text(
-                              'توزيع الدفع: ${(row['funding'] as Map)['dailyAmount']} يومي · ${(row['funding'] as Map)['cashAmount']} قاصة',
+                              l.statementOriginalAmount(
+                                '${row['originalAmount']}',
+                              ),
+                            ),
+                            Text(
+                              l.statementFundingSplit(
+                                '${(row['funding'] as Map)['dailyAmount']}',
+                                '${(row['funding'] as Map)['cashAmount']}',
+                              ),
                             ),
                             Text('${row['note'] ?? ''}'),
                           ],
                         ),
                         actions: [
                           DakhlButton(
-                            label: 'إغلاق',
+                            label: l.actionClose,
                             onPressed: () => Navigator.of(
                               context,
                               rootNavigator: true,
@@ -386,14 +410,14 @@ class _ReportsSurfaceState extends State<ReportsSurface> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       DakhlButton(
-                        label: 'السابق',
+                        label: l.actionPrevious,
                         onPressed: model.page == 0
                             ? null
                             : () => model.setPage(model.page - 1),
                       ),
                       Text('${model.page + 1} / ${model.pageCount}'),
                       DakhlButton(
-                        label: 'التالي',
+                        label: l.actionNext,
                         onPressed: model.page + 1 >= model.pageCount
                             ? null
                             : () => model.setPage(model.page + 1),
@@ -435,7 +459,7 @@ Future<void> showDayReview(
 }) async {
   await showDakhlDialog<void>(
     context: context,
-    title: 'مراجعة اليوم',
+    title: l10nOf(context).dayReviewTitle,
     wide: true,
     body: _DayReview(
       model: model,
@@ -465,12 +489,17 @@ class _DayReviewState extends State<_DayReview> {
   bool _expenses = false, _remaining = false;
   @override
   Widget build(BuildContext context) {
+    final l = l10nOf(context);
     final day = widget.model.reviewDay(widget.date);
-    final cash = DailyCashQueries(widget.model.account).statement(
-      from: widget.date,
-      to: widget.date,
-      source: SpendingSource.cash,
-    );
+    final cash =
+        DailyCashQueries(
+          widget.model.account,
+          labels: paymentNoteLabels(l),
+        ).statement(
+          from: widget.date,
+          to: widget.date,
+          source: SpendingSource.cash,
+        );
     final refunds = ExactMath.binary64IntegerSum(
       (widget.model.account.toJson()['saleReturns']! as List)
           .cast<Map<String, Object?>>()
@@ -482,9 +511,7 @@ class _DayReviewState extends State<_DayReview> {
       children: [
         Text(widget.date),
         const SizedBox(height: 20),
-        const Text(
-          'مراجعة سريعة للسجل، بدون إقفال اليوم أو تغيير الحسابات. علامات المراجعة مؤقتة لهذه النافذة.',
-        ),
+        Text(l.dayReviewIntro),
         const SizedBox(height: 24),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
@@ -492,20 +519,20 @@ class _DayReviewState extends State<_DayReview> {
           onChanged: (v) => setState(() {
             _expenses = v!;
           }),
-          title: const Text('راجعت المبيعات والمصاريف'),
+          title: Text(l.dayReviewCheckExpenses),
         ),
         Wrap(
           spacing: 32,
           runSpacing: 20,
           children: [
-            _total(context, 'صافي حركة المبيعات', _money(day.netSales)),
-            _total(context, 'المرتجعات بتاريخ اليوم', _money(refunds)),
-            _total(context, 'مصروف اليومي', _money(day.dailySpent)),
-            _total(context, 'مصروف القاصة', _money(cash.cashShare)),
+            _total(context, l.dayReviewNetSales, _money(l, day.netSales)),
+            _total(context, l.dayReviewReturnsOnDay, _money(l, refunds)),
+            _total(context, l.dayReviewDailySpent, _money(l, day.dailySpent)),
+            _total(context, l.dayReviewCashSpent, _money(l, cash.cashShare)),
           ],
         ),
         const SizedBox(height: 16),
-        const Text('هذه مبالغ السجل، مو صافي الربح.'),
+        Text(l.dayReviewNotNetProfitNote),
         const SizedBox(height: 24),
         CheckboxListTile(
           contentPadding: EdgeInsets.zero,
@@ -513,17 +540,17 @@ class _DayReviewState extends State<_DayReview> {
           onChanged: (v) => setState(() {
             _remaining = v!;
           }),
-          title: const Text('عدّيت الباقي الفعلي'),
+          title: Text(l.dayReviewCheckRemaining),
         ),
         Text(
           day.remaining == null
-              ? 'الباقي غير مسجّل بعد'
-              : '${_money(day.remaining!)} مسجّل. لا تضيف المبيعات مرة ثانية إلى العد الفعلي.',
+              ? l.dayReviewRemainingUnrecorded
+              : l.dayReviewRemainingRecorded(_money(l, day.remaining!)),
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: DakhlButton(
-            label: 'تسجيل الباقي ومعاينة الإجمالي',
+            label: l.dayReviewRecordRemainingButton,
             kind: DakhlButtonKind.primary,
             onPressed: widget.onRecordRemaining == null
                 ? null
@@ -534,12 +561,12 @@ class _DayReviewState extends State<_DayReview> {
           ),
         ),
         const SizedBox(height: 24),
-        const Text('تحويل للقاصة · اختياري'),
-        const Text('يخصم من اليومي ويضيف للقاصة مرة واحدة.'),
+        Text(l.dayReviewTransferOptional),
+        Text(l.dayReviewTransferHint),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: DakhlButton(
-            label: 'تحويل من رصيد اليوم',
+            label: l.dailyTransferToCashboxButton,
             onPressed:
                 widget.onTransfer == null ||
                     day.remaining == null ||
@@ -552,14 +579,14 @@ class _DayReviewState extends State<_DayReview> {
           ),
         ),
         const SizedBox(height: 24),
-        const Text('احتفظ بالتقرير'),
+        Text(l.dayReviewKeepReport),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: DakhlButton(
-            label: 'تصدير مصاريف اليوم PDF',
+            label: l.dayReviewExportDailyPdf,
             onPressed: () => buildAndShowRestaurantReport(
               context,
-              () => widget.model.composer.daily(widget.date),
+              () => widget.model.composerFor(l).daily(widget.date),
             ),
           ),
         ),
@@ -579,11 +606,7 @@ Future<void> buildAndShowRestaurantReport(
   } on Object {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'تعذّر إعداد التقرير على هذا الجهاز. بياناتك المحفوظة لم تتغير.',
-          ),
-        ),
+        SnackBar(content: Text(l10nOf(context).reportPrepareFailed)),
       );
     }
   }
@@ -623,7 +646,7 @@ class _ReportModalState extends State<_ReportModal> {
       setState(() {
         _message = result is CapabilitySuccess
             ? null
-            : 'تعذّر إنشاء التقرير. أعد المحاولة.';
+            : l10nOf(context).reportGenerateFailed;
       });
     }
   }
@@ -634,11 +657,12 @@ class _ReportModalState extends State<_ReportModal> {
     final result = await action();
     if (mounted) {
       setState(() {
+        final l = l10nOf(context);
         _message = result is CapabilitySuccess
-            ? 'تم تسليم الملف للنظام.'
+            ? l.reportDelivered
             : result is CapabilityCancelled
-            ? 'أُلغيت العملية.'
-            : 'تعذّر تأكيد العملية. التقرير المحفوظ لم يتغير.';
+            ? l.reportCancelled
+            : l.reportActionFailed;
       });
     }
   }
@@ -660,105 +684,106 @@ class _ReportModalState extends State<_ReportModal> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _delivery,
-    builder: (context, _) => PopScope(
-      canPop: !_delivery.isBusy,
-      child: CallbackShortcuts(
-        bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
-        child: DakhlDialog(
-          title: widget.report.title,
-          wide: true,
-          onClose: _close,
-          subtitle: '${widget.report.period} · ${widget.report.reference}',
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (_delivery.isBusy) const LinearProgressIndicator(),
-              if (_message != null)
-                Semantics(liveRegion: true, child: Text(_message!)),
-              Text(
-                widget.report.identity['name'] ?? '',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              Text(widget.report.identity['contact'] ?? ''),
-              const Divider(),
-              for (final section in widget.report.sections) ...[
-                if (section.title.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 18),
-                    child: Text(
-                      section.title,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
+    builder: (context, _) => _modal(context, l10nOf(context)),
+  );
+
+  Widget _modal(BuildContext context, AppLocalizations l) => PopScope(
+    canPop: !_delivery.isBusy,
+    child: CallbackShortcuts(
+      bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
+      child: DakhlDialog(
+        title: widget.report.title,
+        wide: true,
+        onClose: _close,
+        subtitle: '${widget.report.period} · ${widget.report.reference}',
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_delivery.isBusy) const LinearProgressIndicator(),
+            if (_message != null)
+              Semantics(liveRegion: true, child: Text(_message!)),
+            Text(
+              widget.report.identity['name'] ?? '',
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            Text(widget.report.identity['contact'] ?? ''),
+            const Divider(),
+            for (final section in widget.report.sections) ...[
+              if (section.title.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 18),
+                  child: Text(
+                    section.title,
+                    style: Theme.of(context).textTheme.titleLarge,
                   ),
-                if (section.rows.isEmpty)
-                  const Text('لا توجد سجلات ضمن هذا العرض.'),
-                if (section.rows.isNotEmpty)
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: DataTable(
-                      headingRowColor: const WidgetStatePropertyAll(
-                        DakhlTokens.soft,
-                      ),
-                      columns: [
-                        for (final header in section.headers)
-                          DataColumn(label: Text(header)),
-                      ],
-                      rows: [
-                        for (final row in section.rows)
-                          DataRow(
-                            cells: [
-                              for (final cell in row)
-                                DataCell(
-                                  ConstrainedBox(
-                                    constraints: const BoxConstraints(
-                                      maxWidth: 270,
-                                    ),
-                                    child: Text(cell, softWrap: true),
+                ),
+              if (section.rows.isEmpty) Text(l.reportNoRows),
+              if (section.rows.isNotEmpty)
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: DataTable(
+                    headingRowColor: const WidgetStatePropertyAll(
+                      DakhlTokens.soft,
+                    ),
+                    columns: [
+                      for (final header in section.headers)
+                        DataColumn(label: Text(header)),
+                    ],
+                    rows: [
+                      for (final row in section.rows)
+                        DataRow(
+                          cells: [
+                            for (final cell in row)
+                              DataCell(
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 270,
                                   ),
+                                  child: Text(cell, softWrap: true),
                                 ),
-                            ],
-                          ),
-                      ],
-                    ),
+                              ),
+                          ],
+                        ),
+                    ],
                   ),
-              ],
-              const SizedBox(height: 20),
-              Text(widget.report.identity['footer'] ?? ''),
+                ),
             ],
-          ),
-          actions: [
-            DakhlButton(
-              label: 'فتح PDF',
-              onPressed: _delivery.isBusy || _delivery.report == null
-                  ? null
-                  : _openPdf,
-            ),
-            DakhlButton(
-              label: 'حفظ PDF',
-              onPressed: _delivery.isBusy || _delivery.report == null
-                  ? null
-                  : () => _handoff(_delivery.save),
-            ),
-            DakhlButton(
-              label: 'مشاركة',
-              onPressed: _delivery.isBusy || _delivery.report == null
-                  ? null
-                  : () => _handoff(_delivery.share),
-            ),
-            DakhlButton(
-              label: 'طباعة',
-              onPressed: _delivery.isBusy || _delivery.report == null
-                  ? null
-                  : () => _handoff(_delivery.print),
-            ),
-            if (!_delivery.isBusy && _delivery.report == null)
-              DakhlButton(label: 'إعادة المحاولة', onPressed: _generate),
-            DakhlButton(
-              label: 'إغلاق',
-              onPressed: _delivery.isBusy ? null : _close,
-            ),
+            const SizedBox(height: 20),
+            Text(widget.report.identity['footer'] ?? ''),
           ],
         ),
+        actions: [
+          DakhlButton(
+            label: l.actionOpenPdf,
+            onPressed: _delivery.isBusy || _delivery.report == null
+                ? null
+                : _openPdf,
+          ),
+          DakhlButton(
+            label: l.actionSavePdf,
+            onPressed: _delivery.isBusy || _delivery.report == null
+                ? null
+                : () => _handoff(_delivery.save),
+          ),
+          DakhlButton(
+            label: l.reportActionShare,
+            onPressed: _delivery.isBusy || _delivery.report == null
+                ? null
+                : () => _handoff(_delivery.share),
+          ),
+          DakhlButton(
+            label: l.reportActionPrint,
+            onPressed: _delivery.isBusy || _delivery.report == null
+                ? null
+                : () => _handoff(_delivery.print),
+          ),
+          if (!_delivery.isBusy && _delivery.report == null)
+            DakhlButton(label: l.actionRetry, onPressed: _generate),
+          DakhlButton(
+            label: l.actionClose,
+            onPressed: _delivery.isBusy ? null : _close,
+          ),
+        ],
       ),
     ),
   );

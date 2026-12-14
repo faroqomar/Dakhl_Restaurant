@@ -33,7 +33,7 @@ Read required rules once per task, then refresh changed sections/current facts. 
 
 ## Penpot/design lessons
 
-The detailed existing 41-error Penpot record (`/Users/eros/.codex/skills/penpot/references/mistakes-2026-10-28.md`) and Penpot skill (`/Users/eros/.codex/skills/penpot/SKILL.md`) are the primary transfer guide, with [project skill provenance](../log/2026-10-28-penpot-skill.md). Do not duplicate its low-level font/SVG/import fixes into another writable guide. These absolute skill paths refer to this owner's machine; use the installed skill location in another environment.
+The detailed existing 41-error Penpot record (`/Users/eros/.codex/skills/penpot/references/mistakes-2026-10-28.md`) and Penpot skill (`/Users/eros/.codex/skills/penpot/SKILL.md`) are the primary transfer guide, with project skill provenance (removed; recover with `git show 314769c:docs/log/2026-10-28-penpot-skill.md`; see [decision 0023](../decisions/0023-retire-penpot.md)). Do not duplicate its low-level font/SVG/import fixes into another writable guide. These absolute skill paths refer to this owner's machine; use the installed skill location in another environment.
 
 | ID | Observed problem / cause | Prevention and verification |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ The detailed existing 41-error Penpot record (`/Users/eros/.codex/skills/penpot/
 
 ## Evidence and maintenance
 
-[Step4](../phases/00-step4-review.md), [Step5](../phases/00-pr-approval.md), [Step6](../phases/00-step6-merge.md), [native evidence](../phases/00-build-evidence.md) and [Penpot reproduction](../phases/00-penpot-reference-recreation.md) preserve detailed outcomes. The engine counterpart is Madar_Engine, `docs/how-to/repeated-problems.md`; shared capabilities remain there, never copied here.
+[Step4](../phases/00-step4-review.md), [Step5](../phases/00-pr-approval.md), [Step6](../phases/00-step6-merge.md), [native evidence](../phases/00-build-evidence.md) and Penpot reproduction (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)) preserve detailed outcomes. The engine counterpart is Madar_Engine, `docs/how-to/repeated-problems.md`; shared capabilities remain there, never copied here.
 
 This documentation maintenance changes no runtime code, CI, dependency pin, design, financial policy or phase status. Tests/builds/benchmarks: N/A for behavior changes because none are introduced; verify documentation links, owned diff and memory delivery instead. Known native/design/security findings remain pending, not repaired by writing this guide.
 
@@ -95,7 +95,7 @@ The existing A07/A08 procedures were applied: stale dirty canonical source was p
 | A31 | Native photo fills were absent; the inventory photo used a240px asset family while cached native photos were480px. Transparent image backgrounds had no vector path to receive a fill; reusing an open disclosure marker also changed a closed marker's direction. | Create explicit bounded native photo placeholders in transfer-only artwork; reuse the known corresponding frozen photo family. Select cached open/closed marker fills from recorded marker state. Inspect native crop/shape/direction and disclose sampling differences; preserve original source SVGs and prior fills. No whole-screen image replaces layered artwork. |
 | A32 | A wide-board import reported a30-second MCP timeout after its mutations had actually completed. | Inspect board ID, final source/status metadata and full photo/marker counts before retrying. The completed board was recovered into the saved ledger and exported without a duplicate import. Persist import IDs and resume only missing/changed boards; a timeout is an unknown outcome, not proof that nothing happened. |
 
-These are consumer design/tooling lessons; Madar implementation is N/A. Final verification and remaining approval/runtime limits are in [the Phase 01 design record](../phases/01-penpot-design-review.md). No total time/token saving is claimed.
+These are consumer design/tooling lessons; Madar implementation is N/A. Final verification and remaining approval/runtime limits are in the Phase 01 design record (removed; recover with `git show 314769c:docs/phases/01-penpot-design-review.md`; see [decision 0023](../decisions/0023-retire-penpot.md)). No total time/token saving is claimed.
 
 Final A29 clarification: shadow text/indicators/markers inherit the actual owning control clip, and wholly clipped owners are omitted without a geometric fallback. Transfer-only footer fills retain the parent dialog's inner bottom-corner radius. The documented native API property is Board.clipContent; an exploratory showContent query was rejected and caused no mutation. Final corrected native evidence was independently reviewed across all 22 exports; earlier failed/superseded capture classifications are retained in the evidence JSONs, not treated as current approval artifacts.
 
@@ -911,3 +911,14 @@ Intake overhead: a combined rules/source read exceeded the tool output budget; t
 Symptom: the first repository HTML count found 164 tracked files but missed 907 local files, including 900 Penpot source/review snapshots. Cause: Git inventory excluded ignored output. Remedy: inspect both tracked paths and a bounded filesystem inventory outside app/build/dependency/cache trees, classify current source/review bindings and same-stem geometry/capture evidence, then delete only a reviewed hash manifest. Retain the three hand-authored annotation inputs and current approved/pending packets; not every HTML file is disposable output. Final cleanup removes 1,050 HTML and five obsolete helpers while preserving 21 needed HTML. Prevention: separate canonical editable sources/current review packets from generated browser copies and audit ignored output before claiming a repository cleanup. Evidence: [HTML cleanup](../log/2026-11-12-html-cleanup.md) and `outputs/storage-cleanup/2026-11-12-html/retention-manifest.json`.
 
 The first link check also exposed five pre-existing retired-Electron/removed-worktree links. Use immutable Git targets for historical artifacts and existing original-checkout counterparts for local sibling references; do not invent archived-file recovery for untracked output. Final source/gallery/counterpart/link checks pass.
+
+## 2026-12-14 local Penpot availability
+
+| ID | Observed problem / cause | Prevention and verification |
+| --- | --- | --- |
+| A34 | A guessed `localhost:9001` Penpot URL returned `ERR_CONNECTION_REFUSED`; the documented self-host compose path was absent and `docker ps` could not reach the Docker daemon. The browser attempt was restored and no deployment was changed. | Historical: Penpot was retired the same day ([decision 0023](../decisions/0023-retire-penpot.md)); do not restart or guess its endpoints. Earlier lesson: verify a documented runtime and its owner before opening guessed ports. |
+
+
+## 2026-12-14 — Bilingual switch: interrupted runs, shared ARB writes, first-frame gate
+
+Symptoms: (1) two earlier provider runs stopped on quota mid-edit, leaving ~50 `const_eval_method_invocation` errors and an unwired locale controller; (2) parallel workers needed new keys in the single ARB pair; (3) switching language at runtime crashed `DakhlButton` ("Failed to interpolate TextStyles with different inherit values") because the Arabic label style had `inherit: true` and the English theme style `inherit: false`; (4) the full-app default became English, so Arabic-asserting app/host tests failed; (5) the app root now holds its first frame up to 400 ms while the saved language loads, so the C0 bootstrap harness asserted loading text before the shell existed. Remedies: workers add keys only through a locked merge script that refuses changed values and regenerates; both label styles use `inherit: true`; Arabic-asserting full-app tests/native harnesses pass `initialLocale: const Locale('ar')` (never persisted); the C0 harness waits (bounded) for `DakhlShellView` before checking loading text. Prevention: after an interrupted run, run `flutter analyze` before planning; keep one writer for generated l10n; when a widget's text style varies by locale, keep `inherit` identical. Evidence: [localization log](../log/2026-12-14-english-localization-intake.md).

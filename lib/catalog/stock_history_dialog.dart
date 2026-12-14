@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:madar_domain/madar_domain.dart';
 
+import '../l10n/l10n.dart';
+
 import '../shell/shell_view_model.dart';
 import '../ui/components.dart';
 import '../ui/dialogs.dart';
@@ -21,9 +23,13 @@ Future<void> showStockHistoryDialog(
   void Function(String returnId)? onNavigateReturn,
 }) => showDakhlDialog<void>(
   context: context,
-  title: 'حركة الصنف',
-  subtitle:
-      '${product.name} · المتوفر حتى ${today ?? CatalogFormatters.today()}: ${CatalogFormatters.formatQuantity(product.availableUnits)} ${product.unit}',
+  title: l10nOf(context).stockHistoryTitle,
+  subtitle: l10nOf(context).stockHistorySubtitle(
+    product.name,
+    '${today ?? CatalogFormatters.today()}',
+    CatalogFormatters.formatQuantity(product.availableUnits),
+    CatalogFormatters.displayUnit(product.unit, l10nOf(context)),
+  ),
   wide: true,
   body: StockHistoryDialog(
     viewModel: viewModel,
@@ -46,7 +52,7 @@ Future<void> showStockHistoryDialog(
   actions: [
     Builder(
       builder: (dialogContext) => DakhlButton(
-        label: 'إغلاق',
+        label: l10nOf(context).actionClose,
         kind: DakhlButtonKind.secondary,
         onPressed: () => Navigator.of(dialogContext).pop(),
       ),
@@ -111,24 +117,21 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
 
   void _onSaleTap(String saleId) {
     if (!_hasSavedSale(saleId)) {
-      showDakhlToast(
-        context,
-        'تعذّر العثور على الفاتورة المحفوظة؛ أعد قراءة الحسابات.',
-      );
+      showDakhlToast(context, l10nOf(context).stockHistorySaleNotFound);
       return;
     }
     final open = widget.onNavigateSale;
     if (open != null) {
       open(saleId);
     } else {
-      showDakhlToast(context, 'تعذّر فتح تفاصيل الفاتورة حالياً.');
+      showDakhlToast(context, l10nOf(context).stockHistorySaleOpenError);
     }
   }
 
   void _onReturnTap(String returnId) {
     final account = widget.viewModel.repository.document;
     if (!_current || account == null) {
-      showDakhlToast(context, 'تغيّرت الحسابات؛ أعد قراءة حركة الصنف.');
+      showDakhlToast(context, l10nOf(context).stockHistoryStaleReload);
       return;
     }
     final records = (account.toJson()['saleReturns']! as List)
@@ -137,10 +140,7 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
         .toList(growable: false);
     if (records.length != 1 ||
         !_hasSavedSale(records.single['saleId']! as String)) {
-      showDakhlToast(
-        context,
-        'تعذّر العثور على الفاتورة الأصلية لهذا المرتجع.',
-      );
+      showDakhlToast(context, l10nOf(context).stockHistoryReturnSaleMissing);
       return;
     }
     final openReturn = widget.onNavigateReturn;
@@ -173,18 +173,21 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
   Widget build(BuildContext context) {
     final account = widget.viewModel.repository.document;
     if (account == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
+      return Padding(
+        padding: const EdgeInsets.all(24),
         child: DakhlEmptyState(
-          title: 'لا توجد بيانات',
-          message: 'الحسابات غير متوفرة حالياً.',
+          title: l10nOf(context).stockHistoryNoDataTitle,
+          message: l10nOf(context).stockHistoryNoAccountsMessage,
         ),
       );
     }
 
     if (widget.viewModel.repository.snapshot != _session.snapshot) {
       return DakhlStatus(
-        message: CatalogFormatters.errorMessage('stale_revision'),
+        message: CatalogFormatters.errorMessage(
+          'stale_revision',
+          l10nOf(context),
+        ),
         kind: DakhlStatusKind.error,
       );
     }
@@ -217,7 +220,7 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'الترتيب بتاريخ الحركة ثم وقت تسجيلها. الحركات المستقبلية موضحة؛ البيع الملغي ما ينخصم، والمرتجع يرجع فقط الكمية المختارة للمخزن.',
+                        l10nOf(context).stockHistoryInfoBanner,
                         style: Theme.of(context).textTheme.bodySmall
                             ?.copyWith(height: 1.5),
                       ),
@@ -229,9 +232,9 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
               const SizedBox(height: 16),
 
               if (items.isEmpty)
-                const DakhlEmptyState(
-                  title: 'لا توجد حركات مسجلة',
-                  message: 'لم يتم تسجيل أي حركة مخزنية أو مبيعات لهذا الصنف حتى الآن.',
+                DakhlEmptyState(
+                  title: l10nOf(context).stockHistoryEmptyTitle,
+                  message: l10nOf(context).stockHistoryEmptyMessage,
                 )
               else if (stacked)
                 // Card list for narrow screens
@@ -264,7 +267,10 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                         ),
                                       ),
                                       if (item.isFuture) ...[
-                                        const DakhlBadge('حركة مستقبلية'),
+                                        DakhlBadge(
+                                          l10nOf(context)
+                                              .stockHistoryFutureBadge,
+                                        ),
                                       ],
                                     ],
                                   ),
@@ -293,13 +299,21 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                 runSpacing: 4,
                                 children: [
                                   Text(
-                                    '${item.kindLabel}${item.detail.isNotEmpty ? ' · ${item.detail}' : ''}',
+                                    '${item.kindLabel(l10nOf(context))}${item.detail(l10nOf(context)).isNotEmpty ? ' · ${item.detail(l10nOf(context))}' : ''}',
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodySmall,
                                   ),
                                   Text(
-                                    'الرصيد: ${CatalogFormatters.formatQuantity(item.runningBalanceUnits)} ${widget.product.unit}',
+                                    l10nOf(context).stockHistoryRunningBalance(
+                                      CatalogFormatters.formatQuantity(
+                                        item.runningBalanceUnits,
+                                      ),
+                                      CatalogFormatters.displayUnit(
+                                        widget.product.unit,
+                                        l10nOf(context),
+                                      ),
+                                    ),
                                     style: DakhlTokens.numberStyle.copyWith(
                                       fontSize: 13,
                                       color: DakhlTokens.muted,
@@ -317,7 +331,10 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                       Icons.receipt_outlined,
                                       size: 16,
                                     ),
-                                    label: Text('عرض البيع · ${item.saleId}'),
+                                    label: Text(
+                                      l10nOf(context)
+                                          .stockHistoryViewSale(item.saleId!),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -333,7 +350,9 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                       size: 16,
                                     ),
                                     label: Text(
-                                      'عرض المرتجع · ${item.returnId}',
+                                      l10nOf(
+                                        context,
+                                      ).stockHistoryViewReturn(item.returnId!),
                                     ),
                                   ),
                                 ),
@@ -344,7 +363,8 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                 Align(
                                   alignment: AlignmentDirectional.centerEnd,
                                   child: DakhlButton(
-                                    label: 'تصحيح الحركة',
+                                    label: l10nOf(context)
+                                        .stockHistoryReverseAction,
                                     kind: DakhlButtonKind.quiet,
                                     onPressed: () =>
                                         _handleReverse(item.rawStockEntry!),
@@ -367,12 +387,26 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                       headingRowColor: const WidgetStatePropertyAll(
                         DakhlTokens.soft,
                       ),
-                      columns: const [
-                        DataColumn(label: Text('التاريخ')),
-                        DataColumn(label: Text('الحركة'), numeric: true),
-                        DataColumn(label: Text('الرصيد بعدها'), numeric: true),
-                        DataColumn(label: Text('المصدر / التفاصيل')),
-                        DataColumn(label: Text('الإجراء')),
+                      columns: [
+                        DataColumn(
+                          label: Text(l10nOf(context).stockHistoryColDate),
+                        ),
+                        DataColumn(
+                          label: Text(l10nOf(context).stockHistoryColMovement),
+                          numeric: true,
+                        ),
+                        DataColumn(
+                          label: Text(
+                            l10nOf(context).stockHistoryColBalanceAfter,
+                          ),
+                          numeric: true,
+                        ),
+                        DataColumn(
+                          label: Text(l10nOf(context).stockHistoryColSource),
+                        ),
+                        DataColumn(
+                          label: Text(l10nOf(context).stockHistoryColAction),
+                        ),
                       ],
                       rows: [
                         for (final item in items)
@@ -388,7 +422,9 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                     ),
                                     if (item.isFuture) ...[
                                       const SizedBox(width: 6),
-                                      const DakhlBadge('حركة مستقبلية'),
+                                      DakhlBadge(
+                                        l10nOf(context).stockHistoryFutureBadge,
+                                      ),
                                     ],
                                   ],
                                 ),
@@ -422,7 +458,7 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(item.kindLabel),
+                                    Text(item.kindLabel(l10nOf(context))),
                                     if (item.saleId != null) ...[
                                       const SizedBox(width: 6),
                                       InkWell(
@@ -451,15 +487,18 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
                                         ),
                                       ),
                                     ],
-                                    if (item.detail.isNotEmpty)
-                                      Text(' · ${item.detail}'),
+                                    if (item.detail(l10nOf(context)).isNotEmpty)
+                                      Text(
+                                        ' · ${item.detail(l10nOf(context))}',
+                                      ),
                                   ],
                                 ),
                               ),
                               DataCell(
                                 item.isReversible && item.rawStockEntry != null
                                     ? DakhlButton(
-                                        label: 'تصحيح الحركة',
+                                        label: l10nOf(context)
+                                            .stockHistoryReverseAction,
                                         kind: DakhlButtonKind.quiet,
                                         onPressed: () =>
                                             _handleReverse(item.rawStockEntry!),
@@ -475,8 +514,11 @@ class _StockHistoryDialogState extends State<StockHistoryDialog> {
               if (page.pageCount > 1) ...[
                 const SizedBox(height: 16),
                 DakhlPagination(
-                  caption:
-                      'صفحة ${page.page} من ${page.pageCount} (إجمالي ${history.length} حركة)',
+                  caption: l10nOf(context).stockHistoryPagination(
+                    page.page,
+                    page.pageCount,
+                    history.length,
+                  ),
                   onPrevious: page.page > 1
                       ? () => setState(() => _page = page.page - 1)
                       : null,

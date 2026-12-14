@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dakhl_restaurant/accounts/accounts_repository.dart';
 import 'package:dakhl_restaurant/accounts/legacy_account_codec.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/reports/reports_surface.dart';
 import 'package:dakhl_restaurant/reports/reports_view_model.dart';
 import 'package:dakhl_restaurant/settings/account_settings_controller.dart';
@@ -13,6 +14,9 @@ import 'package:dakhl_restaurant/ui/theme.dart';
 import '../accounts/accounts_view_model_test.dart' show FixtureStore;
 
 Widget host(Widget child) => MaterialApp(
+  locale: const Locale('ar'),
+  supportedLocales: AppLocalizations.supportedLocales,
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
   theme: DakhlTheme.light,
   home: Directionality(
     textDirection: TextDirection.rtl,
@@ -21,6 +25,39 @@ Widget host(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('settings render natural English without a language model', (
+    tester,
+  ) async {
+    final repository = AccountsRepository(store: FixtureStore());
+    await repository.open();
+    await repository.save(const LegacyAccountCodec().empty());
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('en'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: DakhlTheme.english,
+        home: Scaffold(
+          body: SettingsSurface(
+            controller: AccountSettingsController(repository),
+            dataSurface: const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Settings & Backups'), findsOneWidget);
+    expect(find.text('Restaurant Receipt Identity'), findsOneWidget);
+    expect(find.text('Language & Direction'), findsNothing);
+    await tester.tap(find.text('Sales & Shortcuts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Top Bar Shortcuts'), findsOneWidget);
+    expect(find.text('Shortcut 1'), findsOneWidget);
+    expect(
+      Directionality.of(tester.element(find.text('Order Types'))),
+      TextDirection.ltr,
+    );
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('workflow settings preserve valid unassigned shortcut slots', (
     tester,
   ) async {

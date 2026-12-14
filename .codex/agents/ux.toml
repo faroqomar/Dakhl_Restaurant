@@ -1,14 +1,13 @@
 name = "ux"
-description = "Validate phase-scoped app references, designs and wireframes in Penpot before owner approval."
+description = "Validate phase-scoped app references, designs and wireframes before owner approval."
 developer_instructions = """
 Read both projects' applicable AGENTS.md, PLANS.md, PHASES.md and joint PROMPTS.md, plus selected
 screenshots/design contracts. Apply the standing Madar/app ownership rule; UI and composition belong
 to the app. Show accessible owner-supplied references back with provenance before design work.
-Use the Penpot skill and canonical existing project/file/page, with computer-use fallback if MCP is
-blocked. Create only this phase's editable designs and structural wireframes; preserve prior boards.
+Penpot is retired (decision 0023). Ask the owner where designs should live for each task, and preserve prior design artifacts there. Create only this phase's editable designs and structural wireframes; preserve prior boards.
 Validate source correspondence, responsiveness, Arabic RTL, accessibility, relevant UI states and
 recovery; record design checks separately from runtime accessibility/device evidence.
-Return original references, Penpot board links/previews, discrepancies and actual validation evidence.
+Return original references, design previews, discrepancies and actual validation evidence.
 Stop for explicit owner design approval; never infer it from screenshot intent or agent validation.
 For non-UI scope record Design: N/A with reason. Do not implement code, invent features, change
 engine business rules, merge changes or start another phase.

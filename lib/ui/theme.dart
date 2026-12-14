@@ -32,7 +32,18 @@ abstract final class DakhlTokens {
 }
 
 abstract final class DakhlTheme {
-  static ThemeData get light {
+  static ThemeData forLocale(Locale locale) =>
+      locale.languageCode == 'ar' ? light : english;
+
+  static ThemeData _base({
+    required String fontFamily,
+    List<String>? fontFamilyFallback,
+    required TextTheme textTheme,
+    EdgeInsetsGeometry inputPadding = const EdgeInsets.symmetric(
+      horizontal: 12,
+      vertical: 10,
+    ),
+  }) {
     const scheme = ColorScheme.light(
       primary: DakhlTokens.green,
       onPrimary: DakhlTokens.paper,
@@ -51,41 +62,17 @@ abstract final class DakhlTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      fontFamily: 'Amiri',
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       scaffoldBackgroundColor: DakhlTokens.background,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       splashFactory: NoSplash.splashFactory,
-      textTheme: const TextTheme(
-        bodyMedium: TextStyle(
-          fontSize: 16,
-          height: 1.6,
-          color: DakhlTokens.ink,
-        ),
-        bodySmall: TextStyle(
-          fontSize: 14,
-          height: 1.6,
-          color: DakhlTokens.muted,
-        ),
-        titleLarge: TextStyle(
-          fontSize: 24,
-          height: 1.5,
-          fontWeight: FontWeight.bold,
-        ),
-        headlineMedium: TextStyle(
-          fontSize: 28,
-          height: 1.5,
-          fontWeight: FontWeight.bold,
-        ),
-        labelLarge: TextStyle(fontSize: 16, height: 1.5),
-      ),
+      textTheme: textTheme,
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: DakhlTokens.paper,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
-        ),
+        contentPadding: inputPadding,
         border: border,
         enabledBorder: border,
         disabledBorder: border,
@@ -118,4 +105,78 @@ abstract final class DakhlTheme {
       tooltipTheme: const TooltipThemeData(preferBelow: true),
     );
   }
+
+  /// Arabic RTL theme using bundled Amiri typography (retained for Phase 01 baselines).
+  static ThemeData get light => _base(
+    fontFamily: 'Amiri',
+    textTheme: const TextTheme(
+      bodyMedium: TextStyle(fontSize: 16, height: 1.6, color: DakhlTokens.ink),
+      bodySmall: TextStyle(fontSize: 14, height: 1.6, color: DakhlTokens.muted),
+      titleLarge: TextStyle(
+        fontSize: 24,
+        height: 1.5,
+        fontWeight: FontWeight.bold,
+      ),
+      headlineMedium: TextStyle(
+        fontSize: 28,
+        height: 1.5,
+        fontWeight: FontWeight.bold,
+      ),
+      labelLarge: TextStyle(fontSize: 16, height: 1.5),
+    ),
+  );
+
+  /// English LTR theme tuned for bundled Inter variable typography with Amiri fallback.
+  static ThemeData get english => _base(
+    fontFamily: 'Inter',
+    fontFamilyFallback: const ['Amiri'],
+    inputPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+    textTheme: const TextTheme(
+      bodyLarge: TextStyle(fontSize: 16, height: 1.45, color: DakhlTokens.ink),
+      bodyMedium: TextStyle(fontSize: 15, height: 1.48, color: DakhlTokens.ink),
+      bodySmall: TextStyle(
+        fontSize: 13,
+        height: 1.45,
+        color: DakhlTokens.muted,
+      ),
+      titleSmall: TextStyle(
+        fontSize: 14,
+        height: 1.4,
+        fontWeight: FontWeight.w600,
+        color: DakhlTokens.ink,
+      ),
+      titleMedium: TextStyle(
+        fontSize: 16,
+        height: 1.4,
+        fontWeight: FontWeight.w600,
+        color: DakhlTokens.ink,
+      ),
+      titleLarge: TextStyle(
+        fontSize: 20,
+        height: 1.35,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.2,
+        color: DakhlTokens.ink,
+      ),
+      headlineSmall: TextStyle(
+        fontSize: 22,
+        height: 1.3,
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.3,
+        color: DakhlTokens.ink,
+      ),
+      headlineMedium: TextStyle(
+        fontSize: 26,
+        height: 1.28,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.4,
+        color: DakhlTokens.ink,
+      ),
+      labelLarge: TextStyle(
+        fontSize: 15,
+        height: 1.35,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
 }

@@ -40,7 +40,7 @@ Recommended order, subject to the owner's instruction:
 
 Q-15–Q-19 apply throughout. Hold new storage-producing campaigns while free disk is below 10 GiB or unexplained growth exceeds 2 GiB. Planning does not establish storage containment. Use the original checkouts and ordinary branches; preserve dirty work before any future branch change. No additional worktrees.
 
-The Lead assigns non-overlapping implementation ownership, the UX specialist prepares affected local Penpot designs, and an independent reviewer checks the resulting work. Use the current Device tools for future simulator/emulator interaction and local Penpot browser UI for future design work. Do not start these campaigns during this planning request.
+The Lead assigns non-overlapping implementation ownership, the UX specialist prepares affected designs where the owner directs (Penpot was retired by decision 0023), and an independent reviewer checks the resulting work. Use the current Device tools for future simulator/emulator interaction; Penpot is no longer used for design work. Do not start these campaigns during this planning request.
 
 ## C0: baseline and persistence residuals (13 V)
 
@@ -64,7 +64,7 @@ Sources: [phase00](../planning/flutter-rebuild/phases/00.md), [phase02](../plann
 
 ## D: design and approval coverage (8 G, 1 V)
 
-Sources: [design review](completion-penpot-design-review.md), [local Penpot decision](../decisions/0020-self-hosted-penpot.md), existing `outputs/penpot/completion` receipts. Execute later in the existing local workspace; reuse canonical artifacts and IDs.
+Sources: design review (removed; recover with `git show 314769c:docs/phases/completion-penpot-design-review.md`; see [decision 0023](../decisions/0023-retire-penpot.md)), local Penpot decision (removed; recover with `git show 314769c:docs/decisions/0020-self-hosted-penpot.md`; see [decision 0023](../decisions/0023-retire-penpot.md)), and the former `outputs/penpot/completion` receipts (no longer in the checkout). Historical source only: Penpot is retired; present future designs per [decision 0023](../decisions/0023-retire-penpot.md).
 
 | ID / type | Owner | Prerequisites | Planned action | Acceptance evidence |
 | --- | --- | --- | --- | --- |

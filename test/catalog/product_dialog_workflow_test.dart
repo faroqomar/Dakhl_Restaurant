@@ -5,9 +5,11 @@ import 'package:madar_application/madar_application.dart';
 import 'package:madar_domain/madar_domain.dart';
 import 'package:dakhl_restaurant/accounts/accounts_repository.dart';
 import 'package:dakhl_restaurant/accounts/accounts_view_model.dart';
+import 'package:dakhl_restaurant/catalog/catalog_formatters.dart';
 import 'package:dakhl_restaurant/catalog/catalog_view_model.dart';
 import 'package:dakhl_restaurant/catalog/product_form_dialog.dart';
 import 'package:dakhl_restaurant/inventory/inventory_commands.dart';
+import 'package:dakhl_restaurant/l10n/l10n.dart';
 import 'package:dakhl_restaurant/shell/shell_view_model.dart';
 import 'package:dakhl_restaurant/ui/components.dart';
 import 'package:dakhl_restaurant/ui/theme.dart';
@@ -380,4 +382,118 @@ void main() {
       shellVm.dispose();
     },
   );
+
+  testWidgets(
+    'English session shows localized unit/errors but persists canonical '
+    'Arabic unit and opening-stock note',
+    (tester) async {
+      final (repo, accountsVm, catalogVm, shellVm) = await setupWorkflow();
+      addTearDown(() {
+        catalogVm.dispose();
+        accountsVm.dispose();
+        shellVm.dispose();
+      });
+      Future<void> pumpEnglish(String? productId) async {
+        tester.view.physicalSize = const Size(1000, 1200);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            // Fresh navigator per pump: a successful save pops the route.
+            key: ValueKey(productId),
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            theme: DakhlTheme.light,
+            home: Scaffold(
+              body: Center(
+                child: ProductFormDialog(
+                  viewModel: catalogVm,
+                  productId: productId,
+                  shell: shellVm,
+                  today: DateOnly.parse(
+                    '2026-11-07',
+                    minimumYear: 1000,
+                    maximumYear: 9999,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await pumpEnglish(null);
+      final fields = find.byType(TextFormField);
+      // The default unit is displayed in the active language.
+      expect(
+        tester.widget<TextFormField>(fields.at(2)).controller!.text,
+        'Piece',
+      );
+
+      // Error messages render in English.
+      await tester.tap(find.text('Save Change'));
+      await tester.pumpAndSettle();
+      expect(find.text('Item name is required.'), findsOneWidget);
+
+      await tester.enterText(fields.at(0), 'Kebab');
+      await tester.enterText(fields.at(5), '3');
+      await tester.enterText(fields.at(6), '2026-11-07');
+      await tester.tap(find.text('Save Change'));
+      await tester.pumpAndSettle();
+
+      final doc = repo.document!.toJson();
+      final product = (doc['products']! as List)
+          .cast<Map<String, Object?>>()
+          .single;
+      final entry = (doc['stockEntries']! as List)
+          .cast<Map<String, Object?>>()
+          .single;
+      expect(product['unit'], 'قطعة');
+      expect(entry['kind'], 'opening');
+      expect(entry['note'], 'كمية افتتاحية');
+
+      // Editing in English shows the localized unit; it is not rewritten.
+      await pumpEnglish(product['id']! as String);
+      final units = tester
+          .widgetList<TextFormField>(find.byType(TextFormField))
+          .map((f) => f.controller?.text)
+          .toList();
+      expect(units, contains('Piece'));
+      expect(units, isNot(contains('قطعة')));
+    },
+  );
+
+  test('unit and opening-note helpers keep stored values canonical', () {
+    final en = AppLocalizationsEn(), ar = AppLocalizationsAr();
+    expect(CatalogFormatters.displayUnit('قطعة', en), 'Piece');
+    expect(CatalogFormatters.displayUnit('قطعة', ar), 'قطعة');
+    expect(CatalogFormatters.displayUnit('صحن', en), 'صحن');
+    expect(CatalogFormatters.storedUnit('Piece', en), 'قطعة');
+    expect(CatalogFormatters.storedUnit('قطعة', ar), 'قطعة');
+    expect(CatalogFormatters.storedUnit('Plate', en), 'Plate');
+    expect(CatalogFormatters.storedUnit('قطعة ', ar), 'قطعة');
+    expect(CatalogFormatters.storedUnit('Piece ', en), 'قطعة');
+    expect(CatalogFormatters.storedUnit('Pieces', en), 'Pieces');
+    expect(
+      CatalogFormatters.displayStockNote('كمية افتتاحية', en),
+      'Opening stock',
+    );
+    expect(CatalogFormatters.displayStockNote('دفعة', en), 'دفعة');
+  });
+
+  test('catalog error messages render in the requested language', () {
+    expect(
+      CatalogFormatters.errorMessage('stale_revision', AppLocalizationsEn()),
+      'Saved data changed; reload before continuing.',
+    );
+    expect(
+      CatalogFormatters.errorMessage('no_such_code', AppLocalizationsEn()),
+      AppLocalizationsEn().catalogErrGeneric,
+    );
+  });
 }

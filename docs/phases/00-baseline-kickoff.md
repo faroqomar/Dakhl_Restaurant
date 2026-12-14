@@ -1,6 +1,6 @@
 # Phase 00 — kickoff and reference assessment
 
-Date: 2026-10-28 (Asia/Baghdad). Initial status: PLANNING; kickoff completed before implementation. Current status: DESIGN for the owner's subsequent [Penpot screenshot-recreation prerequisite](00-penpot-reference-recreation.md). The Figma attempt below is historical. Scope: [phase 00](../planning/flutter-rebuild/phases/00.md), no dependencies. Live status: [PHASES.md](../../PHASES.md).
+Date: 2026-10-28 (Asia/Baghdad). Initial status: PLANNING; kickoff completed before implementation. Status as of 2026-10-28 (historical): DESIGN for the owner's subsequent Penpot screenshot-recreation prerequisite, retired on 2026-12-14 (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)). The Figma attempt below is historical. Scope: [phase 00](../planning/flutter-rebuild/phases/00.md), no dependencies. Live status: [PHASES.md](../../PHASES.md).
 
 ## Authorization and ownership
 
@@ -51,4 +51,4 @@ The reference pack uses synthetic Electron data. Narrow captures are not native 
 - Staging/migration/rollback: not exercised; no deployment or real data migration performed.
 - PR, merge approval, merged revision and release evidence: pending. No phase completion or design approval inferred from the kickoff request.
 
-Stop boundary: the owner replaced Figma with Penpot and authorized only the three phase-00 screenshot designs plus matching wireframes. Complete [that prerequisite](00-penpot-reference-recreation.md) and obtain owner design approval before proceeding. Do not start product UI implementation or phase 01 from this record.
+Stop boundary: the owner replaced Figma with Penpot and authorized only the three phase-00 screenshot designs plus matching wireframes. That prerequisite (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`) was retired on 2026-12-14 by [decision 0023](../decisions/0023-retire-penpot.md); owner approval of UI changes still applies, without a fixed design tool. Do not start product UI implementation or phase 01 from this record.

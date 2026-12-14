@@ -104,6 +104,7 @@ void main() {
       var calls = 0;
       await tester.pumpWidget(
         DakhlRestaurantApp(
+          initialLocale: const Locale('ar'),
           preferencesStore: store,
           onShellReady: (model) {
             observed = model;

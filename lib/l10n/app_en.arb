@@ -1,0 +1,2079 @@
+{
+  "@@locale": "en",
+  "appTitle": "Dakhl Restaurant",
+  "brandName": "Dakhl",
+  "brandSubtitle": "Restaurant Accounts",
+  "currencyCode": "IQD",
+  "currencyFullName": "Iraqi Dinar · IQD",
+  "navSales": "Sales",
+  "navSaleHistory": "Sales History",
+  "navInventory": "Inventory",
+  "navExpenses": "Daily Expenses",
+  "navStatement": "Account Statement",
+  "navSuppliers": "Suppliers",
+  "navInvoices": "Purchase Invoices",
+  "navMaterials": "Materials & Prices",
+  "navPayments": "Payments",
+  "navCash": "Cashbox",
+  "navCategories": "Categories",
+  "navSettings": "Settings",
+  "navSettingsDrawer": "Settings & Backups",
+  "navGroupSalesInventory": "Sales & Inventory",
+  "navGroupPurchasing": "Purchasing & Suppliers",
+  "navGroupAccounts": "Accounts",
+  "navGroupManagement": "Management",
+  "shellMainMenuTooltip": "Main menu",
+  "shellCloseMenu": "Close menu",
+  "shellQuickAccess": "Quick access",
+  "shellCustomizeShortcuts": "Customize shortcuts",
+  "shellUndo": "Undo",
+  "shellRetry": "Retry",
+  "shellLoadingPrefs": "Loading display settings...",
+  "shellReadFailed": "Could not load settings; navigation applies to this session only.",
+  "shellSavingPrefs": "Saving display settings...",
+  "shellConflictPrefs": "Saved settings changed; reload before saving.",
+  "shellCommitUnknown": "Could not confirm save; re-verify.",
+  "shellSaveFailed": "Save failed. Your changes are kept; please retry.",
+  "shellSessionOnly": "Display changes are for this session only; not saved to device.",
+  "shellSavedOnDevice": "Saved on this device",
+  "shellPendingOperation": "An operation could not be confirmed; verify that operation first.",
+  "shellSavingOperation": "Saving operation...",
+  "shellDemoOnlyToast": "Preview only",
+  "shortcutsDialogTitle": "Top Bar Shortcuts",
+  "shortcutSlotLabel": "Shortcut {number}",
+  "@shortcutSlotLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "shortcutNone": "No shortcut",
+  "shortcutsSaveButton": "Save Shortcuts",
+  "shortcutsRereadSettings": "Reload Settings",
+  "shortcutsConflictError": "Saved settings changed; reload and review your choices before saving.",
+  "shortcutsSaveError": "Could not save shortcuts. Your choices are preserved; try again.",
+  "actionCancel": "Cancel",
+  "actionSave": "Save",
+  "actionSaveChanges": "Save Changes",
+  "actionClose": "Close",
+  "actionRetry": "Retry",
+  "actionReverify": "Re-verify",
+  "actionDelete": "Delete",
+  "actionConfirmDelete": "Confirm Delete",
+  "actionEdit": "Edit",
+  "actionAdd": "Add",
+  "actionEnable": "Enable",
+  "actionDisable": "Disable",
+  "actionPrevious": "Previous",
+  "actionNext": "Next",
+  "actionApplyFilter": "Apply Filter",
+  "actionClearAll": "Clear / All",
+  "actionResetFilters": "Reset Filters",
+  "actionPickDate": "Choose date",
+  "actionOpenPdf": "Open PDF",
+  "actionSavePdf": "Save PDF",
+  "actionSharePdf": "Share PDF",
+  "actionPrintPdf": "Print PDF",
+  "actionExportPdf": "Export PDF",
+  "actionExportViewPdf": "Export This View as PDF",
+  "commonAll": "All",
+  "commonUnnamed": "Unnamed",
+  "commonNotRecorded": "Not recorded",
+  "commonNote": "Note",
+  "commonNotesOptional": "Notes (optional)",
+  "commonDate": "Date",
+  "commonFromDate": "From date",
+  "commonToDate": "To date",
+  "commonDateYmdHint": "YYYY-MM-DD",
+  "commonAmount": "Amount",
+  "commonAmountIqd": "Amount · IQD",
+  "commonReason": "Reason",
+  "commonCorrectionReason": "Correction reason",
+  "commonPiece": "Piece",
+  "commonWorkingPrefix": "Working: {label}",
+  "@commonWorkingPrefix": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "commonSavingIndicator": "Saving",
+  "commonLoading": "Loading...",
+  "commonEmptyTitle": "Nothing to show",
+  "commonEmptyMessage": "Records will appear here once added.",
+  "commonCloseDialog": "Close dialog",
+  "commonDiscardTitle": "Unsaved changes",
+  "commonDiscardPrompt": "Discard your unsaved changes?",
+  "commonDiscardSubtext": "Staying keeps your current edits intact.",
+  "commonKeepEditing": "Keep Editing",
+  "commonDiscardChanges": "Discard Changes",
+  "commonPaginationLabel": "Results pagination",
+  "commonPageOf": "Page {page} of {count}",
+  "@commonPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonPreviousPage": "Previous page",
+  "commonNextPage": "Next page",
+  "commonDecrease": "Decrease {label}",
+  "@commonDecrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "commonIncrease": "Increase {label}",
+  "@commonIncrease": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "languageSectionTitle": "App Language",
+  "languageSectionSubtitle": "Switch the interface, typography, layout direction, and reports between English and Arabic. Changes apply immediately on this device.",
+  "languageFieldLabel": "Display language",
+  "languageEnglishOption": "English (Left-to-Right)",
+  "languageArabicOption": "العربية · Arabic (Right-to-Left)",
+  "languageCurrentSummaryEn": "English · Left-to-Right (LTR)",
+  "languageCurrentSummaryAr": "Arabic · Right-to-Left (RTL)",
+  "languageReadoutLabel": "Language & Direction",
+  "settingsPageTitle": "Settings & Backups",
+  "settingsPageSubtitle": "Configure Dakhl to fit your restaurant workflow.",
+  "settingsTabRestaurant": "Restaurant & Receipt",
+  "settingsTabWorkflow": "Sales & Shortcuts",
+  "settingsTabBackups": "Backups & Data",
+  "settingsTabAbout": "About Dakhl",
+  "settingsUnsavedStatus": "You have unsaved changes",
+  "settingsSavedStatus": "Settings saved",
+  "settingsDiscardEdits": "Discard Edits",
+  "settingsSavedSuccess": "Settings saved.",
+  "settingsSaveUnknown": "Could not confirm save. Re-verify before trying again.",
+  "settingsSaveFailed": "Could not save settings. Review values or reopen settings if accounts changed.",
+  "settingsAddPendingTypeFirst": "Add or clear the typed order type before saving.",
+  "settingsInvalidOrderType": "Enter a unique order type, keeping at least 1 active and at most 20 total.",
+  "settingsReceiptHeading": "Your Restaurant Name on Every Receipt",
+  "settingsReceiptSubheading": "Edit receipt details and preview how they will print before saving.",
+  "settingsReceiptFormTitle": "Restaurant Receipt Identity",
+  "settingsRestaurantNameLabel": "Restaurant name on receipt",
+  "settingsContactLabel": "Phone or address · optional",
+  "settingsFooterLabel": "Receipt footer message · optional",
+  "settingsLivePreviewTitle": "Live preview · Dakhl / Cash Sale Receipt",
+  "settingsYourRestaurantPlaceholder": "Your Restaurant Name",
+  "settingsPreviewColumns": "Item                          Qty · Amount",
+  "settingsPreviewSampleBody": "Order items will appear here during checkout",
+  "settingsPreviewNote": "Changes apply to future receipts.",
+  "settingsWorkflowHeading": "Faster Access, Clearer Checkout",
+  "settingsWorkflowSubheading": "Choose your favorite shortcut pages and order types.",
+  "settingsTopBarShortcutsTitle": "Top Bar Shortcuts",
+  "settingsTopBarShortcutsHint": "Order shown here matches the quick-access bar.",
+  "settingsMoveShortcutEarlier": "Move earlier",
+  "settingsOrderTypesTitle": "Order Types",
+  "settingsOrderTypesHint": "Manage your service types and default checkout type. Past saved receipts keep their original names.",
+  "settingsDefaultOrderTypeLabel": "Default order type",
+  "settingsRenameOrderTypeTitle": "Edit Order Type",
+  "settingsOrderTypeNameLabel": "Order type name",
+  "settingsNewOrderTypeLabel": "New order type",
+  "settingsMoveUp": "Move up",
+  "settingsMoveDown": "Move down",
+  "settingsManageListsTitle": "Manage App Lists",
+  "settingsListCategories": "Expense Categories",
+  "settingsListMaterials": "Materials & Prices",
+  "settingsListInventory": "Menu & Inventory",
+  "settingsAboutHeading": "Dakhl, for Your Restaurant Accounts",
+  "settingsAboutSubtitle": "A private, offline workspace for your daily restaurant operations.",
+  "settingsAboutAppVersion": "App Version",
+  "settingsAboutStorageLabel": "Storage",
+  "settingsAboutStorageValue": "Local on this device",
+  "settingsAccountingNotesTitle": "Accounting Rules",
+  "settingsAccountingNote1": "The daily register and cashbox are separate. The cashbox share is deducted once.",
+  "settingsAccountingNote2": "Remaining cash is not net profit. This tracks actual cash balances, not an income statement.",
+  "settingsAccountingNote3": "Supplier invoices record debt; supplier payments enter daily expenses and deduct from their funding source once.",
+  "settingsUndoLastChangeLabel": "Undo last change",
+  "settingsUndoLastChangeButton": "Undo Last Change",
+  "orderTypeDineIn": "Dine-in",
+  "orderTypeTakeaway": "Takeaway",
+  "orderTypeDelivery": "Delivery",
+  "builtinCategorySamoon": "Samoon",
+  "builtinCategoryBread": "Bread",
+  "builtinCategoryFalafel": "Falafel",
+  "builtinCategoryMarket": "Market",
+  "builtinCategoryFallback": "Category",
+  "statusAccountsLoading": "Loading accounts...",
+  "statusAccountsAbsent": "No saved accounts yet",
+  "statusAccountsSaving": "Saving...",
+  "statusAccountsSaved": "Saved on this device",
+  "statusAccountsProtected": "Could not open accounts",
+  "statusAccountsCommitUnknown": "Could not confirm save; re-verify.",
+  "statusAccountsConflict": "Saved accounts changed; reload before continuing.",
+  "statusAccountsImportReady": "Selected backup is ready to replace current accounts",
+  "statusAccountsRecoveryReady": "Previous local copy is ready to restore",
+  "statusAccountsUnsupportedVersion": "Unsupported file version",
+  "statusAccountsInvalidPayload": "Invalid backup file",
+  "statusAccountsTooLarge": "File exceeds maximum allowed size",
+  "statusAccountsNoPrevious": "No previous local copy available",
+  "statusAccountsFileError": "Could not open file",
+  "statusAccountsSaveFailed": "Could not save",
+  "accountsPageTitle": "Settings & Backups",
+  "accountsSectionTitle": "Data & Backups",
+  "accountsFailedHint": "Your edits are still displayed. Please retry.",
+  "accountsProtectedHint": "Current accounts remain untouched. You can retry or inspect the previous local copy.",
+  "accountsSaveButton": "Save Accounts",
+  "accountsImportButton": "Import Accounts",
+  "accountsExportButton": "Export Accounts",
+  "accountsRestorePreviousButton": "Restore Previous Copy",
+  "accountsReplaceTitle": "Replace current accounts?",
+  "accountsRestoreTitle": "Restore previous local copy?",
+  "accountsReplaceBody": "Current accounts will be replaced by the selected file. Your existing files are backed up first.",
+  "accountsRestoreBody": "Current accounts will be replaced by the previous local copy. Your existing files remain preserved.",
+  "accountsReplaceConfirm": "Replace Accounts",
+  "accountsChooseAnotherFile": "Choose Another File",
+  "accountsCheckFilePrompt": "Check the file and choose another backup. Current accounts were not changed.",
+  "accountsOpenFirstPrompt": "Open or create an account in Settings first.",
+  "accountsPortableUnavailable": "Complete account file service is unavailable.",
+  "portableErrUnsupportedVersion": "Unsupported file version (requires version 12).",
+  "portableErrInvalidPayload": "This file is not valid for import.",
+  "portableErrTooLarge": "File is too large (20 MiB maximum).",
+  "portableErrConflict": "Saved accounts changed; reload before continuing.",
+  "portableErrCommitUnknown": "Could not confirm save; re-verify.",
+  "portableErrNoPrevious": "No previous backup copy is available to restore.",
+  "portableErrNoPending": "No backup is staged for import.",
+  "portableErrFileUnreadable": "Could not open or read the file.",
+  "portableErrCancelled": "File selection was cancelled.",
+  "portableErrBusy": "Another operation is currently in progress.",
+  "portableErrDisposed": "Transfer view was closed.",
+  "portableErrCorrupt": "The file contents are invalid or damaged.",
+  "portableErrUnsavedImport": "An imported backup is pending; cancel it first.",
+  "portableErrMissing": "Account document was not found in storage.",
+  "portableErrGeneric": "Could not complete operation ({code}).",
+  "@portableErrGeneric": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "portableBackupExportSuccess": "Backup exported successfully.",
+  "portableBackupExportFailed": "Could not export accounts: {detail}",
+  "@portableBackupExportFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "portableBackupImportFailed": "Could not import file: {detail}",
+  "@portableBackupImportFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "portableImportReady": "Selected backup is ready to review and confirm replacement.",
+  "portablePreviousReady": "Previous copy is ready to review. Confirm restoration after inspecting details.",
+  "portableImportCancelled": "Import cancelled; current accounts kept.",
+  "portableConfirmImportBody": "Accounts will be replaced with \"{name}\". A copy of your current data is saved automatically in backup history before replacement.",
+  "@portableConfirmImportBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "portableImportSuccess": "Accounts replaced and previous copy preserved.",
+  "portableImportFailed": "Could not replace accounts: {detail}",
+  "@portableImportFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "portableReconcileSuccess": "Save confirmed and imported backup activated.",
+  "portableReconcileFailed": "Could not re-verify: {detail}",
+  "@portableReconcileFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "portableReloadSuccess": "Account state refreshed from storage.",
+  "portableReloadFailed": "Could not refresh state: {detail}",
+  "@portableReloadFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "portableBusySaving": "Running operation and saving data...",
+  "portableUnknownBanner": "Could not confirm save; re-verify the backup state.",
+  "portableReloadBanner": "Saved accounts changed in storage; reload before continuing.",
+  "portablePreviousSummaryTitle": "Previous Backup Summary",
+  "portableImportSummaryTitle": "Selected Import Summary",
+  "portableCandidateBadge": "Staged for Replacement",
+  "portableCandidateDescription": "Accounts will be replaced with the records below once confirmed. The original file is preserved untouched first.",
+  "portableInfoRestaurantName": "Restaurant name in backup",
+  "portableInfoJournalsCount": "Daily journal entries",
+  "portableInfoReceiptsCount": "Verified receipts",
+  "portableInfoCutoverDate": "Financial ledger start date",
+  "portableInfoFileSize": "File size",
+  "portableBytes": "{count} bytes",
+  "@portableBytes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "portableSchemaVersionLabel": "Format version",
+  "portableCoverageDays": "Days",
+  "portableCoverageCategories": "Categories",
+  "portableCoverageProducts": "Products",
+  "portableCoverageStockEntries": "Stock entries",
+  "portableCoverageSales": "Sales",
+  "portableCoverageReturns": "Returns",
+  "portableCoverageSuppliers": "Suppliers",
+  "portableCoverageMaterials": "Materials",
+  "portableCoverageInvoices": "Purchase invoices",
+  "portableCoveragePayments": "Payments",
+  "portableCoverageDebts": "Additional debts",
+  "portableCoverageTransactions": "Cashbox transactions",
+  "portableCoverageTransfers": "Daily-to-cashbox transfers",
+  "portableCoverageWorkers": "Legacy worker records",
+  "portableCoverageSavings": "Legacy advance entries",
+  "portableHeaderTitle": "Extra Backups, Peace of Mind",
+  "portableHeaderSubtitle": "Accounts save automatically on this device. Keep an extra copy somewhere independent.",
+  "portableBackupStatusTitle": "Backup Status",
+  "portableBackupStatusDesc": "Full account snapshot stored on this device.",
+  "portableCurrentRestaurantLabel": "Current restaurant name",
+  "portableJournalsLabel": "Journal records",
+  "portableJournalsCount": "{count} entries",
+  "@portableJournalsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "portableReceiptsLabel": "Verified receipts",
+  "portableReceiptsCount": "{count} receipts",
+  "@portableReceiptsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "portablePreviewPreviousButton": "Preview Previous Copy",
+  "portableRefreshButton": "Refresh Status",
+  "portableExportSectionTitle": "Export Backup",
+  "portableExportSectionDesc": "All accounts, sales, inventory, and settings in one version-12 file.",
+  "portableExportButton": "Export Backup",
+  "portableExportRetryButton": "Retry Export",
+  "portableImportSectionTitle": "Import Saved Backup",
+  "portableImportSectionDesc": "Replaces current accounts after preview and confirmation. Current data is backed up before replacement.",
+  "portableImportButton": "Import Backup",
+  "portableReopenFailureTitle": "Could not resume operations session",
+  "portableReopenFailureBody": "Could not open the operations session after import ({error}). Your saved account is safe in storage and can be reopened.",
+  "@portableReopenFailureBody": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "portableReopenButton": "Reopen Session",
+  "salesBreadcrumb": "Sales / New Ticket",
+  "salesTitle": "New Sale",
+  "salesHeldButton": "Held Orders · {count}",
+  "@salesHeldButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesShortcutsHelpButton": "Shortcuts",
+  "salesShortcutsHelpBody": "Cmd/Ctrl + K focuses product search. Cmd/Ctrl + Enter confirms cash checkout. Unsaved inputs are kept if saving fails.",
+  "salesCompactMode": "Compact View",
+  "salesPhotoMode": "Photo View",
+  "salesReloadOrder": "Reload Saved Order",
+  "salesSavingOrder": "Saving order",
+  "salesAllItems": "All Items",
+  "salesSearchLabel": "Search by item name or code...",
+  "salesNoItemsTitle": "No items found",
+  "salesNoItemsMessage": "Try a different search or category.",
+  "salesNoTicketTitle": "No open ticket",
+  "salesNoTicketMessage": "Open or create accounts in Settings to start selling.",
+  "salesInStockAndOrder": "Stock {stock} · In order {inCart} {unit}",
+  "@salesInStockAndOrder": {
+    "placeholders": {
+      "stock": {
+        "type": "String"
+      },
+      "inCart": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "salesInOrder": "In order {inCart} {unit}",
+  "@salesInOrder": {
+    "placeholders": {
+      "inCart": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "salesAddItem": "Add {name}",
+  "@salesAddItem": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "salesOrderDetailsTitle": "Order Details",
+  "salesSelectItemPrompt": "Tap an item to add it to the order.",
+  "salesItemQuantityLabel": "Quantity for {item}",
+  "@salesItemQuantityLabel": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "salesRemoveItemTooltip": "Remove item",
+  "salesPricePerUnit": "{price} IQD / unit",
+  "@salesPricePerUnit": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "salesSubtotal": "Subtotal: {amount} IQD",
+  "@salesSubtotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesOrderType": "Order type",
+  "salesSaleDate": "Sale date",
+  "salesDiscountIqd": "Discount · IQD",
+  "salesCheckoutGatedNote": "Checkout is unavailable until financial posting is active.",
+  "salesReverifySale": "Re-verify Sale",
+  "salesConfirmCashSale": "Confirm Cash Sale",
+  "salesHoldOrder": "Hold Order",
+  "salesClearTicket": "Clear Order",
+  "salesClearConfirmTitle": "Clear current order?",
+  "salesClearConfirmBody": "Unsaved items will be removed; held orders and saved sales remain untouched.",
+  "salesClearNotConfirmed": "Order clear was not confirmed; your items are kept.",
+  "salesSaveFailedKeepInput": "Could not confirm save. Your edits are kept; retry.",
+  "salesCheckoutFailed": "Could not confirm sale; verify state before retrying.",
+  "salesSwapDefaultLabel": "Held order",
+  "salesErrArchivedProduct": "Remove the disabled item from the order to continue.",
+  "salesErrInsufficientStock": "Order quantity exceeds available stock on the sale date; adjust quantity.",
+  "salesErrHeldLimit": "Maximum of 40 held orders reached.",
+  "salesErrInvalidOrderType": "Select an active order type before checkout.",
+  "salesErrFinalizedTicket": "This sale is already finalized; open it from Sales History.",
+  "salesErrCommitUnknown": "Could not confirm save; re-verify before repeating.",
+  "holdOrderTitle": "Hold Order",
+  "holdOrderSubtitle": "Save this order aside and open a fresh ticket.",
+  "holdOrderLabelField": "Order label (optional)",
+  "holdOrderDiscardTitle": "Discard order label?",
+  "holdOrderDiscardBody": "The order is not held yet; your current ticket stays intact.",
+  "holdOrderDiscardButton": "Discard Changes",
+  "holdOrderSubmit": "Hold & New Order",
+  "holdOrderReverify": "Re-verify Hold",
+  "holdOrderUnconfirmed": "Could not confirm hold; re-verify before retrying.",
+  "heldOrdersTitle": "Held Orders",
+  "heldOrdersEmptyTitle": "No held orders",
+  "heldOrdersEmptyMessage": "Hold an active ticket to resume it later.",
+  "heldOrdersLineSummary": "{count} items · {date}",
+  "@heldOrdersLineSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "heldOrdersDeleteButton": "Delete {label}",
+  "@heldOrdersDeleteButton": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "heldOrdersDeleteTitle": "Delete held order?",
+  "heldOrdersDeleteBody": "\"{label}\" will be removed from held orders; saved sales are unaffected.",
+  "@heldOrdersDeleteBody": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "heldOrdersDeleteConfirm": "Delete Order",
+  "heldOrdersReverifyDelete": "Re-verify Delete",
+  "heldOrdersReverifyAll": "Re-verify Held Orders",
+  "heldOrderAutoLabel": "Order {number}",
+  "@heldOrderAutoLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "salePaidTitle": "Cash Sale Confirmed",
+  "salePaidBadge": "Paid in Cash",
+  "salePaidMessage": "Receipt saved and inventory updated.",
+  "salePaidPrint": "Print Receipt",
+  "salePaidDetails": "Receipt Details",
+  "salePaidNewOrderClose": "New Order / Close",
+  "salePaidGenerateFailed": "Could not generate receipt. Try again.",
+  "salePaidSentToPrint": "Receipt sent to printer.",
+  "salePaidPdfOpened": "PDF preview opened.",
+  "salePaidPdfShared": "PDF handed off to system.",
+  "salePaidPdfSaved": "PDF saved.",
+  "salePaidCancelled": "Action cancelled; the sale is saved and was not duplicated.",
+  "salePaidDeliveryFailed": "Could not deliver receipt; retry with the same copy.",
+  "salePaidDeliveryError": "Could not deliver receipt; the sale remains saved.",
+  "saleHistoryBreadcrumb": "Sales / Receipt History",
+  "saleHistoryTitle": "Sales History",
+  "saleHistorySubtitle": "Invoices preserve the item name and price at the time of sale, even if edited later.",
+  "saleHistoryNewSale": "New Sale",
+  "saleHistoryQueryLabel": "Receipt # or item name",
+  "saleHistoryStatusLabel": "Status",
+  "saleHistoryStatusCompleted": "Completed",
+  "saleHistoryStatusVoid": "Voided",
+  "saleHistoryStatusPartialReturn": "Partially Returned",
+  "saleHistoryStatusFullReturn": "Fully Returned",
+  "saleHistoryPeriodToday": "Today",
+  "saleHistoryPeriodMonth": "This Month",
+  "saleHistoryInvalidFilter": "Check the entered date range and filters.",
+  "saleHistoryNetMovementTitle": "Net Sales Movement",
+  "saleHistoryNetMovementNote": "After discounts, voids, and dated returns; not net profit.",
+  "saleHistoryCompletedCount": "{count} completed sales",
+  "@saleHistoryCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saleHistoryVoidCount": "{count} voided sales",
+  "@saleHistoryVoidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saleHistoryRefundedBadge": "Period returns {amount} IQD",
+  "@saleHistoryRefundedBadge": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleHistoryReturnsSection": "Returns in This Period",
+  "saleHistoryEmptyTitle": "No receipts found",
+  "saleHistoryEmptyMessage": "No sales match the current filter.",
+  "saleHistoryViewReceipt": "View Receipt",
+  "saleHistoryColReceipt": "Receipt",
+  "saleHistoryColDate": "Date",
+  "saleHistoryColItems": "Items",
+  "saleHistoryColTotal": "Total · IQD",
+  "saleHistoryColStatus": "Status",
+  "saleHistoryColAction": "Receipt",
+  "saleHistorySortingUnavailable": "Sales history sorting is currently unavailable",
+  "saleHistorySortingMessage": "Could not sort saved receipts. Your data is safe and receipts can still be opened from their source.",
+  "saleHistoryNoAccountsTitle": "No saved accounts",
+  "saleHistoryNoAccountsMessage": "Open accounts to view sales history.",
+  "saleHistoryNotFound": "Could not find the requested saved receipt.",
+  "saleHistoryVoidReceiptTitle": "Voided Receipt",
+  "saleHistorySavedReceiptTitle": "Saved Cash Receipt",
+  "saleHistoryReturnItemsButton": "Return Items",
+  "saleHistoryVoidButton": "Void Receipt",
+  "saleHistoryPdfCreateFailed": "Could not generate PDF. Try again.",
+  "saleHistoryActionCancelled": "Action cancelled; receipt unchanged.",
+  "saleHistoryDeliveryFailed": "Could not complete action. Retry with the same copy.",
+  "saleHistoryDeliveryError": "Could not create or send document. Receipt unchanged.",
+  "saleHistoryReturnDateLine": "Return {date}",
+  "@saleHistoryReturnDateLine": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "saleHistoryRestocked": "Restocked",
+  "saleHistoryNotRestocked": "Not restocked",
+  "saleHistoryVoidDialogTitle": "Void Receipt {number}",
+  "@saleHistoryVoidDialogTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "saleHistoryVoidDialogSubtitle": "Restores stock and excludes this receipt from sales totals.",
+  "saleHistoryVoidWarning": "Confirm the customer refund; the sale is reversed on its original sale date.",
+  "saleHistoryVoidReasonLabel": "Void reason",
+  "saleHistoryVoidReverify": "Re-verify Void",
+  "saleHistoryVoidConfirm": "Void Sale & Return Stock",
+  "saleReturnDialogTitle": "Return for Receipt {number}",
+  "@saleReturnDialogTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "saleReturnDialogSubtitle": "Cash refund from daily register while keeping the original receipt.",
+  "saleReturnDiscardTitle": "Discard changes?",
+  "saleReturnDiscardBody": "The return is not saved yet; closing leaves the receipt unchanged.",
+  "saleReturnIntro": "Select returned quantities. Refund is calculated from the original sale price after proportional discount; the original receipt stays intact.",
+  "saleReturnAvailable": "Available to return: {quantity} {unit}",
+  "@saleReturnAvailable": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "saleReturnQtyLabel": "Return qty for {name}",
+  "@saleReturnQtyLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "saleReturnRestock": "Return to stock",
+  "saleReturnRestockUntracked": "Return to stock · untracked",
+  "saleReturnDateLabel": "Return date",
+  "saleReturnDateError": "Choose a date between the sale date and today.",
+  "saleReturnReasonLabel": "Return reason",
+  "saleReturnEnterQtyPrompt": "Enter a quantity to preview the refund amount.",
+  "saleReturnRefundAmount": "Refund amount: {amount} IQD",
+  "@saleReturnRefundAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "saleReturnDailyCashNote": "Refunded from daily cash on the return date; does not deduct from the cashbox.",
+  "saleReturnConfirmCheckbox": "I confirm refunding the displayed amount to the customer from daily cash",
+  "saleReturnUnavailable": "Recording returns is currently unavailable for this account.",
+  "saleReturnReverify": "Re-verify Return",
+  "saleReturnSubmit": "Record Return & Refund",
+  "saleReturnPreviewError": "Check available quantities; you cannot return more than sold.",
+  "saleReturnInputError": "Verify date, reason, and quantities before saving.",
+  "saleReturnErrCashConfirm": "Confirm the customer refund amount before saving.",
+  "saleReturnErrNoJournal": "No eligible original posting found for this receipt; return not recorded.",
+  "saleReturnErrUnavailable": "Recording returns is currently unavailable for this account.",
+  "saleReturnErrCommitUnknown": "Could not confirm save. Re-verify before repeating the refund.",
+  "saleReturnErrStale": "Accounts changed; reopen the receipt from the current account.",
+  "saleReturnErrGeneric": "Could not save return; your inputs are kept. Check quantities, date, and reason.",
+  "inventoryTitle": "Inventory",
+  "inventorySubtitle": "Sellable products and stock levels. Each completed sale deducts stock automatically.",
+  "inventoryLoading": "Loading inventory...",
+  "inventoryNoAccountsTitle": "No saved accounts",
+  "inventoryNoAccountsMessage": "Open Settings to set up accounts or import a backup.",
+  "inventoryEmptyMessage": "Inventory items will appear here once added.",
+  "inventoryAddProduct": "Add Item",
+  "inventoryLowStockAlert": "{count} items need restocking",
+  "@inventoryLowStockAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryShowLowStock": "Show Low Stock",
+  "inventoryOpenSales": "Open Sales",
+  "inventorySearchLabel": "Search items",
+  "inventorySearchHint": "Search by name, code, or group...",
+  "inventoryStatusFilterLabel": "Status",
+  "inventoryFilterActive": "Active",
+  "inventoryFilterAll": "All",
+  "inventoryFilterLow": "Low Stock",
+  "inventoryFilterOut": "Out of Stock",
+  "inventoryFilterArchived": "Disabled",
+  "inventoryGroupFilterLabel": "Group",
+  "inventoryFirstProductTitle": "Add your first menu item",
+  "inventoryFirstProductMessage": "Enter a name, selling price, and opening quantity to start selling.",
+  "inventoryNoMatchTitle": "No matching items",
+  "inventoryNoMatchMessage": "Try a different search term or status filter.",
+  "inventoryColProduct": "Item / Code",
+  "inventoryColPrice": "Price · IQD",
+  "inventoryColAvailable": "Available",
+  "inventoryColStatus": "Status",
+  "inventoryColActions": "Actions",
+  "inventoryGeneralGroup": "General",
+  "inventoryUntracked": "Untracked",
+  "inventoryMovementButton": "Restock / Adjust",
+  "inventoryHistoryButton": "History",
+  "inventoryPaginationCaption": "Page {page} of {pageCount} ({total} items total)",
+  "@inventoryPaginationCaption": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pageCount": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryFooterNote": "Inventory tracks sellable menu items in their own units. Supplier materials and purchase invoices are separate; record received stock or prepared batches here as a restock.",
+  "inventoryCardPrice": "Price: {price} IQD",
+  "@inventoryCardPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "inventoryCardAvailable": "Available: {quantity} {unit}",
+  "@inventoryCardAvailable": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productStatusDisabled": "Disabled",
+  "productStatusUntracked": "Untracked",
+  "productStatusOut": "Out of Stock",
+  "productStatusLow": "Low Stock",
+  "productStatusInStock": "In Stock",
+  "productDialogAddTitle": "Add Item",
+  "productDialogEditTitle": "Edit Item",
+  "productDialogSubtitle": "Selling price and stock are independent from supplier materials.",
+  "productNameLabel": "Item name",
+  "productCodeLabel": "Code / Barcode (optional)",
+  "productUnitLabel": "Unit",
+  "productUnitLockedHelper": "Unit is locked because history exists",
+  "productGroupLabel": "Group (optional)",
+  "productPriceLabel": "Selling price · IQD",
+  "productPhotoSectionTitle": "Reference photo",
+  "productPhotoSelected": "Selected photo: {label}",
+  "@productPhotoSelected": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "productPhotoNone": "No reference photo",
+  "productChoosePhotoTooltip": "Choose {label} photo",
+  "@productChoosePhotoTooltip": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "productNoPhoto": "No photo",
+  "productTrackStockLabel": "Track quantity for this item",
+  "productTrackStockLocked": "Tracking is locked because stock movements or sales exist.",
+  "productTrackStockHint": "Disable tracking for made-to-order dishes without fixed stock counts. Once movements are recorded, tracking cannot be changed.",
+  "productOpeningQtyLabel": "Opening quantity",
+  "productOpeningDateLabel": "Opening date",
+  "productOpeningNoteDefault": "Opening stock",
+  "productMinStockLabel": "Low-stock alert threshold",
+  "productMinStockLongLabel": "Alert when stock falls to (minimum level)",
+  "productRestoreAction": "Restore to Active Sales",
+  "productDisableAction": "Temporarily Disable Item",
+  "productDisabledHint": "This item is disabled and hidden from the sales screen.",
+  "productActiveHint": "Disabling hides the item from sales while preserving all historical records.",
+  "productErrNegativePrice": "Selling price cannot be negative.",
+  "productErrInvalidPrice": "Enter a valid selling price within allowed limits.",
+  "productErrInvalidMinStock": "Enter a valid minimum stock threshold within allowed limits.",
+  "productErrInvalidOpeningDate": "Opening stock date is invalid.",
+  "productErrCancelled": "Save cancelled.",
+  "photoBeefKebab": "Beef Kebab",
+  "photoChickenKebab": "Chicken Kebab",
+  "photoGrilledChicken": "Grilled Chicken",
+  "photoDulaimiya": "Dulaimiya",
+  "photoRedRice": "Red Rice",
+  "photoAppetizers": "Appetizers",
+  "photoWater": "Water",
+  "photoCola": "Soft Drink",
+  "stockMovementTitle": "Restock or Adjust Inventory",
+  "stockMovementSubtitle": "{name} · Available {quantity} {unit}",
+  "@stockMovementSubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockKindRestock": "Restock",
+  "stockKindAdjustment": "Adjustment",
+  "stockKindLoss": "Spoilage / Waste",
+  "stockKindOpening": "Opening",
+  "stockKindReversal": "Reversal",
+  "stockKindSale": "Sale",
+  "stockKindReturn": "Return",
+  "stockMovementTypeLabel": "Movement type",
+  "stockMovementQtyPrompt": "Please enter a movement quantity.",
+  "stockMovementQtyAdjustmentLabel": "Quantity (positive to add, negative to deduct)",
+  "stockMovementQtyAdjustmentShort": "Quantity (+ or -)",
+  "stockMovementQtyAdjustmentHint": "+10 or -5",
+  "stockMovementQtyUnitLabel": "Quantity ({unit})",
+  "@stockMovementQtyUnitLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockMovementInvalidDate": "Invalid movement date (use YYYY-MM-DD).",
+  "stockMovementReasonRequired": "A reason is required for adjustments or spoilage/waste.",
+  "stockMovementLossPrefix": "Loss: {notes}",
+  "@stockMovementLossPrefix": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "stockMovementReasonLabel": "Reason (required)",
+  "stockMovementHintLoss": "e.g., Spoiled during prep",
+  "stockMovementHintAdjustment": "e.g., Physical stock count",
+  "stockMovementHintRestock": "Purchase delivery or kitchen prep batch",
+  "stockMovementInfoNote": "This records quantity only; purchase costs and supplier payments stay in Purchase Invoices and Payments.",
+  "stockHistoryTitle": "Stock History",
+  "stockHistorySubtitle": "{name} · Available as of {date}: {quantity} {unit}",
+  "@stockHistorySubtitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockHistoryInfoBanner": "Ordered by movement date then entry time. Future entries are tagged; voided sales do not deduct stock, and returns restock only selected items.",
+  "stockHistoryEmptyTitle": "No recorded movements",
+  "stockHistoryEmptyMessage": "No stock entries or sales have been recorded for this item yet.",
+  "stockHistoryFutureBadge": "Future Entry",
+  "stockHistoryRunningBalance": "Balance: {quantity} {unit}",
+  "@stockHistoryRunningBalance": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "stockHistoryViewSale": "View Sale · {id}",
+  "@stockHistoryViewSale": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "stockHistoryViewReturn": "View Return · {id}",
+  "@stockHistoryViewReturn": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "stockHistoryReverseAction": "Reverse Entry",
+  "stockHistoryColDate": "Date",
+  "stockHistoryColMovement": "Movement",
+  "stockHistoryColBalanceAfter": "Balance After",
+  "stockHistoryColSource": "Source / Details",
+  "stockHistoryColAction": "Action",
+  "stockHistoryPagination": "Page {page} of {pageCount} ({total} entries total)",
+  "@stockHistoryPagination": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "pageCount": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stockHistorySaleNotFound": "Could not find the saved receipt; reload accounts.",
+  "stockHistorySaleOpenError": "Could not open receipt details right now.",
+  "stockHistoryStaleReload": "Accounts changed; reload stock history.",
+  "stockHistoryReturnSaleMissing": "Could not find the original receipt for this return.",
+  "stockHistoryReversalDetail": "Correction for entry: {id}{note}",
+  "@stockHistoryReversalDetail": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "stockHistorySaleDetail": "Sale receipt ID: {id}",
+  "@stockHistorySaleDetail": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "stockHistoryReturnDetail": "Sale return ID: {id}",
+  "@stockHistoryReturnDetail": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "stockReversalTitle": "Correct Stock Movement",
+  "stockReversalEnterReason": "Please enter a correction reason.",
+  "stockReversalCancelled": "Correction cancelled.",
+  "stockReversalExplanation": "Reverses quantity {quantity} on its original date {date}, keeping the original entry intact. You can then record the right quantity.",
+  "@stockReversalExplanation": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "stockReversalReasonHint": "e.g., Data entry typo",
+  "stockReversalSubmit": "Record Correction",
+  "catalogErrMissingProduct": "Item was not found.",
+  "catalogErrDuplicateProduct": "An item with this code or name already exists.",
+  "catalogErrStaleRevision": "Saved data changed; reload before continuing.",
+  "catalogErrBusy": "Another operation is in progress; please wait.",
+  "catalogErrDisposed": "Form was closed.",
+  "catalogErrInvalidOpening": "Opening stock quantity is invalid for a new item.",
+  "catalogErrMissingStockEntry": "Requested stock movement was not found.",
+  "catalogErrInvalidReversal": "Cannot reverse movement; it was already reversed or would leave negative stock.",
+  "catalogErrInvalidQuantity": "Entered quantity is invalid.",
+  "catalogErrInsufficientStock": "Insufficient stock available for this movement.",
+  "catalogErrCommitUnknown": "Could not confirm save; re-verify accounts.",
+  "catalogErrInvalidPhoto": "Selected item photo is not supported.",
+  "catalogErrRequiredName": "Item name is required.",
+  "catalogErrRequiredReason": "A movement or correction reason is required.",
+  "catalogErrZeroQuantity": "Quantity must be non-zero.",
+  "catalogErrGeneric": "Could not save change; your inputs are kept. Please retry.",
+  "dailyCashTitle": "Cashbox",
+  "dailyExpensesTitle": "Daily Expenses",
+  "dailyPrevDayTooltip": "Previous day",
+  "dailyNextDayTooltip": "Next day",
+  "dailyFixDateButton": "Correct Date",
+  "dailyReviewDayButton": "Day Review",
+  "dailyCashDirectButton": "Direct Deposit / Withdrawal",
+  "dailyAddExpenseButton": "Add Expense",
+  "dailyCategoriesButton": "Categories",
+  "dailyCashBalanceHeading": "Cashbox Balance: {amount}",
+  "@dailyCashBalanceHeading": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCashExternalMappingNote": "External deposits and withdrawals require an approved offsetting account before posting.",
+  "dailyCashTypeDeposit": "Deposit",
+  "dailyCashTypeWithdrawal": "Withdrawal",
+  "dailyCashOrderingUnavailable": "Cashbox movement sorting is currently unavailable. Account data is safe.",
+  "dailyCashNoMovements": "No movements match the current filter.",
+  "dailyCashBalanceAfter": "Balance after movement: {amount}",
+  "@dailyCashBalanceAfter": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCashEditTransferTooltip": "Edit transfer",
+  "dailyCashEditMovementTooltip": "Edit movement",
+  "dailyCashOpenPaymentTooltip": "Open payment",
+  "dailyCashOpenExpenseTooltip": "Open expense",
+  "dailyNetSalesLine": "Net sales collection for day after returns: {amount}",
+  "@dailyNetSalesLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyMetricDailySpent": "Daily Register Spent",
+  "dailyMetricTotalBalance": "Daily Total Balance",
+  "dailyMetricExpensesTotal": "Total Daily Expenses",
+  "dailyEditTotalBalanceButton": "Edit Total Balance",
+  "dailyEditExpensesTotalButton": "Edit Expenses Total",
+  "dailyDailyExpensesPanelTitle": "Daily Register Expenses",
+  "dailyCashboxExpensesPanelTitle": "Cashbox Expenses",
+  "dailyNoExpensesForDay": "No expenses recorded for this day.",
+  "dailyEditExpenseTooltip": "Edit expense",
+  "dailyCashboxExpensesTotalMetric": "Total Cashbox Expenses",
+  "dailyRemainingCashMetric": "Remaining Daily Cash",
+  "dailyRecordRemainingButton": "Record Remaining Cash",
+  "dailyTransferRemainingNote": "Transfers to the cashbox deduct from this remaining cash.",
+  "dailyTransferToCashboxButton": "Transfer to Cashbox",
+  "dailyChickenTitle": "Chicken Count",
+  "dailyChickenSubtitle": "Counts only · excluded from financial totals",
+  "dailyChickenUsed": "Chickens used: {value}",
+  "@dailyChickenUsed": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyChickenLeft": "Chickens remaining: {value}",
+  "@dailyChickenLeft": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyChickenEditButton": "Edit Counts",
+  "dailyReportExportRetryToast": "Could not export report; report stays ready to retry.",
+  "dailyReportPrepareFailedToast": "Could not prepare report.",
+  "dailyReportCollationFailedToast": "Report unavailable right now; sorting requires an active collation service.",
+  "dailyPaymentNotFoundToast": "Could not find the saved payment for this entry.",
+  "dailyPaymentNoteDebt": "Debt",
+  "dailyPaymentNoteInvoice": "Invoice {number}",
+  "@dailyPaymentNoteInvoice": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyPaymentNoteInvoiceDebt": " · Debt {debt} IQD",
+  "@dailyPaymentNoteInvoiceDebt": {
+    "placeholders": {
+      "debt": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyPaymentNoteLine": "Payment to {supplier} · {target}",
+  "@dailyPaymentNoteLine": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyDefaultSupplierName": "Supplier",
+  "categoriesBreadcrumb": "Expenses / Categories",
+  "categoriesTitle": "Categories",
+  "categoriesSubtitle": "Choose primary or additional for each category. Changes save automatically.",
+  "categoriesAddButton": "Add Category",
+  "categoriesSaveFailedToast": "Could not save. Previous classification kept; reload accounts before retrying.",
+  "categoriesSaveFailedBanner": "Could not save change; saved data remains untouched.",
+  "categoriesEmpty": "No categories yet. Add one to get started.",
+  "categoriesTypePrimary": "Primary",
+  "categoriesTypeAdditional": "Additional",
+  "categoriesBuiltInLabel": "Built-in category",
+  "categoriesEditEnable": "Edit / Enable",
+  "categoriesEditDisable": "Edit / Disable",
+  "categoriesDialogEditTitle": "Edit Category",
+  "categoriesDialogAddTitle": "Add Category",
+  "categoriesDialogHintText": "Category names are saved and appear across all days.",
+  "categoriesNameLabel": "Category name",
+  "categoriesNamePlaceholder": "e.g., Gas, Supplies, Wages...",
+  "categoriesTypeLabel": "Category type",
+  "categoriesActiveToggle": "Category active",
+  "categoriesDialogFooterNote": "Each category accepts an amount and optional notes.",
+  "categoriesSaveButton": "Save Category",
+  "categoriesSavingButton": "Saving...",
+  "categoriesErrInvalidName": "Enter a valid category name (up to 80 characters).",
+  "categoriesErrDuplicateName": "A category with this name already exists.",
+  "categoriesErrGeneric": "Could not save. Your inputs are kept; reload accounts before retrying.",
+  "expenseDialogAddTitle": "Add Expense",
+  "expenseDialogEditTitle": "Edit Expense",
+  "expenseDeleteTitle": "Delete expense?",
+  "expenseDeleteBody": "The expense will be removed from this day's register. Correction audit trail is preserved.",
+  "expenseDeleteButton": "Delete Expense",
+  "expenseDateLabel": "Date (YYYY-MM-DD)",
+  "expenseCategoryLabel": "Category",
+  "expenseFundingLabel": "Funding source",
+  "expenseFundingDaily": "From Daily Register",
+  "expenseFundingCash": "From Cashbox",
+  "expenseFundingShared": "Split (Daily + Cashbox)",
+  "expenseDailyShareLabel": "Daily share · IQD",
+  "expenseCashShareLabel": "Cashbox share · IQD",
+  "expenseUneditableNote": "Financial corrections require a verified original posting; data unchanged.",
+  "expenseSaveButton": "Save Expense",
+  "expenseErrPending": "Save was not confirmed; re-verify with the same action.",
+  "expenseErrGeneric": "Could not save. Check date, amount, funding split, and correction reason.",
+  "transferDialogAddTitle": "Transfer from Daily Cash to Cashbox",
+  "transferDialogEditTitle": "Edit Cashbox Deposit",
+  "transferDeleteTitle": "Delete cashbox transfer?",
+  "transferDeleteBody": "Returns the amount to daily remaining cash. Correction audit trail is preserved.",
+  "transferFromDay": "From day {date}",
+  "@transferFromDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAvailableDaily": "Available daily remaining cash: {amount}",
+  "@transferAvailableDaily": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "transferOneStepNote": "Adds to the cashbox and deducts from daily remaining cash in one operation.",
+  "transferAmountLabel": "Deposit amount · IQD",
+  "transferUneditableNote": "This record has no eligible original posting for correction.",
+  "transferDeleteButton": "Delete Deposit",
+  "transferConfirmButton": "Confirm Deposit",
+  "transferSaveEditButton": "Save Edit",
+  "transferErrPending": "Save not confirmed; re-verify the same operation.",
+  "transferErrGeneric": "Could not save. Check available balance and correction reason.",
+  "registerRemainingTitle": "Remaining Cash",
+  "registerBalanceTitle": "Total Daily Balance",
+  "registerTotalTitle": "Expenses Total",
+  "registerSubtitle": "Record for {date}",
+  "@registerSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "registerAutomaticLabel": "Use automatic sum of categories",
+  "registerRemainingAmountLabel": "Remaining cash · IQD",
+  "registerManualTotalLabel": "Manual total · IQD",
+  "registerBalanceAmountLabel": "Daily total balance · IQD",
+  "registerRemainingHelp": "Record actual remaining cash after current recorded expenses. Later expense, sale, and transfer updates adjust it automatically.",
+  "registerBalanceHelp": "The recorded total balance stays fixed after entry and does not alter other accounts.",
+  "registerTotalHelp": "Manual total stays fixed until changed or switched back to automatic calculation.",
+  "registerClearBalanceButton": "Clear Recorded Balance",
+  "registerSaveButton": "Save Change",
+  "registerErrPending": "Save not confirmed; re-verify before making changes.",
+  "registerErrGeneric": "Could not save. Check amount and correction reason, then retry.",
+  "registerErrComplete": "Could not complete save. Your inputs are preserved.",
+  "dayDateTitle": "Correct Day Date",
+  "dayDateSubtitle": "Move a day or date range while preserving the correction trail.",
+  "dayDateFromLabel": "Original day · YYYY-MM-DD",
+  "dayDateRangeToggle": "Correct a range of days",
+  "dayDateRangeEndLabel": "Range end · YYYY-MM-DD",
+  "dayDateToLabel": "New start date · YYYY-MM-DD",
+  "dayDatePreviewTitle": "Date Move Preview",
+  "dayDatePreviewMore": "And {count} more days in range.",
+  "@dayDatePreviewMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayDatePreviewPrompt": "Choose a recorded day and a new conflict-free date to preview.",
+  "dayDateScopeNote": "Includes the day record, expenses, payments, transfers, and eligible direct movements. Standalone sales and invoices keep their original dates.",
+  "dayDateConfirmButton": "Confirm Date Correction",
+  "dayDateErrConfirm": "Could not confirm date correction. Inputs kept; records require valid original postings and conflict-free target dates.",
+  "dayDateErrInput": "Check dates and correction reason. Select a recorded day and a conflict-free target date.",
+  "cashAdjustmentAddTitle": "Direct Cashbox Movement",
+  "cashAdjustmentEditTitle": "Edit Cashbox Movement",
+  "cashAdjustmentSubtitle": "Direct deposit or withdrawal with date and note.",
+  "cashAdjustmentDeleteTitle": "Delete cashbox movement?",
+  "cashAdjustmentDeleteBody": "The deletion reason is recorded and the original movement effect is reversed.",
+  "cashAdjustmentDeleteButton": "Delete Movement",
+  "cashAdjustmentUnmapped": "Saving is unavailable until an approved offsetting account is configured for this movement.",
+  "cashAdjustmentIneligible": "No eligible original posting exists to correct this movement. Saved details remain view-only.",
+  "cashAdjustmentTypeLabel": "Movement type",
+  "cashAdjustmentSaveButton": "Save Movement",
+  "cashAdjustmentReverifyButton": "Re-verify Movement",
+  "cashAdjustmentErrPending": "Could not confirm save. Re-verify the same movement before retrying.",
+  "cashAdjustmentErrFailed": "Movement not saved. Check inputs and eligibility, then retry.",
+  "cashAdjustmentErrPrepare": "Could not prepare movement. Verify date, amount, and correction reason.",
+  "chickenDialogTitle": "Chicken Count",
+  "chickenDialogSubtitle": "Counts for {date}",
+  "@chickenDialogSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chickenUsedLabel": "Chickens used",
+  "chickenLeftLabel": "Chickens remaining",
+  "chickenNote": "Counts are for operational tracking only and do not enter financial expense totals.",
+  "chickenVerifySaveButton": "Verify Save",
+  "chickenErrUnavailable": "Save is currently unavailable. Finish pending actions or refresh accounts first.",
+  "chickenErrPending": "Save not confirmed. Reload to verify before editing.",
+  "chickenErrFailed": "Could not save. Check counts or reopen after refreshing accounts.",
+  "statementTitle": "Account Statement",
+  "statementSubtitle": "Review paid expenses over a period, filtering by category and funding source.",
+  "statementFilterTitle": "Filter Statement",
+  "statementFilterHint": "Categories are ranked from highest to lowest spending under your filters.",
+  "statementCategoryLabel": "Category",
+  "statementAllCategories": "All Categories",
+  "statementFundingLabel": "Funding source",
+  "statementFundingDaily": "Daily Register",
+  "statementFundingCash": "Cashbox",
+  "statementTotalFiltered": "Filtered Total",
+  "statementDailyShare": "Daily Share",
+  "statementCashShare": "Cashbox Share",
+  "statementItemCount": "Entries",
+  "statementActiveRange": "Displayed period: {from} — {to} · Changes apply after clicking Apply Filter",
+  "@statementActiveRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "statementRangeStart": "Beginning of records",
+  "statementRangeEnd": "End of records",
+  "statementTopCategoriesTitle": "Top Spending by Category",
+  "statementNoExpensesInRange": "No expenses recorded in this period.",
+  "statementMovementsTitle": "Movement Details",
+  "statementNoExpensesInView": "No expenses recorded in this view.",
+  "statementExpenseDetailTitle": "Expense Details",
+  "statementOriginalAmount": "Original amount: {amount} IQD",
+  "@statementOriginalAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statementFundingSplit": "Funding split: {daily} daily · {cash} cashbox",
+  "@statementFundingSplit": {
+    "placeholders": {
+      "daily": {
+        "type": "String"
+      },
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "statementInvalidPeriod": "Choose a valid period for the report.",
+  "dayReviewTitle": "Day Review",
+  "dayReviewIntro": "Quick read-only review of this day without closing or altering accounts. Checkmarks are local to this window.",
+  "dayReviewCheckExpenses": "Reviewed sales and expenses",
+  "dayReviewNetSales": "Net Sales Movement",
+  "dayReviewReturnsOnDay": "Returns on This Day",
+  "dayReviewDailySpent": "Daily Register Spent",
+  "dayReviewCashSpent": "Cashbox Spent",
+  "dayReviewNotNetProfitNote": "These are cash-flow figures, not net profit.",
+  "dayReviewCheckRemaining": "Counted actual remaining cash",
+  "dayReviewRemainingUnrecorded": "Remaining cash not recorded yet",
+  "dayReviewRemainingRecorded": "{amount} recorded. Do not double-count sales into the physical count.",
+  "@dayReviewRemainingRecorded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayReviewRecordRemainingButton": "Record Remaining & Preview Total",
+  "dayReviewTransferOptional": "Transfer to Cashbox · Optional",
+  "dayReviewTransferHint": "Deducts from daily register and adds to cashbox once.",
+  "dayReviewKeepReport": "Keep a Copy",
+  "dayReviewExportDailyPdf": "Export Daily Expenses PDF",
+  "reportPrepareFailed": "Could not prepare report on this device. Saved data is unchanged.",
+  "reportGenerateFailed": "Could not generate report. Try again.",
+  "reportDelivered": "File handed off to system.",
+  "reportCancelled": "Action cancelled.",
+  "reportActionFailed": "Could not confirm action. Saved report is unchanged.",
+  "reportNoRows": "No records in this view.",
+  "pdfViewerNoPage": "No page exists at this number.",
+  "pdfViewerLoadFailed": "Could not open report page. Try again.",
+  "pdfViewerPageNumber": "Page {page}",
+  "@pdfViewerPageNumber": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      }
+    }
+  },
+  "partiesBreadcrumb": "Suppliers / {section}",
+  "@partiesBreadcrumb": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesNoAccountsTitle": "No saved accounts",
+  "partiesNoAccountsMessage": "Open accounts to view suppliers and purchases.",
+  "partiesAddMaterialButton": "Add Material",
+  "partiesRecordPaymentButton": "Record Payment",
+  "partiesAddInvoiceButton": "Add Invoice",
+  "partiesAddSupplierButton": "Add Supplier",
+  "partiesReverifyLastOp": "Re-verify Previous Operation",
+  "partiesSearchMaterials": "Search materials",
+  "partiesSearchSupplierOrNote": "Search supplier or note",
+  "partiesMaterialSortingUnavailable": "Material sorting is currently unavailable.",
+  "partiesMaterialFilterLabel": "Material in invoices",
+  "partiesAllMaterials": "All Materials",
+  "partiesSupplierFilterLabel": "Supplier in invoices",
+  "partiesAllSuppliers": "All Suppliers",
+  "partiesInvalidDates": "Check the entered dates.",
+  "partiesShowArchived": "Show disabled",
+  "partiesMaterialRateLine": "{unit} · Carton {carton} / Piece {piece} IQD{archived}",
+  "@partiesMaterialRateLine": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "carton": {
+        "type": "String"
+      },
+      "piece": {
+        "type": "String"
+      },
+      "archived": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesArchivedSuffix": " · Disabled",
+  "partiesEditMaterial": "Edit Material",
+  "partiesNoMaterialsTitle": "No saved materials",
+  "partiesNoMaterialsMessage": "Add a shared material with default prices to reuse across suppliers.",
+  "partiesNoSuppliersTitle": "No suppliers yet",
+  "partiesNoSuppliersMessage": "Add a supplier to start recording purchase invoices.",
+  "partiesChooseSupplier": "Select supplier",
+  "partiesCurrentBalanceOwed": "Current balance owed: {amount} IQD",
+  "@partiesCurrentBalanceOwed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesEditSupplier": "Edit Supplier",
+  "partiesNewInvoice": "New Invoice",
+  "partiesTabInvoices": "Invoices",
+  "partiesTabDebts": "Debts",
+  "partiesTabMaterials": "Shared Materials",
+  "partiesTabLedger": "Statement",
+  "partiesLedgerSortingUnavailable": "Sorted supplier statement is unavailable right now. Your data is safe.",
+  "partiesLedgerRowBalances": "Prior balance {before} · Balance {balance}",
+  "@partiesLedgerRowBalances": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "balance": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesReverifyOpening": "Re-verify Opening Debt Change",
+  "partiesOpeningAdjustmentsTitle": "Opening Debt Adjustments",
+  "partiesOpeningAdjustmentRange": "From {before} to {after} IQD",
+  "@partiesOpeningAdjustmentRange": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesOpeningHistoryError": "Could not verify opening debt history. Current records remain saved.",
+  "partiesDebtsSortingUnavailable": "Debt sorting is unavailable right now. Your data is safe.",
+  "partiesAdditionalDebtMappingNote": "Saving additional debts requires an approved offsetting account. Current records remain saved.",
+  "partiesAddDebtButton": "Add Debt",
+  "partiesReverifyDebtButton": "Re-verify Previous Debt",
+  "partiesEditDebtButton": "Edit Debt",
+  "partiesDeleteDebtButton": "Delete Debt",
+  "partiesDebtVerified": "Debt save confirmed.",
+  "partiesDebtRetryPrompt": "Could not verify; retry the same operation.",
+  "partiesDebtDeleteTitle": "Delete Debt",
+  "partiesDebtAddTitle": "Add Debt",
+  "partiesDebtEditTitle": "Edit Debt",
+  "partiesDebtDeleteConfirm": "Confirm Delete Debt",
+  "partiesDebtSaveButton": "Save Debt",
+  "partiesDebtUnmappedPreview": "Saving is unavailable until an offsetting debt account is approved. This preview makes no changes.",
+  "partiesDebtDateLabel": "Debt date",
+  "partiesDebtAmountLabel": "Debt amount",
+  "partiesDebtNoteLabel": "Debt note",
+  "partiesInvoicesSortingUnavailable": "Purchase invoice sorting is unavailable right now. Your data is safe.",
+  "partiesNoInvoicesTitle": "No invoices",
+  "partiesNoInvoicesMessage": "Add a supplier invoice or adjust your filters.",
+  "partiesInvoiceRowSummary": "{date} · Total {total} · Paid {paid} · Due {due} IQD",
+  "@partiesInvoiceRowSummary": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      },
+      "due": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesSavedInvoiceLines": "Saved Invoice Lines",
+  "partiesInvoiceLineDetail": "Cartons {cartons} · Unit qty {pieces}\nCarton price {cartonPrice} / Unit price {piecePrice}",
+  "@partiesInvoiceLineDetail": {
+    "placeholders": {
+      "cartons": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "String"
+      },
+      "cartonPrice": {
+        "type": "String"
+      },
+      "piecePrice": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesInvoiceDetailsEditButton": "Details & Edit Invoice",
+  "partiesDeleteInvoiceButton": "Delete Invoice",
+  "partiesAnalysisSortingUnavailable": "Purchase analysis sorting is unavailable right now. Your data is safe.",
+  "partiesAnalysisTitle": "Purchase Analysis",
+  "partiesAnalysisUnitLine": "{name} · {unit}: {cartons} cartons · {pieces} {unit}",
+  "@partiesAnalysisUnitLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "cartons": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesAnalysisTotalsLine": "Total {amount} IQD · {count} invoices",
+  "@partiesAnalysisTotalsLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "partiesPriceChangesTitle": "Price Changes",
+  "partiesPriorPrices": "Previous Prices",
+  "partiesNextPrices": "Next Prices",
+  "partiesPriceChangeHint": "Price changes appear after recording multiple purchases of a material at different prices.",
+  "partiesPriceChangeDetail": "Carton price {cartonPrice} · Piece price {piecePrice}\nChange {cartonDelta} per carton · {pieceDelta} per piece",
+  "@partiesPriceChangeDetail": {
+    "placeholders": {
+      "cartonPrice": {
+        "type": "String"
+      },
+      "piecePrice": {
+        "type": "String"
+      },
+      "cartonDelta": {
+        "type": "String"
+      },
+      "pieceDelta": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesPaymentsSortingUnavailable": "Payments sorting is unavailable right now. Your data is safe.",
+  "partiesNoPaymentsTitle": "No payments",
+  "partiesNoPaymentsMessage": "Saved supplier payments appear here.",
+  "partiesPaymentReceiptPdf": "Receipt PDF",
+  "partiesEditPaymentButton": "Edit Payment",
+  "partiesDeletePaymentButton": "Delete Payment",
+  "partiesPaymentOpenError": "Could not open the saved payment; re-verify the source movement.",
+  "partiesSupplierAddTitle": "Add Supplier",
+  "partiesSupplierEditTitle": "Edit Supplier",
+  "partiesSupplierNameLabel": "Supplier name",
+  "partiesPhoneLabel": "Phone",
+  "partiesExpenseCategoryLabel": "Expense category",
+  "partiesDisableSupplier": "Disable supplier in new invoices",
+  "partiesOpeningDebtLabel": "Prior debt at registration",
+  "partiesOpeningReasonLabel": "Opening debt adjustment reason",
+  "partiesOpeningDebtHint": "Adjusting opening debt does not change cash or paid expenses. A reason is required.",
+  "partiesOpeningAuditHint": "Opening balances are corrected with a documented entry and are excluded from quick undo.",
+  "partiesOpeningPathRequired": "Changing opening debt requires the verified opening-balance flow. This form saves supplier metadata only.",
+  "partiesMaterialAddTitle": "Add Shared Material",
+  "partiesMaterialEditTitle": "Edit Shared Material",
+  "partiesMaterialNameLabel": "Material name",
+  "partiesMaterialUnitLabel": "Unit of measure",
+  "partiesCartonPriceLabel": "Carton price · IQD",
+  "partiesPiecePriceLabel": "Piece price · IQD",
+  "partiesDisableMaterial": "Disable material in new invoices",
+  "partiesMaterialDefaultPriceHint": "Updating default prices never changes saved invoices; each invoice retains the prices recorded at entry.",
+  "partiesInvoiceNewTitle": "New Invoice",
+  "partiesInvoiceEditTitle": "Invoice Details & Edit",
+  "partiesInvoiceSaveWithPay": "Save Invoice & Payment",
+  "partiesInvoiceSave": "Save Invoice",
+  "partiesSupplierLabel": "Supplier",
+  "partiesInvoiceNumberLabel": "Invoice number",
+  "partiesInvoiceDateLabel": "Invoice date",
+  "partiesInvoiceLinesTitle": "Invoice Materials",
+  "partiesSavedMaterialLabel": "Saved material",
+  "partiesQtyPiecesLabel": "Quantity (pieces)",
+  "partiesCartonSectionTitle": "Carton / Unit of Measure",
+  "partiesQtyCartonsLabel": "Quantity (cartons)",
+  "partiesLineTotal": "Line total: {total}",
+  "@partiesLineTotal": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesRemoveLineButton": "Remove Material",
+  "partiesAddLineButton": "Add Material",
+  "partiesFractionHint": "Quantities accept up to 3 decimals; line totals round to the nearest dinar.",
+  "partiesInvoiceTotal": "Invoice total: {amount} IQD",
+  "@partiesInvoiceTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesPayNowLabel": "Pay now · 0 if credit",
+  "partiesPaymentSourceLabel": "Payment source",
+  "partiesSourceDaily": "Daily",
+  "partiesSourceCash": "Cashbox",
+  "partiesSourceShared": "Split",
+  "partiesFromDailyLabel": "From Daily",
+  "partiesFromCashLabel": "From Cashbox",
+  "partiesEditPaymentsElsewhereNote": "Recorded payments are edited from Account Statement or Payments.",
+  "partiesPostingUnavailableNote": "Financial saving is currently unavailable; saved records remain unchanged.",
+  "partiesPaymentNewTitle": "Record Payment",
+  "partiesPaymentEditTitle": "Edit Payment",
+  "partiesPaymentSaveButton": "Save Payment",
+  "partiesInvoiceOrDebtLabel": "Invoice / Debt",
+  "partiesDebtOption": "General Debt",
+  "partiesPaymentAmountLabel": "Payment amount",
+  "partiesPaymentDateLabel": "Payment date",
+  "partiesPaymentCategoryLabel": "Expense category on payment",
+  "partiesPaymentLockedNote": "Financial saving is currently unavailable; the saved payment remains unchanged.",
+  "partiesPaymentAllocationExisting": "\nTo invoice: {invoiceAmount} IQD · To debt: {debtAmount} IQD",
+  "@partiesPaymentAllocationExisting": {
+    "placeholders": {
+      "invoiceAmount": {
+        "type": "String"
+      },
+      "debtAmount": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesPaymentAllocationInvalid": "\nEnter a valid amount and funding source within available limits.",
+  "partiesPaymentAvailability": "Remaining on invoice: {due} IQD · Available debt: {debt} IQD\nMaximum payable: {max} IQD{allocation}",
+  "@partiesPaymentAvailability": {
+    "placeholders": {
+      "due": {
+        "type": "String"
+      },
+      "debt": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "allocation": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesPaymentEnterDatePrompt": "Enter a valid date to see available payable amounts.",
+  "partiesDeleteInvoiceTitle": "Delete Invoice",
+  "partiesDeletePaymentTitle": "Delete Payment",
+  "partiesDeleteInvoiceBlockedNote": "Cannot delete an invoice with linked payments; delete or edit its payments first.",
+  "partiesDeletePaymentEffectNote": "Deleting returns the payment amount to its funding source and preserves the correction trail.",
+  "partiesErrUnmappedGap": "The offsetting debt account is not approved yet; accounts unchanged.",
+  "partiesErrOpeningUnderfunds": "Adjusted opening debt does not cover recorded payments; accounts unchanged.",
+  "partiesErrUnmappedOpeningEquity": "The opening balance equity account is not approved yet; accounts unchanged.",
+  "partiesErrInvalidOpeningHistory": "Could not verify opening debt history. Current records remain saved.",
+  "partiesErrCrossCutover": "This older record has no verified original posting; correction is unavailable.",
+  "reportFactHeaderItem": "Item",
+  "reportFactHeaderValue": "Value",
+  "reportFundingDaily": "Daily Register",
+  "reportFundingCash": "Cashbox",
+  "reportFundingShared": "Split · Daily {daily} · Cashbox {cash}",
+  "@reportFundingShared": {
+    "placeholders": {
+      "daily": {
+        "type": "String"
+      },
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDailyTitle": "Daily Expense Report",
+  "reportDailyTotalExpenses": "Total expenses",
+  "reportDailyRecordedBalance": "Recorded total balance",
+  "reportDailyRemainingCash": "Remaining cash from daily",
+  "reportDailyFromDaily": "From daily register",
+  "reportDailyTransferredToCashbox": "Deposited from daily to cashbox",
+  "reportDailyChickenUsed": "Chickens used",
+  "reportDailyChickenLeft": "Chickens remaining",
+  "reportDailyExpensesSection": "Daily Register Expenses",
+  "reportDailyCashExpensesSection": "Cashbox Expenses",
+  "reportDailyCashMovementsSection": "Cashbox Movements for Day",
+  "reportDailyClosingCashbox": "Cashbox balance at end of day",
+  "reportDailyColCategory": "Category",
+  "reportDailyColAmount": "Amount · IQD",
+  "reportDailyColSource": "Funding Source",
+  "reportDailyColNotes": "Notes",
+  "reportDailyColTotal": "Total",
+  "reportDailyColMovement": "Movement",
+  "reportDailyColDetails": "Details",
+  "reportInvoiceTitle": "Invoice {number}",
+  "@reportInvoiceTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reportInvoiceSupplier": "Supplier",
+  "reportInvoicePhone": "Phone",
+  "reportInvoiceTotal": "Invoice total",
+  "reportInvoicePaid": "Paid toward invoice",
+  "reportInvoiceDue": "Remaining due",
+  "reportInvoiceLinesSection": "Invoice Materials",
+  "reportInvoiceColMaterial": "Material",
+  "reportInvoiceColUnit": "Unit",
+  "reportInvoiceColQtyCartonPiece": "Qty · Carton / Piece",
+  "reportInvoiceColPriceCartonPiece": "Price · Carton / Piece",
+  "reportInvoiceColTotal": "Total · IQD",
+  "reportInvoicePaymentsSection": "Payments for This Invoice",
+  "reportInvoiceColDate": "Date",
+  "reportInvoiceColPaidAmount": "Paid · IQD",
+  "reportInvoiceColForInvoice": "For Invoice",
+  "reportInvoiceColForDebt": "For Debt",
+  "reportInvoiceColSourceNotes": "Source / Notes",
+  "reportInvoiceNotes": "Invoice notes",
+  "reportInvoiceBalanceBefore": "Balance before this invoice",
+  "reportInvoiceDebtAtExport": "Remaining debt at export",
+  "reportInvoiceTotalBalanceAtExport": "Total balance owed at export",
+  "reportSaleTitle": "Sale Receipt {number}",
+  "@reportSaleTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSaleOrderType": "Order type",
+  "reportSaleStatus": "Status",
+  "reportSaleStatusVoid": "Voided",
+  "reportSaleStatusCompleted": "Completed",
+  "reportSaleVoidReason": "Void reason",
+  "reportSaleNote": "Note",
+  "reportSaleItemsSection": "Sale Items",
+  "reportSaleColItem": "Item",
+  "reportSaleColUnit": "Unit",
+  "reportSaleColQty": "Qty",
+  "reportSaleColPrice": "Price · IQD",
+  "reportSaleColTotal": "Total · IQD",
+  "reportSaleSubtotal": "Subtotal before discount",
+  "reportSaleDiscount": "Discount",
+  "reportSaleTotal": "Net sale total",
+  "reportSaleCashReceived": "Cash received",
+  "reportSaleChange": "Change to customer",
+  "reportSaleReturnsSection": "Recorded Returns",
+  "reportSaleColReturnDate": "Date",
+  "reportSaleColReturnReason": "Reason",
+  "reportSaleColReturnAmount": "Returned · IQD",
+  "reportSaleRemainingAfterReturns": "Remaining after returns",
+  "reportSalesSummaryTitle": "Sales Summary",
+  "reportSalesSearch": "Search",
+  "reportSalesAfterDiscount": "Sales after discount",
+  "reportSalesPeriodReturns": "Returns in period",
+  "reportSalesNetCollectionNote": "Net collection, not net profit",
+  "reportSalesTableTitle": "Sales",
+  "reportSalesColInvoice": "Receipt",
+  "reportSalesColDateTime": "Date / Time",
+  "reportSalesColOrderType": "Order Type",
+  "reportSalesColStatus": "Status",
+  "reportSalesColTotal": "Total · IQD",
+  "reportSalesReturnsTableTitle": "Returns in Period",
+  "reportStatementTitle": "Expense Statement",
+  "reportStatementSource": "Source",
+  "reportStatementRowsTitle": "Paid Expenses",
+  "reportStatementColDate": "Date",
+  "reportStatementColCategory": "Category",
+  "reportStatementColAmount": "Amount · IQD",
+  "reportStatementColOrigin": "Funding Source",
+  "reportStatementColDetails": "Details",
+  "reportCashTitle": "Cashbox Statement",
+  "reportCashOpening": "Period opening",
+  "reportCashClosing": "Period closing",
+  "reportCashKindFilter": "Movement type",
+  "reportCashNote": "Balance reflects all sources even when movements are filtered.",
+  "reportCashTableTitle": "Cashbox Movements",
+  "reportCashColBalanceAfter": "Balance After",
+  "reportCashTransferFromDaily": "Transfer from daily",
+  "reportPaymentTitle": "Payment Receipt",
+  "reportPaymentReference": "Reference",
+  "reportPaymentInvoiceRef": "Invoice {number}",
+  "@reportPaymentInvoiceRef": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPaymentDebtRef": "Debt settlement",
+  "reportPaymentAmountPaid": "Amount paid",
+  "reportPaymentBalanceAfter": "Balance after this payment",
+  "reportPaymentFundingSource": "Funding source",
+  "galleryTitle": "Components & Interaction States",
+  "gallerySubtitle": "Development preview · Illustrative data",
+  "galleryFieldsSection": "Fields & States",
+  "galleryAmountLabel": "Amount · Iraqi Dinar",
+  "galleryFocusPreview": "Preview Focus",
+  "galleryDateLabel": "Date",
+  "galleryQuantityLabel": "Quantity",
+  "galleryInvalidLabel": "Invalid value",
+  "galleryInvalidValue": "Invalid",
+  "galleryInvalidError": "Please review this value",
+  "gallerySelectLabel": "Type",
+  "gallerySelectChoice": "Option",
+  "galleryDisabledButton": "Unavailable",
+  "galleryStatusSection": "Saving & Alerts",
+  "galleryStatusSaving": "Saving...",
+  "galleryStatusSaved": "Saved on this device",
+  "galleryStatusError": "Save failed. Please retry.",
+  "galleryShowToast": "Show Toast",
+  "galleryDisplayStatesSection": "Display States",
+  "galleryBadgeReady": "Ready",
+  "galleryStandardDialog": "Standard Dialog",
+  "gallerySampleBody": "Illustrative data",
+  "galleryTableDate": "Date",
+  "galleryTableDesc": "Description",
+  "galleryTableAmount": "Amount · IQD",
+  "galleryTableSampleDesc": "Illustrative entry",
+  "gallerySearch": "Search",
+  "galleryFrom": "From",
+  "galleryTo": "To",
+  "galleryPagination": "Page 1 of 2 · 60 results",
+  "demoSalesStatusBadge": "Ready for orders",
+  "demoSalesHeldButton": "Held Orders · 1",
+  "demoSalesHeldToast": "Illustrative held order in session",
+  "demoSalesRecoveredDraft": "Your unfinished ticket was restored. Check the date and prices before confirming the sale.",
+  "demoSalesPhotoAttribution": "Reference photos are illustrative",
+  "demoSalesBadgeTwoItems": "2 items",
+  "demoSalesSubtotalLabel": "Subtotal",
+  "demoSalesTotalLabel": "Total",
+  "demoSalesCurrencyLabel": "Iraqi Dinar",
+  "demoSalesToastNotRecorded": "Preview only · No sale recorded",
+  "demoSalesSelectedToast": "Selected {name} · Preview",
+  "@demoSalesSelectedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "demoCatGrills": "Grills",
+  "demoCatChicken": "Chicken",
+  "demoCatDulaimiya": "Dulaimiya",
+  "demoCatSides": "Sides",
+  "demoCatDrinks": "Drinks",
+  "demoStockBeef": "In stock 18 · In order 2 pcs",
+  "demoStockChicken": "In stock 18 · In order 0 pcs",
+  "demoStockGrill": "In stock 19 · In order 0 pcs",
+  "demoStockRiceChicken": "In stock 20 · In order 0 pcs",
+  "demoStockRice": "In stock 20 · In order 1 pc",
+  "demoStockAppetizers": "In stock 20 · In order 0 pcs",
+  "demoStockWater": "In stock 2 · In order 0 pcs",
+  "demoStockCola": "In stock 20 · In order 0 pcs",
+  "demoInvoiceSubtitle": "Illustrative supplier account",
+  "demoInvoiceToastNotSaved": "Preview only · No invoice saved",
+  "demoInvoiceDefaultSupplier": "Illustrative Supplier",
+  "demoInvoiceMaterialHint": "Choose or enter material name",
+  "demoInvoicePiecePrice": "Piece price",
+  "demoInvoiceCartonCount": "Carton count",
+  "demoInvoiceCartonPrice": "Carton price",
+  "demoInvoiceNoteHint": "Optional invoice note",
+  "demoInvoiceTotalLabel": "Invoice Total · IQD",
+  "demoInvoicePreviousBalance": "Previous Balance · IQD",
+  "probeTitle": "Technical Probe — Test Data Only",
+  "probeNote": "Isolated development workspace. These actions use synthetic test files only. Share or print success confirms system handoff, not physical delivery.",
+  "probeOpenFile": "Open Synthetic File",
+  "probeExportFile": "Export Synthetic File",
+  "probeWriteReopen": "Write & Re-read Probe",
+  "probeReopenAfterRestart": "Read Saved After Restart",
+  "probeGeneratePdf": "Generate Offline PDF",
+  "probeSharePdf": "Open Share Sheet",
+  "probePrintPdf": "Open Print Dialog",
+  "probeStatusIdle": "Ready to test",
+  "probeStatusRunning": "Testing...",
+  "probeStatusSuccess": "Test complete",
+  "probeStatusCancelled": "Selection cancelled",
+  "probeStatusFailure": "Test failed. You can retry.",
+  "probeIsolatedSessionFailed": "Could not start isolated test session",
+  "portableSelectedBackup": "the selected backup",
+  "portableNotSet": "Not set",
+  "partiesReverifySave": "Re-verify Save",
+  "partiesUnsavedChangesBody": "Your changes have not been saved yet.",
+  "partiesNotesLabel": "Notes",
+  "partiesPdfDelivered": "PDF handed off.",
+  "partiesExportCancelled": "Export cancelled; accounts unchanged.",
+  "partiesExportFailed": "Export failed. Retry with the same version.",
+  "partiesExportUnavailable": "Exporting this document is currently unavailable.",
+  "partiesPurchaseInvoicesTitle": "Purchase Invoices",
+  "partiesAmountIqd": "{amount} IQD",
+  "@partiesAmountIqd": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "partiesLedgerSignedAmount": "{sign} {amount} IQD",
+  "@partiesLedgerSignedAmount": {
+    "placeholders": {
+      "sign": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportActionShare": "Share",
+  "reportActionPrint": "Print",
+  "reportCashKindManual": "Manual cashbox entry",
+  "reportCashKindExpense": "Expense",
+  "reportCashKindSupplierPayment": "Supplier payment",
+  "reportProbeHeading": "Isolated technical test — sample data only",
+  "reportProbeSequence": "Sequence: {sequence}",
+  "@reportProbeSequence": {
+    "placeholders": {
+      "sequence": {
+        "type": "int"
+      }
+    }
+  },
+  "accountingAmountIqd": "{amount} IQD",
+  "@accountingAmountIqd": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyCashFromDateLabel": "From date (YYYY-MM-DD)",
+  "dailyCashToDateLabel": "To date (YYYY-MM-DD)",
+  "dailyCashMovementTitle": "{type} · {amount}",
+  "@dailyCashMovementTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayDateReasonLabel": "Date correction reason",
+  "transferAvailableNotRecorded": "Not recorded",
+  "settingsAboutCurrencyLabel": "Currency",
+  "settingsReconcileReopen": "Reopen settings to read the saved state.",
+  "settingsReconcileFailed": "Could not verify. Your edits are kept here.",
+  "settingsLanguageSessionOnly": "Your saved language could not be confirmed. This choice applies to this session only.",
+  "shellUndoLegacySuccess": "Change undone. The record was kept.",
+  "shellUndoLegacyFailed": "Could not undo safely. Records and entries are unchanged.",
+  "shellUndoSessionSuccess": "Change undone. The change history was kept.",
+  "shellUndoSessionFailed": "Could not undo safely. The record was kept; the change may need a linked correction restored or a re-check.",
+  "shellUndoVerifyBeforeLeaving": "Finish verifying the undo before leaving this page.",
+  "uiDemoItemChickenDulaimiya": "Chicken Dulaimiya",
+  "uiDemoItemAppetizerPlate": "Appetizer Plate",
+  "stockHistoryNoDataTitle": "No data",
+  "stockHistoryNoAccountsMessage": "Accounts are not available right now.",
+  "productErrOperationCancelled": "Operation cancelled.",
+  "productNoPhotoStacked": "No\nphoto",
+  "productMinStockAlertLabel": "Alert when stock reaches (minimum)",
+  "stockMovementNotesOptional": "Notes (optional)",
+  "salesAmountIqd": "{amount} IQD",
+  "@salesAmountIqd": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "salesHeldLineSummary": "{count, plural, =1{1 item} other{{count} items}} · {date}",
+  "@salesHeldLineSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "salesInventoryLowStockAlert": "{count, plural, =1{1 item needs restocking} other{{count} items need restocking}}",
+  "@salesInventoryLowStockAlert": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesHistoryCompletedCount": "{count, plural, =1{1 completed sale} other{{count} completed sales}}",
+  "@salesHistoryCompletedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesHistoryVoidCount": "{count, plural, =1{1 voided sale} other{{count} voided sales}}",
+  "@salesHistoryVoidCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesHistoryTotalWithState": "{amount} IQD · {state}",
+  "@salesHistoryTotalWithState": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "salesReturnLineDetail": "{name} · {quantity} · {restock}",
+  "@salesReturnLineDetail": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "quantity": {
+        "type": "String"
+      },
+      "restock": {
+        "type": "String"
+      }
+    }
+  },
+  "salesCategoryCount": "{group} · {count}",
+  "@salesCategoryCount": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "portableJournalEntryCount": "{count, plural, =1{1 entry} other{{count} entries}}",
+  "@portableJournalEntryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "portableReceiptCount": "{count, plural, =1{1 receipt} other{{count} receipts}}",
+  "@portableReceiptCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "portableByteCount": "{count, plural, =1{1 byte} other{{count} bytes}}",
+  "@portableByteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

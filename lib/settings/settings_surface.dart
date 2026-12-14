@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
 import '../accounts/account_document.dart';
+import '../l10n/l10n.dart';
+import '../shell/locale_view_model.dart';
 import '../shell/shell_routes.dart';
 import '../ui/components.dart';
 import '../ui/dialogs.dart';
@@ -23,6 +25,7 @@ class SettingsSurface extends StatefulWidget {
     this.onSave,
     this.onReconcile,
     this.onUndo,
+    this.localeViewModel,
     this.appVersion = '0.0.0+1',
   }) : assert((controller == null) != (portableController == null));
   final AccountSettingsController? controller;
@@ -32,6 +35,9 @@ class SettingsSurface extends StatefulWidget {
   final ValueChanged<String>? onNavigate;
   final Future<CapabilityResult<void>> Function()? onSave, onReconcile;
   final VoidCallback? onUndo;
+
+  /// Device-local display language; the section is hidden when absent.
+  final LocaleViewModel? localeViewModel;
   final String appVersion;
   @override
   State<SettingsSurface> createState() => _SettingsSurfaceState();
@@ -42,9 +48,10 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
       _contact = TextEditingController(),
       _footer = TextEditingController(),
       _newType = TextEditingController();
-  int _section = 0;
+  _SettingsSection _section = _SettingsSection.restaurant;
   bool _saving = false;
-  String? _message;
+  // Resolved at build so a language switch re-renders the latest message.
+  String Function()? _message;
   AccountSettingsValues get _values =>
       widget.controller?.values ?? widget.portableController!.values;
   bool get _dirty =>
@@ -54,6 +61,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
   bool get _unknown =>
       widget.portableController?.needsReadback ??
       widget.controller!.repository.hasUnknownWrite;
+  AppLocalizations get _l10n => l10nOf(context);
   AccountDocument get _account =>
       widget.controller?.repository.document ??
       widget.portableController!.account;
@@ -77,6 +85,12 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
     if (oldWidget.controller != widget.controller ||
         oldWidget.portableController != widget.portableController) {
       _syncFields();
+    }
+    // The language section is hidden without a locale model; never keep it
+    // selected after the model is removed.
+    if (widget.localeViewModel == null &&
+        _section == _SettingsSection.language) {
+      _section = _SettingsSection.restaurant;
     }
     // Legacy repository readback can clear uncertainty without replacing the
     // settings editor; refresh the shell's pending navigation signal as well.
@@ -121,8 +135,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
       return true;
     } on Object {
       setState(() {
-        _message =
-            'أضف نوعاً فريداً، مع نوع متاح واحد على الأقل وبحد أقصى 20 نوعاً.';
+        _message = () => _l10n.settingsInvalidOrderType;
       });
       return false;
     }
@@ -140,7 +153,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
     if (_busy) return;
     if (_newType.text.isNotEmpty) {
       setState(() {
-        _message = 'أضف نوع الطلب المكتوب أو امسحه قبل الحفظ.';
+        _message = () => _l10n.settingsAddPendingTypeFirst;
       });
       return;
     }
@@ -154,12 +167,13 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
               widget.controller?.save() ??
               widget.portableController!.save());
       if (!mounted) return;
+      final unknown = _unknown;
       setState(() {
-        _message = result is CapabilitySuccess<void>
-            ? 'تم حفظ الإعدادات.'
-            : _unknown
-            ? 'تعذّر تأكيد الحفظ. أعد التحقق قبل المحاولة.'
-            : 'تعذّر حفظ الإعدادات. راجع القيم أو أعد فتح الإعدادات إذا تغيّرت الحسابات.';
+        _message = () => result is CapabilitySuccess<void>
+            ? _l10n.settingsSavedSuccess
+            : unknown
+            ? _l10n.settingsSaveUnknown
+            : _l10n.settingsSaveFailed;
         _syncFields();
       });
     } finally {
@@ -187,21 +201,23 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
     var edited = name;
     final value = await showDakhlDialog<String>(
       context: context,
-      title: 'تعديل نوع الطلب',
+      title: _l10n.settingsRenameOrderTypeTitle,
       body: TextFormField(
         initialValue: name,
         onChanged: (v) => edited = v,
         autofocus: true,
         maxLength: 60,
-        decoration: const InputDecoration(labelText: 'اسم نوع الطلب'),
+        decoration: InputDecoration(
+          labelText: _l10n.settingsOrderTypeNameLabel,
+        ),
       ),
       actions: [
         DakhlButton(
-          label: 'إلغاء',
+          label: _l10n.actionCancel,
           onPressed: () => Navigator.of(context).pop(),
         ),
         DakhlButton(
-          label: 'حفظ',
+          label: _l10n.actionSave,
           onPressed: () => Navigator.of(context).pop(edited.trim()),
         ),
       ],
@@ -227,7 +243,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'هوية وصل المطعم',
+              _l10n.settingsReceiptFormTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 20),
@@ -235,8 +251,8 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
               key: const Key('settings-name'),
               controller: _name,
               maxLength: 100,
-              decoration: const InputDecoration(
-                labelText: 'اسم المطعم في الوصل',
+              decoration: InputDecoration(
+                labelText: _l10n.settingsRestaurantNameLabel,
               ),
               onChanged: (v) => _replace(_values.copyWith(name: v)),
             ),
@@ -244,8 +260,8 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
             TextField(
               controller: _contact,
               maxLength: 160,
-              decoration: const InputDecoration(
-                labelText: 'رقم أو عنوان للتواصل · اختياري',
+              decoration: InputDecoration(
+                labelText: _l10n.settingsContactLabel,
               ),
               onChanged: (v) => _replace(_values.copyWith(contact: v)),
             ),
@@ -253,9 +269,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
             TextField(
               controller: _footer,
               maxLength: 300,
-              decoration: const InputDecoration(
-                labelText: 'عبارة أسفل الوصل · اختياري',
-              ),
+              decoration: InputDecoration(labelText: _l10n.settingsFooterLabel),
               onChanged: (v) => _replace(_values.copyWith(footer: v)),
             ),
           ],
@@ -264,23 +278,25 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
       final preview = DakhlPanel(
         child: Column(
           children: [
-            const Text('معاينة مباشرة · دفتر / وصل بيع نقدي'),
+            Text(_l10n.settingsLivePreviewTitle),
             const SizedBox(height: 24),
             Text(
-              _values.name.isEmpty ? 'اسم مطعمك' : _values.name,
+              _values.name.isEmpty
+                  ? _l10n.settingsYourRestaurantPlaceholder
+                  : _values.name,
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             Text(_values.contact),
             const SizedBox(height: 28),
             const Divider(),
-            const Text('الصنف                         الكمية · المبلغ'),
+            Text(_l10n.settingsPreviewColumns),
             const SizedBox(height: 36),
-            const Text('تفاصيل طلبك تظهر هنا عند البيع'),
+            Text(_l10n.settingsPreviewSampleBody),
             const SizedBox(height: 36),
             const Divider(),
             Text(_values.footer),
             const SizedBox(height: 20),
-            const Text('تحفظ التغييرات للوصولات القادمة.'),
+            Text(_l10n.settingsPreviewNote),
           ],
         ),
       );
@@ -288,10 +304,10 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'اسم مطعمك على كل وصل',
+            _l10n.settingsReceiptHeading,
             style: Theme.of(context).textTheme.titleLarge,
           ),
-          const Text('عدّل معلومات الوصل، وشوف شكلها قبل الحفظ.'),
+          Text(_l10n.settingsReceiptSubheading),
           const SizedBox(height: 24),
           if (constraints.maxWidth >= 950)
             Row(
@@ -315,20 +331,20 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        'وصول أسرع، وبيع أوضح',
+        _l10n.settingsWorkflowHeading,
         style: Theme.of(context).textTheme.titleLarge,
       ),
-      const Text('اختار صفحاتك المفضلة وأنواع طلباتك.'),
+      Text(_l10n.settingsWorkflowSubheading),
       const SizedBox(height: 24),
       DakhlPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'اختصارات الشريط العلوي',
+              _l10n.settingsTopBarShortcutsTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const Text('ترتيبها هنا هو ترتيبها من اليمين لليسار.'),
+            Text(_l10n.settingsTopBarShortcutsHint),
             const SizedBox(height: 20),
             LayoutBuilder(
               builder: (context, box) => Wrap(
@@ -350,17 +366,19 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                             initialValue: _values.shortcuts[i],
                             isExpanded: true,
                             decoration: InputDecoration(
-                              labelText: 'الاختصار ${i + 1}',
+                              labelText: _l10n.shortcutSlotLabel(i + 1),
                             ),
                             items: [
-                              const DropdownMenuItem(
+                              DropdownMenuItem(
                                 value: '',
-                                child: Text('بدون اختصار'),
+                                child: Text(_l10n.shortcutNone),
                               ),
                               for (final route in ShellRoutes.destinations)
                                 DropdownMenuItem(
                                   value: route.id,
-                                  child: Text(route.label),
+                                  child: Text(
+                                    ShellRoutes.labelFor(route.id, _l10n),
+                                  ),
                                 ),
                             ],
                             onChanged: _busy
@@ -385,7 +403,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                                       _values.copyWith(shortcuts: list),
                                     );
                                   },
-                            child: const Text('نقل لليمين'),
+                            child: Text(_l10n.settingsMoveShortcutEarlier),
                           ),
                         ],
                       ),
@@ -402,17 +420,17 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'أنواع الطلبات',
+              _l10n.settingsOrderTypesTitle,
               style: Theme.of(context).textTheme.titleLarge,
             ),
-            const Text(
-              'أضف أنواع شغلك، وحدد النوع الافتراضي للبيع. لا تتغير أسماء الطلبات المحفوظة.',
-            ),
+            Text(_l10n.settingsOrderTypesHint),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               key: ValueKey('default-${_values.activeOrderTypes.first}'),
               initialValue: _values.activeOrderTypes.first,
-              decoration: const InputDecoration(labelText: 'النوع الافتراضي'),
+              decoration: InputDecoration(
+                labelText: _l10n.settingsDefaultOrderTypeLabel,
+              ),
               items: [
                 for (final t in _values.activeOrderTypes)
                   DropdownMenuItem(value: t, child: Text(t)),
@@ -440,14 +458,14 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                   Text(t),
                   if (_values.activeOrderTypes.contains(t)) ...[
                     IconButton(
-                      tooltip: 'نقل لأعلى',
+                      tooltip: _l10n.settingsMoveUp,
                       onPressed: _busy || _values.activeOrderTypes.first == t
                           ? null
                           : () => _moveType(t, -1),
                       icon: const Icon(Icons.arrow_upward, size: 18),
                     ),
                     IconButton(
-                      tooltip: 'نقل لأسفل',
+                      tooltip: _l10n.settingsMoveDown,
                       onPressed: _busy || _values.activeOrderTypes.last == t
                           ? null
                           : () => _moveType(t, 1),
@@ -456,7 +474,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                   ],
                   TextButton(
                     onPressed: _busy ? null : () => _rename(t),
-                    child: const Text('تعديل'),
+                    child: Text(_l10n.actionEdit),
                   ),
                   TextButton(
                     onPressed: _busy
@@ -481,7 +499,9 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                             );
                           },
                     child: Text(
-                      _values.activeOrderTypes.contains(t) ? 'تعطيل' : 'تفعيل',
+                      _values.activeOrderTypes.contains(t)
+                          ? _l10n.actionDisable
+                          : _l10n.actionEnable,
                     ),
                   ),
                   TextButton(
@@ -497,7 +517,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                                   .toList(),
                             ),
                           ),
-                    child: const Text('حذف'),
+                    child: Text(_l10n.actionDelete),
                   ),
                 ],
               ),
@@ -511,8 +531,8 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                       _pending();
                     },
                     maxLength: 60,
-                    decoration: const InputDecoration(
-                      labelText: 'نوع طلب جديد',
+                    decoration: InputDecoration(
+                      labelText: _l10n.settingsNewOrderTypeLabel,
                     ),
                   ),
                 ),
@@ -531,7 +551,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                           if (accepted) _newType.clear();
                           _pending();
                         },
-                  child: const Text('إضافة'),
+                  child: Text(_l10n.actionAdd),
                 ),
               ],
             ),
@@ -544,11 +564,11 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
           spacing: 10,
           runSpacing: 10,
           children: [
-            const Text('تعديل قوائم التطبيق'),
+            Text(_l10n.settingsManageListsTitle),
             for (final item in [
-              ('categories', 'خانات المصاريف'),
-              ('materials', 'المواد والأسعار'),
-              ('inventory', 'أصناف البيع'),
+              ('categories', _l10n.settingsListCategories),
+              ('materials', _l10n.settingsListMaterials),
+              ('inventory', _l10n.settingsListInventory),
             ])
               DakhlButton(
                 label: item.$2,
@@ -561,42 +581,115 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
       ),
     ],
   );
+  List<_SettingsSection> get _sections => [
+    for (final section in _SettingsSection.values)
+      if (section != _SettingsSection.language ||
+          widget.localeViewModel != null)
+        section,
+  ];
+
+  Widget _languageSection() {
+    final model = widget.localeViewModel!;
+    return ListenableBuilder(
+      listenable: model,
+      builder: (context, _) {
+        final l10n = l10nOf(context);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.languageSectionTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text(l10n.languageSectionSubtitle),
+            const SizedBox(height: 24),
+            DakhlPanel(
+              // Rebuild the selector when the language changes elsewhere
+              // (e.g. a late saved-preference read); initialValue is read once.
+              key: ValueKey('language-panel-${model.languageCode}'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DropdownButtonFormField<String>(
+                    key: const Key('settings-language-selector'),
+                    initialValue: model.languageCode,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: l10n.languageFieldLabel,
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'en',
+                        child: Text(l10n.languageEnglishOption),
+                      ),
+                      DropdownMenuItem(
+                        value: 'ar',
+                        child: Text(l10n.languageArabicOption),
+                      ),
+                    ],
+                    onChanged: (code) {
+                      if (code != null) model.setLocale(Locale(code));
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '${l10n.languageReadoutLabel}: '
+                    '${model.isRtl ? l10n.languageCurrentSummaryAr : l10n.languageCurrentSummaryEn}',
+                  ),
+                  if (model.failureCode != null) ...[
+                    const SizedBox(height: 12),
+                    DakhlStatus(
+                      message: l10n.settingsLanguageSessionOnly,
+                      kind: DakhlStatusKind.info,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _about() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Text(
-        'دفتر، لحسابات مطعمك',
+        _l10n.settingsAboutHeading,
         style: Theme.of(context).textTheme.titleLarge,
       ),
-      const Text('مساحة محلية خاصة لإدارة شغلك اليومي.'),
+      Text(_l10n.settingsAboutSubtitle),
       const SizedBox(height: 24),
       DakhlPanel(
         child: Wrap(
           spacing: 48,
           runSpacing: 24,
           children: [
-            Text('إصدار التطبيق\n${widget.appVersion}'),
-            const Text('اللغة والاتجاه\nالعربية · من اليمين لليسار'),
-            const Text('العملة\nالدينار العراقي · د.ع'),
-            const Text('الحفظ\nمحلي على هذا الجهاز'),
+            Text('${_l10n.settingsAboutAppVersion}\n${widget.appVersion}'),
+            Text(
+              '${_l10n.languageReadoutLabel}\n${_l10n.isRtl ? _l10n.languageCurrentSummaryAr : _l10n.languageCurrentSummaryEn}',
+            ),
+            Text(
+              '${_l10n.settingsAboutCurrencyLabel}\n${_l10n.currencyFullName}',
+            ),
+            Text(
+              '${_l10n.settingsAboutStorageLabel}\n${_l10n.settingsAboutStorageValue}',
+            ),
           ],
         ),
       ),
       const SizedBox(height: 20),
-      const DakhlPanel(
+      DakhlPanel(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('ملاحظات الحساب'),
-            Text('اليومي والقاصة منفصلان. حصة القاصة تخصم مرة واحدة.'),
-            Divider(),
-            Text(
-              'الرصيد مو صافي الربح. هذا سجل مبالغ نقدية، وليس تقرير أرباح.',
-            ),
-            Divider(),
-            Text(
-              'قائمة المورد تسجل الدين؛ التسديد يدخل بالمصاريف ويخصم من مصدر الدفع.',
-            ),
+            Text(_l10n.settingsAccountingNotesTitle),
+            Text(_l10n.settingsAccountingNote1),
+            const Divider(),
+            Text(_l10n.settingsAccountingNote2),
+            const Divider(),
+            Text(_l10n.settingsAccountingNote3),
           ],
         ),
       ),
@@ -605,8 +698,11 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
         child: Wrap(
           spacing: 20,
           children: [
-            const Text('التراجع عن آخر تغيير'),
-            DakhlButton(label: 'تراجع عن آخر تغيير', onPressed: widget.onUndo),
+            Text(_l10n.settingsUndoLastChangeLabel),
+            DakhlButton(
+              label: _l10n.settingsUndoLastChangeButton,
+              onPressed: widget.onUndo,
+            ),
           ],
         ),
       ),
@@ -624,10 +720,10 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'الإعدادات والنسخ',
+                _l10n.settingsPageTitle,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              const Text('رتّب دفتر بالطريقة اللي تناسب شغلك.'),
+              Text(_l10n.settingsPageSubtitle),
             ],
           ),
         ),
@@ -636,43 +732,46 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
             children: [
-              for (var i = 0; i < 4; i++)
+              for (final section in _sections)
                 TextButton(
+                  key: Key('settings-tab-${section.name}'),
                   onPressed: () => setState(() {
-                    _section = i;
+                    _section = section;
                   }),
                   style: TextButton.styleFrom(
-                    backgroundColor: _section == i ? DakhlTokens.soft : null,
+                    backgroundColor: _section == section
+                        ? DakhlTokens.soft
+                        : null,
                   ),
-                  child: Text(
-                    [
-                      'المطعم والوصل',
-                      'البيع والاختصارات',
-                      'النسخ والبيانات',
-                      'عن دفتر',
-                    ][i],
-                  ),
+                  child: Text(switch (section) {
+                    _SettingsSection.restaurant => _l10n.settingsTabRestaurant,
+                    _SettingsSection.workflow => _l10n.settingsTabWorkflow,
+                    _SettingsSection.language => _l10n.languageReadoutLabel,
+                    _SettingsSection.backups => _l10n.settingsTabBackups,
+                    _SettingsSection.about => _l10n.settingsTabAbout,
+                  }),
                 ),
             ],
           ),
         ),
         const Divider(height: 1),
         Expanded(
-          child: _section == 2
+          child: _section == _SettingsSection.backups
               ? widget.dataSurface
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(24),
-                  child: _section == 0
-                      ? _identity()
-                      : _section == 1
-                      ? _workflowSection()
-                      : _about(),
+                  child: switch (_section) {
+                    _SettingsSection.restaurant => _identity(),
+                    _SettingsSection.workflow => _workflowSection(),
+                    _SettingsSection.language => _languageSection(),
+                    _ => _about(),
+                  },
                 ),
         ),
         if (_message != null)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Semantics(liveRegion: true, child: Text(_message!)),
+            child: Semantics(liveRegion: true, child: Text(_message!())),
           ),
         SafeArea(
           top: false,
@@ -686,18 +785,18 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                 children: [
                   Text(
                     _dirty || _newType.text.isNotEmpty
-                        ? 'عندك تعديلات غير محفوظة'
-                        : 'إعداداتك محفوظة',
+                        ? _l10n.settingsUnsavedStatus
+                        : _l10n.settingsSavedStatus,
                   ),
                   DakhlButton(
                     key: const Key('settings-save'),
-                    label: 'حفظ التغييرات',
+                    label: _l10n.actionSaveChanges,
                     busy: _busy,
                     kind: DakhlButtonKind.primary,
                     onPressed: !_dirty || _busy || _unknown ? null : _save,
                   ),
                   DakhlButton(
-                    label: 'إلغاء التعديلات',
+                    label: _l10n.settingsDiscardEdits,
                     onPressed:
                         (!_dirty && _newType.text.isEmpty) || _busy || _unknown
                         ? null
@@ -705,7 +804,7 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                   ),
                   if (_unknown)
                     DakhlButton(
-                      label: 'إعادة التحقق',
+                      label: _l10n.actionReverify,
                       onPressed: _busy
                           ? null
                           : () async {
@@ -716,9 +815,9 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
                                           .reconcile());
                               if (mounted) {
                                 setState(() {
-                                  _message = result is CapabilitySuccess
-                                      ? 'أعد فتح الإعدادات لقراءة الحالة المحفوظة.'
-                                      : 'تعذّر التحقق. تبقى التعديلات محفوظة هنا.';
+                                  _message = () => result is CapabilitySuccess
+                                      ? _l10n.settingsReconcileReopen
+                                      : _l10n.settingsReconcileFailed;
                                 });
                               }
                             },
@@ -741,3 +840,5 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
     super.dispose();
   }
 }
+
+enum _SettingsSection { restaurant, workflow, language, backups, about }

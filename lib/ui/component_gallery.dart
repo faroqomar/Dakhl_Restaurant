@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import 'components.dart';
 import 'dialogs.dart';
 import 'icons.dart';
@@ -24,6 +25,7 @@ class _Phase01ComponentGalleryState extends State<Phase01ComponentGallery> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
+      final l10n = l10nOf(context);
       final stack = DakhlTokens.stacked(context, c.maxWidth);
       final width = stack ? c.maxWidth - 28 : (c.maxWidth - 76) / 3;
       Widget section(String title, List<Widget> children) => SizedBox(
@@ -47,102 +49,106 @@ class _Phase01ComponentGalleryState extends State<Phase01ComponentGallery> {
             Semantics(
               header: true,
               child: Text(
-                'المكونات وحالات التفاعل',
+                l10n.galleryTitle,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
-            const Text('بيئة تطوير · بيانات توضيحية'),
+            Text(l10n.gallerySubtitle),
             const SizedBox(height: 24),
             Wrap(
               spacing: 14,
               runSpacing: 20,
               children: [
-                section('الحقول وحالاتها', [
+                section(l10n.galleryFieldsSection, [
                   DakhlField(
-                    label: 'المبلغ · دينار عراقي',
+                    label: l10n.galleryAmountLabel,
                     kind: DakhlFieldKind.money,
                     initialValue: '25,000',
                     focusNode: _moneyFocus,
                   ),
                   DakhlButton(
-                    label: 'معاينة التركيز',
+                    label: l10n.galleryFocusPreview,
                     onPressed: _moneyFocus.requestFocus,
                   ),
-                  const DakhlField(
-                    label: 'التاريخ',
+                  DakhlField(
+                    label: l10n.commonDate,
                     kind: DakhlFieldKind.date,
                     initialValue: '2026/10/27',
                   ),
-                  const DakhlField(
-                    label: 'الكمية',
+                  DakhlField(
+                    label: l10n.galleryQuantityLabel,
                     kind: DakhlFieldKind.quantity,
                     initialValue: '2',
                   ),
-                  const DakhlField(
-                    label: 'قيمة غير صالحة',
-                    initialValue: 'غير صالح',
-                    errorText: 'يرجى مراجعة القيمة',
+                  DakhlField(
+                    label: l10n.galleryInvalidLabel,
+                    initialValue: l10n.galleryInvalidValue,
+                    errorText: l10n.galleryInvalidError,
                   ),
                   DakhlSelect<String>(
-                    label: 'النوع',
-                    value: 'اختيار',
-                    items: const [
-                      DropdownMenuItem(value: 'اختيار', child: Text('اختيار')),
+                    label: l10n.gallerySelectLabel,
+                    value: 'choice',
+                    items: [
+                      DropdownMenuItem(
+                        value: 'choice',
+                        child: Text(l10n.gallerySelectChoice),
+                      ),
                     ],
                     onChanged: (_) {},
                   ),
-                  const DakhlButton(label: 'غير متاح'),
+                  DakhlButton(label: l10n.galleryDisabledButton),
                 ]),
-                section('الحفظ والتنبيهات', [
-                  const DakhlStatus(
-                    message: 'جارٍ الحفظ...',
+                section(l10n.galleryStatusSection, [
+                  DakhlStatus(
+                    message: l10n.galleryStatusSaving,
                     kind: DakhlStatusKind.saving,
                   ),
                   const SizedBox(height: 12),
-                  const DakhlStatus(
-                    message: 'محفوظ على جهازك',
+                  DakhlStatus(
+                    message: l10n.galleryStatusSaved,
                     kind: DakhlStatusKind.saved,
                   ),
                   const SizedBox(height: 12),
                   DakhlStatus(
-                    message: 'تعذر الحفظ. أعد المحاولة.',
+                    message: l10n.galleryStatusError,
                     kind: DakhlStatusKind.error,
                     onRetry: () {},
                     onCancel: () {},
                   ),
                   const SizedBox(height: 16),
-                  const DakhlButton(
-                    label: 'حفظ التغييرات',
+                  DakhlButton(
+                    label: l10n.actionSaveChanges,
                     busy: true,
                     kind: DakhlButtonKind.primary,
                   ),
                   DakhlButton(
-                    label: 'إظهار تنبيه',
-                    onPressed: () => showDakhlToast(context, 'محفوظ على جهازك'),
+                    label: l10n.galleryShowToast,
+                    onPressed: () =>
+                        showDakhlToast(context, l10n.galleryStatusSaved),
                   ),
                 ]),
-                section('حالات العرض', [
+                section(l10n.galleryDisplayStatesSection, [
                   const DakhlLoadingState(),
                   const SizedBox(height: 16),
                   DakhlEmptyState(onRetry: () {}),
                   const SizedBox(height: 16),
-                  const DakhlBadge('جاهز'),
+                  DakhlBadge(l10n.galleryBadgeReady),
                   const SizedBox(height: 16),
                   DakhlButton(
-                    label: 'تغييرات غير محفوظة',
+                    label: l10n.commonDiscardTitle,
                     icon: DakhlIconKind.undo,
                     onPressed: () => showDakhlDiscardDialog(context),
                   ),
                   DakhlButton(
-                    label: 'نافذة قياسية',
+                    label: l10n.galleryStandardDialog,
                     onPressed: () => showDakhlDialog<void>(
                       context: context,
-                      title: 'نافذة قياسية',
-                      body: const Text('بيانات توضيحية'),
+                      title: l10n.galleryStandardDialog,
+                      body: Text(l10n.gallerySampleBody),
                       actions: [
                         Builder(
                           builder: (context) => DakhlButton(
-                            label: 'إغلاق',
+                            label: l10n.actionClose,
                             onPressed: () => Navigator.pop(context),
                           ),
                         ),
@@ -156,28 +162,32 @@ class _Phase01ComponentGalleryState extends State<Phase01ComponentGallery> {
             DakhlFilterBar(
               actions: [
                 DakhlButton(
-                  label: 'تطبيق التصفية',
+                  label: l10n.actionApplyFilter,
                   onPressed: () {},
                   kind: DakhlButtonKind.primary,
                 ),
-                DakhlButton(label: 'مسح / الكل', onPressed: () {}),
+                DakhlButton(label: l10n.actionClearAll, onPressed: () {}),
               ],
-              children: const [
-                DakhlField(label: 'البحث'),
-                DakhlField(label: 'من', kind: DakhlFieldKind.date),
-                DakhlField(label: 'إلى', kind: DakhlFieldKind.date),
+              children: [
+                DakhlField(label: l10n.gallerySearch),
+                DakhlField(label: l10n.galleryFrom, kind: DakhlFieldKind.date),
+                DakhlField(label: l10n.galleryTo, kind: DakhlFieldKind.date),
               ],
             ),
             const SizedBox(height: 16),
-            const DakhlTable(
-              columns: ['التاريخ', 'البيان', 'المبلغ · د.ع'],
-              numericColumns: {0, 2},
+            DakhlTable(
+              columns: [
+                l10n.commonDate,
+                l10n.galleryTableDesc,
+                l10n.commonAmountIqd,
+              ],
+              numericColumns: const {0, 2},
               rows: [
-                ['2026/10/27', 'بيان توضيحي', '125,000'],
+                ['2026/10/27', l10n.galleryTableSampleDesc, '125,000'],
               ],
             ),
             const SizedBox(height: 16),
-            DakhlPagination(caption: 'صفحة 1 من 2 · 60 نتيجة', onNext: () {}),
+            DakhlPagination(caption: l10n.galleryPagination, onNext: () {}),
           ],
         ),
       );

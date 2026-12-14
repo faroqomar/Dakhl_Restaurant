@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:madar_application/madar_application.dart';
 
+import '../l10n/l10n.dart';
+
 import '../accounts/account_document.dart';
 import '../catalog/catalog_formatters.dart';
 import '../reports/reports_view_model.dart';
@@ -122,7 +124,7 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
           .where((sale) => sale['id'] == target)
           .length;
       if (matches != 1) {
-        setState(() => _error = 'تعذّر العثور على الفاتورة المحفوظة المطلوبة.');
+        setState(() => _error = l10nOf(context).saleHistoryNotFound);
         widget.onInitialSaleHandled?.call(target);
         return;
       }
@@ -145,7 +147,7 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
     setState(
       () => _error = result is CapabilitySuccess<void>
           ? null
-          : 'تحقق من الفترة والتصفية المدخلة.',
+          : l10nOf(context).saleHistoryInvalidFilter,
     );
   }
 
@@ -171,6 +173,7 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
     StateSetter? dialogSetState,
   }) async {
     if (_exporting || _delivery.isBusy) return;
+    final l10n = l10nOf(context);
     setState(() {
       _exporting = true;
       _feedback = null;
@@ -180,17 +183,20 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
       final key = history
           ? 'history:${_model.filter.from}:${_model.filter.to}:${_model.filter.query}:${_model.filter.status}:${_model.filter.orderType}'
           : 'receipt:${_model.selected?['id']}';
+      final keyed = '$key:${l10n.localeName}';
       final source = _model.document;
-      if (_preparedKey != key ||
+      if (_preparedKey != keyed ||
           !identical(_preparedSource, source) ||
           _delivery.bytes == null) {
-        final report = history ? _model.filteredReport() : _model.receipt();
+        final report = history
+            ? _model.filteredReport(l10n)
+            : _model.receipt(l10n);
         final generated = await _delivery.generate(report);
         if (generated is! CapabilitySuccess<void>) {
-          _feedback = 'تعذّر إنشاء PDF. أعد المحاولة.';
+          _feedback = l10n.saleHistoryPdfCreateFailed;
           return;
         }
-        _preparedKey = key;
+        _preparedKey = keyed;
         _preparedSource = source;
       }
       if (!mounted) return;
@@ -207,17 +213,17 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
       _feedback = switch (result) {
         CapabilitySuccess() =>
           action == 'open'
-              ? 'تم فتح عرض PDF.'
+              ? l10n.salePaidPdfOpened
               : action == 'print'
-              ? 'تم إرسال الوصل للطباعة.'
+              ? l10n.salePaidSentToPrint
               : action == 'share'
-              ? 'تم تسليم PDF للنظام.'
-              : 'تم حفظ PDF.',
-        CapabilityCancelled() => 'أُلغي الطلب؛ لم تتغير الفاتورة.',
-        CapabilityFailure() => 'تعذّر إكمال الطلب. أعد المحاولة بالنسخة نفسها.',
+              ? l10n.salePaidPdfShared
+              : l10n.salePaidPdfSaved,
+        CapabilityCancelled() => l10n.saleHistoryActionCancelled,
+        CapabilityFailure() => l10n.saleHistoryDeliveryFailed,
       };
     } on Object {
-      _feedback = 'تعذّر إنشاء المستند أو إرساله. لم تتغير الفاتورة.';
+      _feedback = l10n.saleHistoryDeliveryError;
     } finally {
       if (mounted) {
         setState(() => _exporting = false);
@@ -233,8 +239,8 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
     final next = await showDakhlDialog<String>(
       context: context,
       title: _model.selected!['status'] == 'void'
-          ? 'فاتورة ملغاة'
-          : 'وصل بيع محفوظ',
+          ? l10nOf(context).saleHistoryVoidReceiptTitle
+          : l10nOf(context).saleHistorySavedReceiptTitle,
       subtitle: '${_model.selected!['number']} · ${_model.selected!['date']}',
       body: _receiptBody(),
       actions: [
@@ -244,39 +250,39 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
             runSpacing: 8,
             children: [
               DakhlButton(
-                label: 'طباعة الوصل',
+                label: l10nOf(context).salePaidPrint,
                 onPressed: _exporting
                     ? null
                     : () => _deliver('print', dialogSetState: update),
               ),
               DakhlButton(
-                label: 'فتح PDF',
+                label: l10nOf(context).actionOpenPdf,
                 onPressed: _exporting
                     ? null
                     : () => _deliver('open', dialogSetState: update),
               ),
               DakhlButton(
-                label: 'حفظ PDF',
+                label: l10nOf(context).actionSavePdf,
                 onPressed: _exporting
                     ? null
                     : () => _deliver('save', dialogSetState: update),
               ),
               DakhlButton(
-                label: 'مشاركة PDF',
+                label: l10nOf(context).actionSharePdf,
                 onPressed: _exporting
                     ? null
                     : () => _deliver('share', dialogSetState: update),
               ),
               if (_model.hasReturnable)
                 DakhlButton(
-                  label: 'إرجاع أصناف',
+                  label: l10nOf(context).saleHistoryReturnItemsButton,
                   onPressed: _exporting
                       ? null
                       : () => Navigator.of(dialogContext).pop('return'),
                 ),
               if (_model.canVoid)
                 DakhlButton(
-                  label: 'إلغاء الوصل',
+                  label: l10nOf(context).saleHistoryVoidButton,
                   onPressed: _exporting
                       ? null
                       : () => Navigator.of(dialogContext).pop('void'),
@@ -294,12 +300,14 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
   }
 
   Widget _receiptBody() {
-    final report = _model.receipt();
+    final report = _model.receipt(l10nOf(context));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          report.identity['name']!.isEmpty ? 'دفتر' : report.identity['name']!,
+          report.identity['name']!.isEmpty
+              ? l10nOf(context).brandName
+              : report.identity['name']!,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
@@ -334,13 +342,19 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
         for (final refund in _model.selectedReturns) ...[
           const SizedBox(height: 12),
           Text(
-            'مرتجع ${refund['date']}',
+            l10nOf(context).saleHistoryReturnDateLine('${refund['date']}'),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           for (final line
               in (refund['lines']! as List).cast<Map<String, Object?>>())
             Text(
-              '${_savedLineName(line['productId']! as String)} · ${line['quantity']} · ${line['restock'] == true ? 'أعيد للمخزن' : 'بدون إعادة للمخزن'}',
+              l10nOf(context).salesReturnLineDetail(
+                _savedLineName(line['productId']! as String),
+                '${line['quantity']}',
+                line['restock'] == true
+                    ? l10nOf(context).saleHistoryRestocked
+                    : l10nOf(context).saleHistoryNotRestocked,
+              ),
             ),
         ],
         if (report.identity['footer']!.isNotEmpty)
@@ -369,15 +383,16 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
     bool saving = false;
     await showDakhlDialog<void>(
       context: context,
-      title: 'إلغاء فاتورة ${sale['number']}',
-      subtitle: 'يرجع المخزون ويستبعد مبلغ الفاتورة من المبيعات.',
+      title: l10nOf(context).saleHistoryVoidDialogTitle('${sale['number']}'),
+      subtitle: l10nOf(context).saleHistoryVoidDialogSubtitle,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const DakhlStatus(
-            message: 'تأكد من إعادة المبلغ للزبون؛ يُعكس البيع بتاريخ الفاتورة الأصلي.',
+          DakhlStatus(message: l10nOf(context).saleHistoryVoidWarning),
+          DakhlField(
+            label: l10nOf(context).saleHistoryVoidReasonLabel,
+            controller: reason,
           ),
-          DakhlField(label: 'سبب الإلغاء', controller: reason),
         ],
       ),
       actions: [
@@ -388,8 +403,8 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                 Text(error!, style: const TextStyle(color: DakhlTokens.red)),
               DakhlButton(
                 label: _model.pendingVoid
-                    ? 'إعادة التحقق من الإلغاء'
-                    : 'إلغاء البيع وإرجاع الكمية',
+                    ? l10nOf(context).saleHistoryVoidReverify
+                    : l10nOf(context).saleHistoryVoidConfirm,
                 kind: DakhlButtonKind.primary,
                 busy: saving,
                 onPressed: saving
@@ -406,6 +421,7 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                                   result is CapabilityFailure
                                       ? result.code
                                       : 'unavailable',
+                                  l10nOf(context),
                                 );
                         });
                         if (result is CapabilitySuccess<void>) {
@@ -426,18 +442,18 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
   Widget build(BuildContext context) {
     final history = _model.history;
     if (history == null && _model.document != null) {
-      return const Center(
+      return Center(
         child: DakhlEmptyState(
-          title: 'ترتيب سجل المبيعات غير متاح حالياً',
-          message: 'تعذّر تجهيز ترتيب الفواتير المحفوظة. بياناتك محفوظة، ويمكن فتح الوصل من مصدره.',
+          title: l10nOf(context).saleHistorySortingUnavailable,
+          message: l10nOf(context).saleHistorySortingMessage,
         ),
       );
     }
     if (history == null) {
-      return const Center(
+      return Center(
         child: DakhlEmptyState(
-          title: 'لا توجد حسابات محفوظة',
-          message: 'افتح الحسابات لعرض سجل المبيعات.',
+          title: l10nOf(context).saleHistoryNoAccountsTitle,
+          message: l10nOf(context).saleHistoryNoAccountsMessage,
         ),
       );
     }
@@ -457,17 +473,15 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'المبيعات / سجل الفواتير',
+                  Text(
+                    l10nOf(context).saleHistoryBreadcrumb,
                     style: TextStyle(color: DakhlTokens.muted),
                   ),
                   Text(
-                    'سجل المبيعات',
+                    l10nOf(context).saleHistoryTitle,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
-                  const Text(
-                    'الفواتير تحفظ سعر واسم الصنف وقت البيع، حتى لو عدّلته بعدين.',
-                  ),
+                  Text(l10nOf(context).saleHistorySubtitle),
                 ],
               ),
               Wrap(
@@ -475,12 +489,12 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                 runSpacing: 8,
                 children: [
                   DakhlButton(
-                    label: 'بيع جديد',
+                    label: l10nOf(context).saleHistoryNewSale,
                     kind: DakhlButtonKind.primary,
                     onPressed: widget.onNewSale,
                   ),
                   DakhlButton(
-                    label: 'تصدير هذا العرض PDF',
+                    label: l10nOf(context).actionExportViewPdf,
                     onPressed: _exporting || widget.compareText == null
                         ? null
                         : () => _deliver('save', history: true),
@@ -501,7 +515,7 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                     SizedBox(
                       width: 180,
                       child: DakhlField(
-                        label: 'من تاريخ',
+                        label: l10nOf(context).commonFromDate,
                         controller: _from,
                         compact: true,
                       ),
@@ -509,7 +523,7 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                     SizedBox(
                       width: 180,
                       child: DakhlField(
-                        label: 'إلى تاريخ',
+                        label: l10nOf(context).commonToDate,
                         controller: _to,
                         compact: true,
                       ),
@@ -517,7 +531,7 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                     SizedBox(
                       width: 260,
                       child: DakhlField(
-                        label: 'رقم الفاتورة أو الصنف',
+                        label: l10nOf(context).saleHistoryQueryLabel,
                         controller: _query,
                         compact: true,
                       ),
@@ -525,16 +539,24 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                     SizedBox(
                       width: 170,
                       child: DakhlSelect<String>(
-                        label: 'الحالة',
+                        label: l10nOf(context).saleHistoryColStatus,
                         value: _status,
                         compact: true,
-                        items: const [
-                          DropdownMenuItem(value: '', child: Text('الكل')),
+                        items: [
+                          DropdownMenuItem(
+                            value: '',
+                            child: Text(l10nOf(context).commonAll),
+                          ),
                           DropdownMenuItem(
                             value: 'completed',
-                            child: Text('مكتملة'),
+                            child: Text(
+                              l10nOf(context).saleHistoryStatusCompleted,
+                            ),
                           ),
-                          DropdownMenuItem(value: 'void', child: Text('ملغاة')),
+                          DropdownMenuItem(
+                            value: 'void',
+                            child: Text(l10nOf(context).saleHistoryStatusVoid),
+                          ),
                         ],
                         onChanged: (value) =>
                             setState(() => _status = value ?? ''),
@@ -543,16 +565,21 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                     SizedBox(
                       width: 170,
                       child: DakhlSelect<String>(
-                        label: 'نوع الطلب',
+                        label: l10nOf(context).salesOrderType,
                         value: _type,
                         compact: true,
                         items: [
-                          const DropdownMenuItem(
+                          DropdownMenuItem(
                             value: '',
-                            child: Text('الكل'),
+                            child: Text(l10nOf(context).commonAll),
                           ),
                           for (final type in _model.orderTypes)
-                            DropdownMenuItem(value: type, child: Text(type)),
+                            DropdownMenuItem(
+                              value: type,
+                              child: Text(
+                                l10nOf(context).displayOrderType(type),
+                              ),
+                            ),
                         ],
                         onChanged: (value) =>
                             setState(() => _type = value ?? ''),
@@ -565,20 +592,20 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                   runSpacing: 8,
                   children: [
                     DakhlButton(
-                      label: 'تطبيق التصفية',
+                      label: l10nOf(context).actionApplyFilter,
                       kind: DakhlButtonKind.primary,
                       onPressed: _apply,
                     ),
                     DakhlButton(
-                      label: 'اليوم',
+                      label: l10nOf(context).saleHistoryPeriodToday,
                       onPressed: () => _period('today'),
                     ),
                     DakhlButton(
-                      label: 'هذا الشهر',
+                      label: l10nOf(context).saleHistoryPeriodMonth,
                       onPressed: () => _period('month'),
                     ),
                     DakhlButton(
-                      label: 'مسح / الكل',
+                      label: l10nOf(context).actionClearAll,
                       onPressed: () => _period('all'),
                     ),
                   ],
@@ -594,26 +621,31 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('صافي حركة المبيعات'),
+                        Text(l10nOf(context).saleHistoryNetMovementTitle),
                         Text(
-                          '${_money(history.netMovement)} د.ع',
+                          l10nOf(context)
+                              .salesAmountIqd(_money(history.netMovement)),
                           style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        const Text(
-                          'بعد الخصم والإلغاءات والمرتجعات بتاريخها؛ ليس صافي الربح.',
-                        ),
+                        Text(l10nOf(context).saleHistoryNetMovementNote),
                       ],
                     ),
-                    DakhlBadge('${history.completedCount} فواتير مكتملة'),
-                    DakhlBadge('${history.voidCount} فواتير ملغاة'),
                     DakhlBadge(
-                      'مرتجعات الفترة ${_money(history.refunded)} د.ع',
+                      l10nOf(context)
+                          .salesHistoryCompletedCount(history.completedCount),
+                    ),
+                    DakhlBadge(
+                      l10nOf(context).salesHistoryVoidCount(history.voidCount),
+                    ),
+                    DakhlBadge(
+                      l10nOf(context)
+                          .saleHistoryRefundedBadge(_money(history.refunded)),
                     ),
                   ],
                 ),
                 if (history.returns.isNotEmpty) ...[
                   const Divider(),
-                  const Text('مرتجعات هذه الفترة'),
+                  Text(l10nOf(context).saleHistoryReturnsSection),
                   for (final record in history.returns)
                     Material(
                       type: MaterialType.transparency,
@@ -621,16 +653,20 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                         onTap: () => _receipt(record['saleId']! as String),
                         title: Text('${record['date']} · ${record['reason']}'),
                         trailing: Text(
-                          '${CatalogFormatters.formatPrice(record['amount']! as int)} د.ع',
+                          l10nOf(context).salesAmountIqd(
+                            CatalogFormatters.formatPrice(
+                              record['amount']! as int,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                 ],
                 const Divider(),
                 if (_model.rows.isEmpty)
-                  const DakhlEmptyState(
-                    title: 'لا توجد فواتير',
-                    message: 'لا توجد مبيعات ضمن هذه التصفية.',
+                  DakhlEmptyState(
+                    title: l10nOf(context).saleHistoryEmptyTitle,
+                    message: l10nOf(context).saleHistoryEmptyMessage,
                   )
                 else
                   LayoutBuilder(
@@ -645,10 +681,18 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                                       '${row.snapshot['number']} · ${row.snapshot['date']}',
                                     ),
                                     subtitle: Text(
-                                      '${_money(row.total)} د.ع · ${_model.stateLabel(row.snapshot)}',
+                                      l10nOf(context)
+                                          .salesHistoryTotalWithState(
+                                            _money(row.total),
+                                            _model.stateLabel(
+                                              row.snapshot,
+                                              l10nOf(context),
+                                            ),
+                                          ),
                                     ),
                                     trailing: DakhlButton(
-                                      label: 'عرض الوصل',
+                                      label: l10nOf(context)
+                                          .saleHistoryViewReceipt,
                                       onPressed: () => _receipt(
                                         row.snapshot['id']! as String,
                                       ),
@@ -660,13 +704,37 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                         : SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: DataTable(
-                              columns: const [
-                                DataColumn(label: Text('الفاتورة')),
-                                DataColumn(label: Text('التاريخ')),
-                                DataColumn(label: Text('الأصناف')),
-                                DataColumn(label: Text('الإجمالي · د.ع')),
-                                DataColumn(label: Text('الحالة')),
-                                DataColumn(label: Text('الوصل')),
+                              columns: [
+                                DataColumn(
+                                  label: Text(
+                                    l10nOf(context).saleHistoryColReceipt,
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    l10nOf(context).saleHistoryColDate,
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    l10nOf(context).saleHistoryColItems,
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    l10nOf(context).saleHistoryColTotal,
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    l10nOf(context).saleHistoryColStatus,
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
+                                    l10nOf(context).saleHistoryColAction,
+                                  ),
+                                ),
                               ],
                               rows: [
                                 for (final row in _model.rows)
@@ -677,7 +745,7 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                                       ),
                                       DataCell(
                                         Text(
-                                          '${row.snapshot['date']} · ${row.snapshot['orderType']}',
+                                          '${row.snapshot['date']} · ${l10nOf(context).displayOrderType('${row.snapshot['orderType']}')}',
                                         ),
                                       ),
                                       DataCell(
@@ -688,12 +756,16 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                                       DataCell(Text(_money(row.total))),
                                       DataCell(
                                         DakhlBadge(
-                                          _model.stateLabel(row.snapshot),
+                                          _model.stateLabel(
+                                            row.snapshot,
+                                            l10nOf(context),
+                                          ),
                                         ),
                                       ),
                                       DataCell(
                                         DakhlButton(
-                                          label: 'عرض الوصل',
+                                          label: l10nOf(context)
+                                              .saleHistoryViewReceipt,
                                           onPressed: () => _receipt(
                                             row.snapshot['id']! as String,
                                           ),
@@ -711,14 +783,14 @@ class _SalesHistorySurfaceState extends State<SalesHistorySurface> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       DakhlButton(
-                        label: 'السابق',
+                        label: l10nOf(context).actionPrevious,
                         onPressed: _model.page <= 1
                             ? null
                             : () => _model.setPage(_model.page - 1),
                       ),
                       Text('${_model.page} / ${_model.pageCount}'),
                       DakhlButton(
-                        label: 'التالي',
+                        label: l10nOf(context).actionNext,
                         onPressed: _model.page >= _model.pageCount
                             ? null
                             : () => _model.setPage(_model.page + 1),
