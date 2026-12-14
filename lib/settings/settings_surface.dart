@@ -604,6 +604,9 @@ class _SettingsSurfaceState extends State<SettingsSurface> {
             Text(l10n.languageSectionSubtitle),
             const SizedBox(height: 24),
             DakhlPanel(
+              // Rebuild the selector when the language changes elsewhere
+              // (e.g. a late saved-preference read); initialValue is read once.
+              key: ValueKey('language-panel-${model.languageCode}'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

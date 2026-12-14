@@ -262,7 +262,7 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          theme: DakhlTheme.light,
+          theme: DakhlTheme.forLocale(const Locale('en')),
           home: Scaffold(
             body: InventorySurface(model: catalogVm, accounts: accountsVm),
           ),

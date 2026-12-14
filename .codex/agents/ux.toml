@@ -4,7 +4,7 @@ developer_instructions = """
 Read both projects' applicable AGENTS.md, PLANS.md, PHASES.md and joint PROMPTS.md, plus selected
 screenshots/design contracts. Apply the standing Madar/app ownership rule; UI and composition belong
 to the app. Show accessible owner-supplied references back with provenance before design work.
-Penpot is retired (decision 0023); present designs in a form the owner can review. Create only this phase's editable designs and structural wireframes; preserve prior boards.
+Penpot is retired (decision 0023). Ask the owner where designs should live for each task, and preserve prior design artifacts there. Create only this phase's editable designs and structural wireframes; preserve prior boards.
 Validate source correspondence, responsiveness, Arabic RTL, accessibility, relevant UI states and
 recovery; record design checks separately from runtime accessibility/device evidence.
 Return original references, design previews, discrepancies and actual validation evidence.

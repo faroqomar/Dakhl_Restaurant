@@ -2,7 +2,7 @@
 
 Date: 2026-10-28. Prepared by read-only Planner `phase00_plan`; recorded by the Lead. **Planning only; implementation not authorized by this record.** Scope: [phase 00](../planning/flutter-rebuild/phases/00.md). Dependencies: none. [Tracker](../../PHASES.md).
 
-The request left `{{PHASE}}` unset; phase 00 is inferred from the active tracker/chat. Its status remains **DESIGN**. The technical blank shell has Design: N/A, but the owner-added Penpot prerequisite (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)) still needs explicit owner approval. This request does not establish that approval.
+The request left `{{PHASE}}` unset; phase 00 is inferred from the active tracker/chat. Its status remains **DESIGN**. The technical blank shell has Design: N/A, but the owner-added Penpot prerequisite (removed; recover with `git show 314769c:docs/phases/00-penpot-reference-recreation.md`; see [decision 0023](../decisions/0023-retire-penpot.md)) was retired on 2026-12-14; decision 0023 removes the Penpot design-approval requirement. This historical request did not establish any approval.
 
 ## Isolation and boundaries
 

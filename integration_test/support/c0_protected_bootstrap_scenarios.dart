@@ -133,7 +133,7 @@ Future<Map<String, Object?>> runC0BootstrapCase(
     await mount(o);
     await _until(tester, () => o.record.reads == 1);
     expect(o.model.state, AccountsState.loading);
-    // The app root briefly holds its first frame while the saved language loads.
+    // Account loading can be observed before the shell route has rendered.
     await _until(
       tester,
       () => find.byType(DakhlShellView).evaluate().isNotEmpty,

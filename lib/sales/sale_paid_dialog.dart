@@ -33,7 +33,7 @@ Future<String?> showSalePaidDialog(
     BuildContext dialogContext,
   ) async {
     if (busy) return;
-    final l10n = l10nOf(context);
+    final l10n = l10nOf(dialogContext);
     set(() {
       busy = true;
       feedback = null;

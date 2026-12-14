@@ -59,6 +59,12 @@ class PartiesSurface extends StatefulWidget {
 }
 
 class _PartiesSurfaceState extends State<PartiesSurface> {
+  String _fundingSourceLabel(Object? source) => switch (source) {
+    'daily' => _l.partiesSourceDaily,
+    'cash' => _l.partiesSourceCash,
+    'shared' => _l.partiesSourceShared,
+    _ => '$source',
+  };
   AppLocalizations get _l => l10nOf(context);
 
   late PartiesSurfaceController _model;
@@ -2322,7 +2328,7 @@ class _PartiesSurfaceState extends State<PartiesSurface> {
               '${_model.supplierName(row['supplierId']! as String)} · ${row['invoiceId'] ?? _l.partiesDebtOption}',
             ),
             subtitle: Text(
-              '${row['date']} · ${row['note']} · ${(row['funding']! as Map)['source']}',
+              '${row['date']} · ${row['note']} · ${_fundingSourceLabel((row['funding']! as Map)['source'])}',
             ),
             trailing: Wrap(
               spacing: 8,

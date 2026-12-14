@@ -43,6 +43,14 @@ void main() {
     addTearDown(history.dispose);
     history.select('sale');
     expect(history.canVoid, true);
+    expect(
+      history.stateLabel(history.selected!, AppLocalizationsEn()),
+      'Completed',
+    );
+    expect(
+      history.stateLabel(history.selected!, AppLocalizationsAr()),
+      AppLocalizationsAr().saleHistoryStatusCompleted,
+    );
     expect(history.receipt(AppLocalizationsAr()).reference, 'S-000001');
     expect(history.returnAvailability.single.remainingUnits, BigInt.from(1000));
     expect(
@@ -50,6 +58,10 @@ void main() {
       isA<CapabilitySuccess<void>>(),
     );
     expect(history.selected!['status'], 'void');
+    expect(
+      history.stateLabel(history.selected!, AppLocalizationsEn()),
+      'Voided',
+    );
     expect(history.history!.voidCount, 1);
     expect(history.canVoid, false);
     expect(

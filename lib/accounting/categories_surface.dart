@@ -199,8 +199,19 @@ class _CategoryEditorState extends State<_CategoryEditor> {
   late final TextEditingController _name = TextEditingController(
     text: widget.draft.name,
   );
+  final _builtInName = TextEditingController();
   bool _busy = false, _changed = false;
   String? _error;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (widget.draft.isBuiltIn) {
+      _builtInName.text = l10nOf(context)
+          .displayCategoryName(widget.draft.id, widget.draft.name);
+    }
+  }
+
   Future<bool> _dismiss() async =>
       !_busy && (!_changed || await showDakhlDiscardDialog(context));
   Future<void> _save() async {
@@ -235,6 +246,7 @@ class _CategoryEditorState extends State<_CategoryEditor> {
   @override
   void dispose() {
     _name.dispose();
+    _builtInName.dispose();
     super.dispose();
   }
 
@@ -268,7 +280,10 @@ class _CategoryEditorState extends State<_CategoryEditor> {
               Text(l10n.categoriesDialogHintText),
               const SizedBox(height: 24),
               TextField(
-                controller: _name,
+                // Built-in names are stored in Arabic; show the translated
+                // name read-only. Saving still copies the untouched stored
+                // value from _name, never this display text.
+                controller: widget.draft.isBuiltIn ? _builtInName : _name,
                 autofocus: true,
                 enabled: !_busy && !widget.draft.isBuiltIn,
                 maxLength: 80,

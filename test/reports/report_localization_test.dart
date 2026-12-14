@@ -228,7 +228,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: DakhlTheme.light,
+          theme: DakhlTheme.forLocale(const Locale('en')),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -286,7 +286,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        theme: DakhlTheme.light,
+        theme: DakhlTheme.forLocale(const Locale('en')),
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
